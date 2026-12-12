@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T18:30:57.596Z"
+    "updated_at": "2026-12-12T18:51:01.208Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "specification",
+    "phase": "planning",
     "status": "active",
-    "active_task": "SPEC-1",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
   },
   "commands": {},
   "workflow": {
@@ -122,7 +122,10 @@
         "NFR-9"
       ]
     },
-    "plan_check": null,
+    "plan_check": {
+      "at": "2026-12-12T18:43:13.917Z",
+      "source_hash": "4d2b62445b2a41aae0cc96ae8a968650376874a53511dfb4dc86654e13c0b3d8"
+    },
     "plan_approval": null
   },
   "artifacts": [
@@ -130,7 +133,7 @@
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "checked",
+      "status": "approved",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -217,7 +220,12 @@
         "NFR-9"
       ],
       "source_hash": "d09f19ea7e1170ad7822e07bb79b9522995c0bfd100deb3af626e45620a25ee9",
-      "approval": null
+      "approval": {
+        "human": "dimo.drangov",
+        "reason": "Reviewed the SPEC.md changes (25 changed, FR-19/AC-26 withdrawn, FR-33..37/AC-33..37 added): codeatlas graph context replaces vector retrieval; MR update with new commits still triggers a review.",
+        "at": "2026-12-12T18:43:08.696Z",
+        "source_hash": "d09f19ea7e1170ad7822e07bb79b9522995c0bfd100deb3af626e45620a25ee9"
+      }
     }
   ],
   "assumptions": [
@@ -598,7 +606,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -611,8 +619,13 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null,
+          "status": "pass",
+          "evidence": {
+            "human": "dimo.drangov",
+            "reason": "Reviewed the SPEC.md changes (25 changed, FR-19/AC-26 withdrawn, FR-33..37/AC-33..37 added): codeatlas graph context replaces vector retrieval; MR update with new commits still triggers a review.",
+            "source_hash": "7d64623b2f9b064b44d7e35609d811c01893a5b16d1f93fd7273281059a1785b",
+            "observed_at": "2026-12-12T18:43:08.696Z"
+          },
           "kind": "review"
         }
       ],
@@ -622,7 +635,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-12T18:30:52.356Z"
+      "updated_at": "2026-12-12T18:43:08.696Z"
     },
     {
       "id": "T-01",
@@ -2227,6 +2240,7 @@
       ],
       "dependencies": [
         "T-08",
+        "T-35",
         "T-13",
         "T-14",
         "T-15",
@@ -3090,6 +3104,375 @@
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.216Z",
       "updated_at": "2026-12-12T07:28:17.216Z"
+    },
+    {
+      "id": "T-31",
+      "outcome": "[M4] remove the vector stack from the schema (follow-up to T-02): schema.sql drops code_chunks and the vector/vectorscale extensions (DROP ... IF EXISTS, so a database from the earlier schema is migrated in place); the {{EMBEDDING_DIMENSIONS}} placeholder and the embedding-dimension startup check go; apply_schema(conn) loses its dimensions argument at every call site; new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21); reviews gets a nullable context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions: timescaledb only; tables agent_events, code_graphs, findings, hitl_decisions, reviews; no code_chunks; hypertable and retention policy; the second run passes | on a volume created by the old schema, uv run python -m app.db => code_chunks and the vector extensions are gone | docker compose exec db psql -U postgres -c '\\d code_graphs' => the columns and the primary key",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/schema.sql",
+        "app/db.py",
+        "tests/test_schema.py",
+        "app/budget.py",
+        "app/events.py",
+        "app/gitlab.py",
+        "app/models.py",
+        "tests/test_budget.py",
+        "tests/test_events.py",
+        "tests/test_gitlab.py",
+        "tests/test_models.py"
+      ],
+      "dependencies": [
+        "T-02"
+      ],
+      "requirements": [
+        "FR-25",
+        "FR-27",
+        "FR-35",
+        "AC-1"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "no-vector-stack",
+          "actor": "operator",
+          "scope": "fresh database and one created by the earlier schema",
+          "environment": "compose-db",
+          "duration": "two schema applies",
+          "observable": "only the timescaledb extension; code_graphs and reviews.context present; code_chunks absent",
+          "gate": "schema"
+        }
+      ],
+      "gates": [
+        {
+          "id": "schema",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py tests/test_budget.py tests/test_events.py tests/test_gitlab.py tests/test_models.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T18:43:10.076Z",
+      "updated_at": "2026-12-12T18:43:10.077Z"
+    },
+    {
+      "id": "T-32",
+      "outcome": "[M4] remove embeddings from the model provider and config (follow-up to T-05): Models.embed, build_embeddings, EmbeddingSizeError, the embedding.call event, the EMBEDDING_MODEL, EMBEDDING_API_KEY, EMBEDDING_BASE_URL, EMBEDDING_DIMENSIONS and EMBEDDING_REQUEST_DIMENSIONS settings and the embedding price go; the refuse-to-start price check covers the chat model only; .env.example, docstrings (models, masking, budget) and tests no longer mention embeddings; the fake OpenAI server serves chat only; chat behaviour, masking in Models and BudgetGuard are unchanged. MANUAL CHECK: uv run python -m app.config => no EMBEDDING_* setting in the table | uv run python -m app.models chat \"Say hello\" => the reply, tokens and cost in USD | uv run python -m app.models embed x => usage error (no embed command) | grep -ri embedding app .env.example => no matches",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/models.py",
+        "app/config.py",
+        ".env.example",
+        "app/masking.py",
+        "app/budget.py",
+        "tests/test_models.py",
+        "tests/test_config.py",
+        "tests/test_events.py",
+        "tests/fake_openai.py"
+      ],
+      "dependencies": [
+        "T-05",
+        "T-31"
+      ],
+      "requirements": [
+        "FR-9",
+        "FR-22",
+        "FR-23",
+        "FR-29",
+        "AC-23",
+        "AC-25",
+        "AC-26"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "chat-only",
+          "actor": "operator",
+          "scope": "settings without any EMBEDDING_* variable",
+          "environment": "compose-db + fake OpenAI server",
+          "duration": "one chat call",
+          "observable": "llm.call recorded with cost; no embedding setting, method or event exists",
+          "gate": "models"
+        }
+      ],
+      "gates": [
+        {
+          "id": "models",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_models.py tests/test_config.py tests/test_events.py tests/test_masking.py tests/test_budget.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T18:43:10.782Z",
+      "updated_at": "2026-12-12T18:43:10.783Z"
+    },
+    {
+      "id": "T-33",
+      "outcome": "[M4] remove push handling from the webhook (follow-up to T-07): route() handles merge_request only; a Push Hook to any branch is acknowledged with 200 and enqueues nothing; the index job, tests/fixtures/push.json and the Push Hook header logic of the dev helper go; a test sends an inline signed push payload and sees it ignored; docs/gitlab-setup.md asks only for Merge request events; the Postman push request is removed or turned into an 'ignored' check; signature verification is untouched. MANUAL CHECK: uv run fastapi dev app/api.py, then uv run python -m app.webhook send tests/fixtures/mr_open.json => HTTP 200 and one review job in Redis | a signed push payload ({\"object_kind\": \"push\"} for an allowlisted project) sent with app.webhook send => HTTP 200 ignored; docker compose exec redis redis-cli ZRANGE arq:queue 0 -1 shows no new job",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/webhook.py",
+        "app/api.py",
+        "tests/test_webhook.py",
+        "tests/fixtures/push.json",
+        "docs/gitlab-setup.md",
+        "postman/ai-pr-review-agent.postman_collection.json"
+      ],
+      "dependencies": [
+        "T-07"
+      ],
+      "requirements": [
+        "FR-1",
+        "FR-4",
+        "FR-19",
+        "AC-17"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "push-ignored",
+          "actor": "GitLab",
+          "scope": "signed Push Hook to the default branch of an allowlisted project",
+          "environment": "fake Redis",
+          "duration": "one delivery",
+          "observable": "HTTP 200, nothing enqueued",
+          "gate": "webhook"
+        }
+      ],
+      "gates": [
+        {
+          "id": "webhook",
+          "kind": "command",
+          "command": "uv run pytest tests/test_webhook.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T18:43:11.748Z",
+      "updated_at": "2026-12-12T18:43:11.749Z"
+    },
+    {
+      "id": "T-34",
+      "outcome": "[M4] graph of a commit: GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; codeatlas index --include-tests with CODEATLAS_TIMEOUT_SECONDS (killed on expiry) and a codeatlas.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the codeatlas version; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers codeatlas_version() and a capability probe for batch queries (codeatlas spec 132) used by T-35 and the worker startup check, and delete_graphs_older_than(days) for the T-21 cleanup; settings CODEATLAS_VERSION, CODEATLAS_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests use the locally installed codeatlas, no network. MANUAL CHECK: uv run python -m app.codegraph build <project> <sha> against a real project => archive size and download time, index time, nodes and edges, codeatlas version, stored gzip size | the same command again => 'cache hit', no download | CODEATLAS_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha> => timeout reported, nothing stored, temporary directory gone | uv run python -m app.events tail => gitlab.call (archive) and codeatlas.index events with latency",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "app/codegraph.py",
+        "app/gitlab.py",
+        "app/config.py",
+        ".env.example",
+        "tests/test_codegraph.py",
+        "tests/test_gitlab.py",
+        "tests/test_config.py",
+        "tests/fakes.py",
+        "tests/fixtures/java_repo"
+      ],
+      "dependencies": [
+        "T-08",
+        "T-31"
+      ],
+      "requirements": [
+        "FR-18",
+        "FR-20",
+        "FR-35",
+        "FR-36",
+        "FR-37",
+        "NFR-6",
+        "AC-35",
+        "AC-37"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "cache-hit",
+          "actor": "worker",
+          "scope": "same project and sha built twice",
+          "environment": "compose-db + fake GitLab + local codeatlas",
+          "duration": "two builds",
+          "observable": "one archive download and one codeatlas.index event; one code_graphs row with the version",
+          "gate": "codegraph"
+        },
+        {
+          "id": "hostile-archive",
+          "actor": "MR author",
+          "scope": "archive with an absolute path, a .. path and an outside symlink",
+          "environment": "temp dir",
+          "duration": "one extraction",
+          "observable": "nothing written outside a fresh temp dir; temp dir removed",
+          "gate": "codegraph"
+        },
+        {
+          "id": "codeatlas-timeout",
+          "actor": "worker",
+          "scope": "fake codeatlas that sleeps past CODEATLAS_TIMEOUT_SECONDS",
+          "environment": "compose-db",
+          "duration": "one build",
+          "observable": "process killed; codeatlas.index event with outcome timeout; nothing stored",
+          "gate": "codegraph"
+        }
+      ],
+      "gates": [
+        {
+          "id": "codegraph",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T18:43:12.395Z",
+      "updated_at": "2026-12-12T18:43:12.396Z"
+    },
+    {
+      "id": "T-35",
+      "outcome": "[M4] review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members; non-Java files map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; build_review_context(project, diff_refs, diff) gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording (entry-point tags when codeatlas provides them); all queries in one codeatlas batch call per graph when supported, otherwise one process per graph that loads it once; MAX_CONTEXT_TOKENS cap (full context in diff order, the rest by signature only, a capped note); a graph build or query failure gives diff-only context with a 'graph context unavailable' note; one codeatlas.query event per batch; JSON-serialisable sections for the review state; settings in config and .env.example; '--json' writes the context for the specialist CLIs. MANUAL CHECK: uv run python -m app.context <project> <iid> against a real MR => changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap | MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid> => capped, remaining methods by signature only | the same command again => graphs from the cache, no download | uv run python -m app.events tail => at most one codeatlas.query event per graph",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/context.py",
+        "app/config.py",
+        ".env.example",
+        "tests/test_context.py",
+        "tests/test_config.py",
+        "tests/fixtures/java_repo"
+      ],
+      "dependencies": [
+        "T-34"
+      ],
+      "requirements": [
+        "FR-17",
+        "FR-33",
+        "FR-34",
+        "FR-37",
+        "AC-12",
+        "AC-33",
+        "AC-34"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "diff-to-methods",
+          "actor": "worker",
+          "scope": "fixture MR touching Java methods, a Lombok class and a YAML file",
+          "environment": "compose-db + fake GitLab + local codeatlas",
+          "duration": "one context build",
+          "observable": "modified/added/deleted classified by span; no implicit constructor; YAML maps to no method",
+          "gate": "context"
+        },
+        {
+          "id": "deleted-callers",
+          "actor": "worker",
+          "scope": "fixture deleting dead code and a negative-control deletion with live callers",
+          "environment": "compose-db + local codeatlas",
+          "duration": "one context build each",
+          "observable": "no surviving callers for dead code; at least one for the control; covering test listed for a modified method",
+          "gate": "context"
+        },
+        {
+          "id": "context-cap",
+          "actor": "worker",
+          "scope": "small MAX_CONTEXT_TOKENS",
+          "environment": "compose-db + local codeatlas",
+          "duration": "one context build",
+          "observable": "context under the cap, rest by signature, capped note; at most one codeatlas query process per graph",
+          "gate": "context"
+        }
+      ],
+      "gates": [
+        {
+          "id": "context",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_context.py tests/test_config.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T18:43:13.142Z",
+      "updated_at": "2026-12-12T18:43:13.143Z"
     }
   ],
   "learning_proposals": [],
@@ -3595,14 +3978,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T18:30:57.531Z",
+    "at": "2026-12-12T18:51:01.101Z",
     "revision": {
-      "commit": "35ef53bb0282a4073f227c057bff3143978082a2",
+      "commit": "1abd759134afa77f4be5e65458d7965c919405c9",
       "dirty": true,
       "source_hash": "7d64623b2f9b064b44d7e35609d811c01893a5b16d1f93fd7273281059a1785b"
     },
-    "active_task": "SPEC-1",
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "active_task": null,
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
   },
   "legacy": null
 }
