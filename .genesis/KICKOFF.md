@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-01 — [M1] uv project with pinned deps installable on Python 3.14; typed Settings from env/.env; .env.example documents every variable; .env gitignored; offline pytest harness with fake LLM and fake GitLab. MANUAL CHECK: uv sync && uv run python -m app.config => Python 3.14; all settings in a table with secrets shown as ***; a missing required variable gives a clear error naming it
+- active task: T-02 — [M1] docker-compose db (timescaledb-ha) + redis with named volumes; idempotent schema: code_chunks (vector(EMBEDDING_DIMENSIONS), DiskANN cosine, simple tsvector GIN), agent_events hypertable with 7-day retention, reviews unique (project_id,mr_iid,head_sha), findings, hitl_decisions; apply_schema() and embedding-dimension mismatch check. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector and vectorscale, the five tables, hypertable and retention policy; the second run passes without errors | docker compose exec db psql -U postgres -c '\dt' => the tables are visible in psql
 - blocker: none
 - next action: Run the task pre-flight.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: tests:pending
+- gates: schema:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 72e556191967f002bb54d5f7b7df6a72a1c98ee7eeb8449c2e6d0936a0be2a8f. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: dba6cfd31e1b7c504bb8da0031579638422fa66015b34979726b9331bb7dc4d1. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-3d2b9c06: Every task ends with a manual check
 - DECISION-19e4d674: Code layout and test doubles
-- DECISION-bf288a71: Project language is English
+- KNOWLEDGE-225dc0f4: Python 3.14 must be final, not the host rc2
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
