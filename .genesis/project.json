@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T08:33:43.413Z"
+    "updated_at": "2026-12-12T09:05:10.900Z"
   },
   "policy": {
     "ponytail": "full",
@@ -796,16 +796,28 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_events.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-03-events-b7e6e30a-1e03-45bc-bc92-90e515d63232.json",
+            "hash": "e320d3b24a49455eff8826addec160c18fc55fc0d27be81743e1199210f43069",
+            "source_hash": "763b0276394de2782ca5262e067b277bc5e194153c519a93db3d0b6d4121eafe",
+            "config_hash": "466fcdff90181e095e896282ed0d92e86ec051fa48890fa006e625742b8c498a",
+            "observed_at": "2026-12-12T08:58:58.721Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-03-independent-review-47bd860b-fb82-4906-92ed-24e04a108e9b.json",
+            "hash": "bf9e46c4a9f6898c98ca9afd5f50433032c6d69965317cee5ca1f133ee369680",
+            "source_hash": "763b0276394de2782ca5262e067b277bc5e194153c519a93db3d0b6d4121eafe",
+            "config_hash": "466fcdff90181e095e896282ed0d92e86ec051fa48890fa006e625742b8c498a",
+            "observed_at": "2026-12-12T09:05:10.701Z"
+          }
         }
       ],
       "next_action": "Run the task pre-flight.",
@@ -2725,6 +2737,15 @@
       "human": "Димо Дрънгов",
       "reason": "Same reviewed diff; re-approved after the scope amendment for default host ports",
       "revision": null
+    },
+    {
+      "id": "47bd860b-fb82-4906-92ed-24e04a108e9b",
+      "at": "2026-12-12T09:05:10.701Z",
+      "action": "approve",
+      "task": "T-03",
+      "human": "Димо Дрънгов",
+      "reason": "Reviewed diff and proof: insert-only events writer with redacted outcome text, UTC daily spend, tail/table and review trace helpers; events gate passed",
+      "revision": null
     }
   ],
   "attempts": [
@@ -2871,6 +2892,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-12T08:33:27.774Z"
+    },
+    {
+      "id": "b7e6e30a-1e03-45bc-bc92-90e515d63232",
+      "task": "T-03",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_events.py -q",
+      "timeout": 300000,
+      "authorization": null,
+      "pid": 29858,
+      "child_pid": 29943,
+      "started_at": "2026-12-12T08:58:55.745Z",
+      "status": "passed",
+      "before_hash": "763b0276394de2782ca5262e067b277bc5e194153c519a93db3d0b6d4121eafe",
+      "config_hash": "466fcdff90181e095e896282ed0d92e86ec051fa48890fa006e625742b8c498a",
+      "environment": {
+        "node": "v26.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T08:58:58.721Z"
     }
   ],
   "authorizations": [],
@@ -2878,11 +2923,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T08:33:43.383Z",
+    "at": "2026-12-12T09:05:10.879Z",
     "revision": {
-      "commit": "f354394c71722293afbcf88b30b69b11e7d645ac",
+      "commit": "4752efc6645029767c632d69262ce19e008b735d",
       "dirty": true,
-      "source_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18"
+      "source_hash": "763b0276394de2782ca5262e067b277bc5e194153c519a93db3d0b6d4121eafe"
     },
     "active_task": "T-03",
     "next_action": "Run the task pre-flight."

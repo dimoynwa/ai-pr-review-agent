@@ -8,7 +8,7 @@
 - blocker: none
 - next action: Run the task pre-flight.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: events:pending, independent-review:pending
+- gates: events:pass, independent-review:pass
 - recent failures: none
 
 ## Resume
@@ -19,7 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 80f20e76843128f817bf7dd8223219d2011b9daa98137f30f11a0804c3be91e7. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 1735e144f8a71a158283357e1a568c7798975194c5351416fb25b3abcc590262. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-3d2b9c06: Every task ends with a manual check
 - DECISION-bf288a71: Project language is English
 - DECISION-39876951: T-02 scope extended for default host ports
