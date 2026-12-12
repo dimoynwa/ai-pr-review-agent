@@ -1,6 +1,6 @@
 # Milestones - ai-pr-review-agent
 
-> Generated from the Genesis plan (`.genesis/PLAN.md`) on 2026-12-12, before plan approval; amended on 2026-12-12 for codeatlas graph context instead of vector retrieval (DECISION-5fc74644). Genesis is the source of truth; this file is updated whenever the tasks change.
+> Generated from the Genesis plan (`.genesis/PLAN.md`) on 2026-12-12, before plan approval; amended on 2026-12-12 for codeatlas graph context instead of vector retrieval in reviews, with the embedding stack kept dormant for a later RAG phase (DECISION-e2c20be7, superseding DECISION-5fc74644). Genesis is the source of truth; this file is updated whenever the tasks change.
 
 ## Principle
 
@@ -22,14 +22,15 @@ Every module a task touches gets a `python -m app.<module>` entry point for its 
 | Milestone | Tasks | Outcome |
 |---|---|---|
 | **M1** Foundation and data | T-01-T-04 | The local stack runs: configuration, database with the full schema, audit log and daily budget. |
-| **M2** Model access and secret safety | T-05-T-06 | The configured chat model answers (the embedding model is removed in T-32); every call is masked, priced and guarded by the budget. |
+| **M2** Model access and secret safety | T-05-T-06 | The configured chat and embedding models answer (reviews use chat only; embeddings stay dormant for the RAG phase); every call is masked, priced and guarded by the budget. |
 | **M3** GitLab ingress | T-07-T-08 | A signed webhook enqueues a job; the agent reads a real MR from GitLab. |
-| **M4** Code graph context (codeatlas) | T-31-T-35 | The vector stack is gone; a real MR gets graph context from its head and base commits. |
+| **M4** Code graph context (codeatlas) | T-31, T-33-T-36 | Push events are ignored; a real MR gets graph context from its head and base commits. The dormant vector stack stays. |
 | **M5** Specialists and aggregator | T-11-T-17 | Each of the four agents reviews a diff and finds its planted issue; the aggregator merges and filters. |
 | **M6** Automatic end-to-end review | T-18-T-21 | Opening an MR in GitLab automatically produces a review in `pending_approval`; a restart loses no work; size and budget limits hold. |
 | **M7** Approval and publication (MVP) | T-22-T-24 | An approver approves through the REST API and the comments appear on the GitLab MR. |
 | **M8** Operational readiness | T-25-T-27 | The whole stack runs in compose; the offline suite is green; quality is measured on the golden set. |
 | **M9** Dashboard | T-28-T-29 | An approver works in the browser: login, queue, approve/reject, history, trace, costs. |
+| Later phase: RAG pipeline | not planned yet | `ingest` of the default branch into `code_chunks`, hybrid retrieval over it as a second ContextRetriever, push reindex (FR-18 ingest part, FR-19, AC-26 ingest part). Uses the embedding model, `code_chunks` and the dimension check that already exist; push routing comes back from git tag `vector-rag-baseline`. |
 
 Milestone order: M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M7 -> M8 -> M9. T-07 (M3) and T-12 (M5) can start right after T-01.
 
@@ -127,32 +128,25 @@ Milestone order: M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M7 -> M8 -> M9. T-07 (M3) a
 
 ## M4 - Code graph context (codeatlas)
 
-**Outcome:** The vector stack (embeddings, `code_chunks`, push reindex) is gone, and a real MR gets a small, relevant review context from codeatlas graphs of its head and base commits.
+**Outcome:** Push events are ignored, and a real MR gets a small, relevant review context from codeatlas graphs of its head and base commits. The embedding model, `code_chunks` and the dimension check stay, unused by reviews, for the later RAG phase.
 
 **Milestone demo:** `app.codegraph build <p> <sha>` (second run is a cache hit), then `app.context <p> <iid>` on a real MR.
 
-T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and T-35 (DECISION-5fc74644, `docs/spikes/codeatlas-graph-context.md`). T-31..T-35 enter Genesis after the amended SPEC.md is approved, through `docs/spikes/codeatlas-plan-tasks.sh`.
+T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and T-35 (DECISION-5fc74644, `docs/spikes/codeatlas-graph-context.md`); ingest and retrieval return in the later RAG phase. T-32 (remove embeddings) was rejected: the embedding stack stays dormant (DECISION-e2c20be7). T-31..T-35 enter Genesis after the amended SPEC.md is approved, through `docs/spikes/codeatlas-plan-tasks.sh`.
 
-### T-31 - Remove the vector stack from the schema
+### T-31 - Add the code graph cache to the schema
 
 - Risk: **medium** | Depends on: T-02 | Requirements: FR-25, FR-27, FR-35, AC-1
-- Outcome: remove the vector stack from the schema (follow-up to T-02): schema.sql drops code_chunks and the vector/vectorscale extensions (DROP ... IF EXISTS, so a database from the earlier schema is migrated in place); the {{EMBEDDING_DIMENSIONS}} placeholder and the embedding-dimension startup check go; apply_schema(conn) loses its dimensions argument at every call site; new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21); reviews gets a nullable context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context.
-- Automated gate `schema`: `docker compose up -d --wait db redis && uv run pytest tests/test_schema.py tests/test_budget.py tests/test_events.py tests/test_gitlab.py tests/test_models.py -q`
+- Outcome: add the code graph cache and the review context column to the schema (follow-up to T-02): schema.sql gets a new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21) and a nullable reviews.context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context; app.db lists code_graphs among the expected tables. code_chunks, the vector and vectorscale extensions, apply_schema(conn, dimensions) and the embedding-dimension startup check stay unchanged (dormant for the RAG phase, DECISION-e2c20be7).
+- Automated gate `schema`: `docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q`
 - Manual check:
-  - `docker compose up -d db redis && uv run python -m app.db (run twice)` -> extensions: timescaledb only; tables agent_events, code_graphs, findings, hitl_decisions, reviews; no code_chunks; hypertable and retention policy; the second run passes
-  - `on a volume created by the old schema, uv run python -m app.db` -> code_chunks and the vector extensions are gone
-  - `docker compose exec db psql -U postgres -c '\d code_graphs'` -> the columns and the primary key
+  - `docker compose up -d db redis && uv run python -m app.db (run twice)` -> extensions timescaledb, vector, vectorscale; tables agent_events, code_chunks, code_graphs, findings, hitl_decisions, reviews; hypertable and retention policy; the dimension check passes; the second run passes
+  - `on a volume created by the earlier schema, uv run python -m app.db` -> code_graphs and reviews.context added, existing rows kept
+  - `docker compose exec db psql -U postgres -c '\d code_graphs'` -> the columns, the primary key and the created_at index
 
-### T-32 - Remove embeddings from models and config
+### T-32 - Remove embeddings from models and config (rejected)
 
-- Risk: **medium** | Depends on: T-05, T-31 | Requirements: FR-9, FR-22, FR-23, FR-29, AC-23, AC-25, AC-26
-- Outcome: remove embeddings from the model provider and config (follow-up to T-05): Models.embed, build_embeddings, EmbeddingSizeError, the embedding.call event, the EMBEDDING_MODEL, EMBEDDING_API_KEY, EMBEDDING_BASE_URL, EMBEDDING_DIMENSIONS and EMBEDDING_REQUEST_DIMENSIONS settings and the embedding price go; the refuse-to-start price check covers the chat model only; .env.example, docstrings (models, masking, budget) and tests no longer mention embeddings; the fake OpenAI server serves chat only; chat behaviour, masking in Models and BudgetGuard are unchanged.
-- Automated gate `models`: `docker compose up -d --wait db redis && uv run pytest tests/test_models.py tests/test_config.py tests/test_events.py tests/test_masking.py tests/test_budget.py -q`
-- Manual check:
-  - `uv run python -m app.config` -> no EMBEDDING_* setting in the table
-  - `uv run python -m app.models chat "Say hello"` -> the reply, tokens and cost in USD
-  - `uv run python -m app.models embed x` -> usage error (no embed command)
-  - `grep -ri embedding app .env.example` -> no matches
+- Rejected on 2026-12-12 (DECISION-e2c20be7): the embedding model, its settings, `Models.embed` and the vector-size check stay in the code, dormant until the RAG phase.
 
 ### T-33 - Remove push handling from the webhook
 
@@ -288,7 +282,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-21 - ARQ worker
 
 - Risk: **medium** | Depends on: T-07, T-20 | Requirements: FR-4, FR-27, FR-29, NFR-6, AC-18, AC-23, AC-24, FR-35, FR-36, AC-36
-- Outcome: ARQ worker: review job (no index job), startup checks (schema apply, price table, codeatlas on PATH reporting CODEATLAS_VERSION via the T-34 helper, refusing to start with both versions named), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days.
+- Outcome: ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models, codeatlas on PATH reporting CODEATLAS_VERSION via the T-34 helper, refusing to start with both versions named), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days.
 - Automated gate `worker`: `docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q`
 - Manual check:
   - `uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send)` -> the worker picks up the job; reviews list shows a new review in pending_approval with no manual step

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T19:37:24.544Z"
+    "updated_at": "2026-12-12T20:13:57.211Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,19 +23,19 @@
     }
   },
   "lifecycle": {
-    "phase": "planning",
+    "phase": "specification",
     "status": "active",
-    "active_task": null,
+    "active_task": "SPEC-1",
     "blocker": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-11T20:56:15.108Z",
     "spec_check": {
-      "at": "2026-12-12T18:30:52.355Z",
-      "source_hash": "d09f19ea7e1170ad7822e07bb79b9522995c0bfd100deb3af626e45620a25ee9",
+      "at": "2026-12-12T20:13:52.812Z",
+      "source_hash": "07be3b0d02adc6efb753d4cbc6cd94636a48b14358bebe0c4b77e45c15ab8856",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -133,7 +133,7 @@
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "approved",
+      "status": "checked",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -219,13 +219,8 @@
         "NFR-8",
         "NFR-9"
       ],
-      "source_hash": "d09f19ea7e1170ad7822e07bb79b9522995c0bfd100deb3af626e45620a25ee9",
-      "approval": {
-        "human": "dimo.drangov",
-        "reason": "Reviewed the SPEC.md changes (25 changed, FR-19/AC-26 withdrawn, FR-33..37/AC-33..37 added): codeatlas graph context replaces vector retrieval; MR update with new commits still triggers a review.",
-        "at": "2026-12-12T18:43:08.696Z",
-        "source_hash": "d09f19ea7e1170ad7822e07bb79b9522995c0bfd100deb3af626e45620a25ee9"
-      }
+      "source_hash": "07be3b0d02adc6efb753d4cbc6cd94636a48b14358bebe0c4b77e45c15ab8856",
+      "approval": null
     }
   ],
   "assumptions": [
@@ -514,13 +509,14 @@
       "id": "DECISION-5fc74644",
       "title": "Graph context from codeatlas replaces vector retrieval",
       "text": "Review context comes from a codeatlas code graph instead of vector retrieval. The graph is built on demand from GitLab archives (repository/archive.tar.gz?sha=) of the MR head_sha and base_sha with codeatlas (pinned version, minimum 1.0.0; codeatlas spec 132 review-agent-support adds batch queries, entry-point tags, git-ref stamping, a changes command and a test marker; the plan must work with or without it: prefer batch queries when available, otherwise run all queries of a review in one process that loads each graph once). Graphs are cached per (project_id, sha) in Postgres (gzip, with the codeatlas version, 7-day retention). Head graph for modified and added methods, base graph for deleted methods and their surviving callers. Non-Java files are read by the agent from the head snapshot. No embeddings, no code_chunks, no ingest CLI, no push reindex; the vector extensions and the embedding model are removed. Human instruction 2026-12-12.",
-      "status": "accepted",
+      "status": "superseded",
       "source": "docs/spikes/codeatlas-graph-context.md",
       "recorded_at": "2026-12-12T18:23:04.789Z",
       "paths": [],
       "tags": [
         "codeatlas"
-      ]
+      ],
+      "superseded_by": "DECISION-e2c20be7"
     },
     {
       "id": "DECISION-208f377b",
@@ -541,6 +537,27 @@
       "status": "accepted",
       "source": "human request 2026-12-12",
       "recorded_at": "2026-12-12T19:37:16.376Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-e2c20be7",
+      "title": "codeatlas graph context for reviews; embedding stack stays dormant for a later RAG phase",
+      "text": "Restates DECISION-5fc74644 correctly. In this phase review context comes from codeatlas code graphs of the MR head_sha and base_sha (built from GitLab archives, cached per (project_id, sha) in code_graphs with the codeatlas version, 7-day retention), not from vector retrieval. The embedding stack is NOT removed: the embedding model and its settings (EMBEDDING_MODEL, EMBEDDING_API_KEY, EMBEDDING_BASE_URL, EMBEDDING_DIMENSIONS, EMBEDDING_REQUEST_DIMENSIONS, its price, Models.embed, the vector-size check), the code_chunks table with the vector and vectorscale extensions and its DiskANN and tsvector indexes, and the embedding-dimension startup check stay in the code and in the spec, present but unused by reviews. A RAG pipeline (ingest command, hybrid retrieval over code_chunks, push reindex) is deferred to a later phase; none of it is implemented now. Push events are ignored now (Push Hook acknowledged with 200, no job); push routing returns with the RAG phase (old code at git tag vector-rag-baseline). Reviews currently make chat calls only.",
+      "status": "accepted",
+      "source": "human decision 2026-12-12",
+      "recorded_at": "2026-12-12T20:12:34.722Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-5fc74644"
+    },
+    {
+      "id": "DECISION-68affb21",
+      "title": "Plan edits for the dormant embedding stack",
+      "text": "Applying DECISION-e2c20be7 to the plan. T-32 (remove embeddings) rejected with genesis control reject; no task depends on it. Direct .genesis/project.json edits (Genesis has no task-amend command; precedent DECISION-39876951), no done task or evidence touched: (1) T-31 outcome rewritten to only add code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; PK (project_id, sha); created_at index) and a nullable reviews.context jsonb column, keeping code_chunks, the vector extensions, apply_schema(conn, dimensions) and the dimension check unchanged, with an updated MANUAL CHECK; T-31 scope reduced to app/schema.sql, app/db.py, tests/test_schema.py; scenario replaced by graph-cache-schema; schema gate command reduced to 'docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q'; requirements unchanged (FR-25, FR-27, FR-35, AC-1). (2) T-21 outcome: startup checks keep the embedding-dimension check from T-02 and price both chat and embedding models. Other queued tasks (T-11..T-36) had no wording claiming embeddings, code_chunks or the vector extensions are removed; T-33 and T-34 (still depends on T-31) unchanged.",
+      "status": "accepted",
+      "source": "human decision 2026-12-12",
+      "recorded_at": "2026-12-12T20:13:52.130Z",
       "paths": [],
       "tags": []
     }
@@ -616,7 +633,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "done",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -629,13 +646,8 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pass",
-          "evidence": {
-            "human": "dimo.drangov",
-            "reason": "Reviewed the SPEC.md changes (25 changed, FR-19/AC-26 withdrawn, FR-33..37/AC-33..37 added): codeatlas graph context replaces vector retrieval; MR update with new commits still triggers a review.",
-            "source_hash": "7d64623b2f9b064b44d7e35609d811c01893a5b16d1f93fd7273281059a1785b",
-            "observed_at": "2026-12-12T18:43:08.696Z"
-          },
+          "status": "pending",
+          "evidence": null,
           "kind": "review"
         }
       ],
@@ -645,7 +657,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-12T18:43:08.696Z"
+      "updated_at": "2026-12-12T20:13:52.812Z"
     },
     {
       "id": "T-01",
@@ -2487,7 +2499,7 @@
     },
     {
       "id": "T-21",
-      "outcome": "[M6] ARQ worker: review job (no index job), startup checks (schema apply, price table, codeatlas on PATH reporting CODEATLAS_VERSION via the T-34 helper, refusing to start with both versions named), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart | CODEATLAS_VERSION=0.0.0 uv run arq app.worker.WorkerSettings => refuses to start, naming the expected and the installed version",
+      "outcome": "[M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models, codeatlas on PATH reporting CODEATLAS_VERSION via the T-34 helper, refusing to start with both versions named), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart | CODEATLAS_VERSION=0.0.0 uv run arq app.worker.WorkerSettings => refuses to start, naming the expected and the installed version",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2566,7 +2578,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.465Z",
-      "updated_at": "2026-12-12T12:00:00.000Z"
+      "updated_at": "2026-12-12T20:13:23.000Z"
     },
     {
       "id": "T-22",
@@ -3165,22 +3177,14 @@
     },
     {
       "id": "T-31",
-      "outcome": "[M4] remove the vector stack from the schema (follow-up to T-02): schema.sql drops code_chunks and the vector/vectorscale extensions (DROP ... IF EXISTS, so a database from the earlier schema is migrated in place); the {{EMBEDDING_DIMENSIONS}} placeholder and the embedding-dimension startup check go; apply_schema(conn) loses its dimensions argument at every call site; new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21); reviews gets a nullable context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions: timescaledb only; tables agent_events, code_graphs, findings, hitl_decisions, reviews; no code_chunks; hypertable and retention policy; the second run passes | on a volume created by the old schema, uv run python -m app.db => code_chunks and the vector extensions are gone | docker compose exec db psql -U postgres -c '\\d code_graphs' => the columns and the primary key",
+      "outcome": "[M4] add the code graph cache and the review context column to the schema (follow-up to T-02): schema.sql gets a new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21) and a nullable reviews.context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context; app.db lists code_graphs among the expected tables. code_chunks, the vector and vectorscale extensions, apply_schema(conn, dimensions) and the embedding-dimension startup check stay unchanged (dormant for the RAG phase, DECISION-e2c20be7). MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector, vectorscale; tables agent_events, code_chunks, code_graphs, findings, hitl_decisions, reviews; hypertable and retention policy; the dimension check passes; the second run passes | on a volume created by the earlier schema, uv run python -m app.db => code_graphs and reviews.context added, existing rows kept | docker compose exec db psql -U postgres -c '\\d code_graphs' => the columns, the primary key and the created_at index",
       "state": "queued",
       "risk": "medium",
       "owner": null,
       "scope": [
         "app/schema.sql",
         "app/db.py",
-        "tests/test_schema.py",
-        "app/budget.py",
-        "app/events.py",
-        "app/gitlab.py",
-        "app/models.py",
-        "tests/test_budget.py",
-        "tests/test_events.py",
-        "tests/test_gitlab.py",
-        "tests/test_models.py"
+        "tests/test_schema.py"
       ],
       "dependencies": [
         "T-02"
@@ -3195,12 +3199,12 @@
       "environment": [],
       "scenarios": [
         {
-          "id": "no-vector-stack",
+          "id": "graph-cache-schema",
           "actor": "operator",
           "scope": "fresh database and one created by the earlier schema",
           "environment": "compose-db",
           "duration": "two schema applies",
-          "observable": "only the timescaledb extension; code_graphs and reviews.context present; code_chunks absent",
+          "observable": "code_graphs with primary key (project_id, sha) and reviews.context present; timescaledb, vector and vectorscale extensions and code_chunks unchanged; dimension check still passes",
           "gate": "schema"
         }
       ],
@@ -3208,7 +3212,7 @@
         {
           "id": "schema",
           "kind": "command",
-          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py tests/test_budget.py tests/test_events.py tests/test_gitlab.py tests/test_models.py -q",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q",
           "mandatory": true,
           "status": "pending",
           "evidence": null
@@ -3228,12 +3232,12 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T18:43:10.076Z",
-      "updated_at": "2026-12-12T19:29:38.079Z"
+      "updated_at": "2026-12-12T20:13:23.000Z"
     },
     {
       "id": "T-32",
       "outcome": "[M4] remove embeddings from the model provider and config (follow-up to T-05): Models.embed, build_embeddings, EmbeddingSizeError, the embedding.call event, the EMBEDDING_MODEL, EMBEDDING_API_KEY, EMBEDDING_BASE_URL, EMBEDDING_DIMENSIONS and EMBEDDING_REQUEST_DIMENSIONS settings and the embedding price go; the refuse-to-start price check covers the chat model only; .env.example, docstrings (models, masking, budget) and tests no longer mention embeddings; the fake OpenAI server serves chat only; chat behaviour, masking in Models and BudgetGuard are unchanged. MANUAL CHECK: uv run python -m app.config => no EMBEDDING_* setting in the table | uv run python -m app.models chat \"Say hello\" => the reply, tokens and cost in USD | uv run python -m app.models embed x => usage error (no embed command) | grep -ri embedding app .env.example => no matches",
-      "state": "queued",
+      "state": "rejected",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -3774,6 +3778,15 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "db54919e-2795-4aa1-a6c6-2a1f65378cca",
+      "at": "2026-12-12T20:13:07.702Z",
+      "action": "reject",
+      "task": "T-32",
+      "human": null,
+      "reason": "embedding stack stays dormant for the RAG phase (DECISION-e2c20be7)",
+      "revision": null
     }
   ],
   "attempts": [
@@ -4095,14 +4108,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T19:37:24.456Z",
+    "at": "2026-12-12T20:13:57.095Z",
     "revision": {
-      "commit": "3cff60dca009c8bdff6a1ab7282d6a65b52c2a75",
+      "commit": "c0d587fd902626ac479798e05240f4a2be49063d",
       "dirty": true,
-      "source_hash": "7d64623b2f9b064b44d7e35609d811c01893a5b16d1f93fd7273281059a1785b"
+      "source_hash": "c03c5ee46ef0622a2abd7b576c5836aac347ae582f17c6b2354924744b8b3ba1"
     },
-    "active_task": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "active_task": "SPEC-1",
+    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
   },
   "legacy": null
 }

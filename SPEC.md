@@ -1,6 +1,6 @@
 # Product specification — ai-pr-review-agent
 
-> Status: amended on 2026-12-12 for codeatlas graph context instead of vector retrieval (DECISION-5fc74644, `docs/spikes/codeatlas-graph-context.md`); awaiting re-approval via `genesis spec approve`. Previously approved by Димо Дрънгов on 2026-12-12.
+> Status: amended on 2026-12-12 for codeatlas graph context instead of vector retrieval in reviews, with the embedding stack kept dormant for a later RAG phase (DECISION-e2c20be7, superseding DECISION-5fc74644; `docs/spikes/codeatlas-graph-context.md`); awaiting re-approval via `genesis spec approve`. Previously approved by Димо Дрънгов on 2026-12-12.
 > Source design: `ai-pr-review-system-design.html` (adapted: GitLab instead of GitHub, local TimescaleDB instead of Tiger Cloud, reduced v1 scope).
 
 ## Problem
@@ -73,7 +73,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - FR-6: A worker runs each review job as a LangGraph graph: `fetch_mr` → `build_context` (review context, FR-17) → four specialist nodes (`security`, `quality`, `tests`, `docs`) in parallel → `aggregate` → `hitl_gate`. Graph state is checkpointed in PostgreSQL after each node. A restarted worker resumes an interrupted review from its last completed node.
 - FR-7: `fetch_mr` reads the MR diff and `diff_refs` (base, start and head SHA) from the GitLab REST API using a Personal Access Token.
 - FR-8: If the MR changes more than `MAX_DIFF_LINES` lines (default 2000, added plus removed), the system makes no LLM calls and builds no code graph (no archive download, no codeatlas run). It records the review as `skipped_too_large` and posts one MR note saying the MR is too large for automatic review.
-- FR-9: Before any text goes to an LLM API, cloud or self-hosted, the system masks recognizable secrets (private keys, API-key and token patterns, high-entropy assignments to names like `password`, `secret` or `token`).
+- FR-9: Before any text goes to an LLM or embedding API, cloud or self-hosted, the system masks recognizable secrets (private keys, API-key and token patterns, high-entropy assignments to names like `password`, `secret` or `token`).
 - FR-10: Each specialist receives the diff plus the review context (FR-17, FR-34). It returns a list of Findings as structured (schema-validated) output. A `category` outside the Finding categories list fails validation (NFR-5). The model fills every Finding field except `agent_type` and `agreed_agents`. The code sets `agent_type` from the specialist node that ran and `agreed_agents` in the aggregator; the output schema given to the model contains neither. Each specialist has its own prompt file; the prompt version is recorded on every `llm.call` event.
 - FR-11: Each specialist call has a timeout (default 120 s) and up to 3 retries with exponential backoff on transient errors. A specialist that still fails does not stop the review: the review continues with the other specialists, is marked `partial`, and records which specialist failed.
 - FR-12: The aggregator:
@@ -107,9 +107,9 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 
 ### Code graph context (codeatlas)
 
-- FR-17: The review context comes from the codeatlas code graphs of the MR's `head_sha` and `base_sha` (FR-18), not from a search index. The diff is mapped to changed methods (FR-33) and each changed method gets the context of FR-34: modified and added methods are queried in the head graph, deleted methods in the base graph. Queries use codeatlas batch queries when the installed version provides them; otherwise all queries of one review run in one process that loads each graph once, never one process per query.
-- FR-18: The code graph of a commit is built on demand from the project's GitLab archive of that SHA (`repository/archive.tar.gz?sha=<sha>`, with the bot PAT, FR-7) with `codeatlas index --include-tests`, and cached per `(project_id, sha)` (FR-35). A cache hit for the installed codeatlas version downloads and builds nothing. There is no default-branch index and no `ingest` command.
-- FR-19: Withdrawn (2026-12-12, DECISION-5fc74644): there is no push reindex; graphs are built per MR commit (FR-18).
+- FR-17: The review context comes from the codeatlas code graphs of the MR's `head_sha` and `base_sha` (FR-18), not from a search index; vector retrieval over `code_chunks` is deferred to the later RAG phase (DECISION-e2c20be7). The diff is mapped to changed methods (FR-33) and each changed method gets the context of FR-34: modified and added methods are queried in the head graph, deleted methods in the base graph. Queries use codeatlas batch queries when the installed version provides them; otherwise all queries of one review run in one process that loads each graph once, never one process per query.
+- FR-18: The code graph of a commit is built on demand from the project's GitLab archive of that SHA (`repository/archive.tar.gz?sha=<sha>`, with the bot PAT, FR-7) with `codeatlas index --include-tests`, and cached per `(project_id, sha)` (FR-35). A cache hit for the installed codeatlas version downloads and builds nothing. There is no default-branch index in this phase: an `ingest` command and vector retrieval over `code_chunks` are deferred to the later RAG phase (DECISION-e2c20be7).
+- FR-19: Deferred (RAG phase, DECISION-e2c20be7): push reindex of `code_chunks` returns with the RAG pipeline; until then Push Hook events are ignored (FR-1) and graphs are built per MR commit (FR-18).
 - FR-33: The diff is mapped to changed methods using both graphs. Each hunk gives the touched new-side lines (added lines and the position of each deletion) and the removed old-side lines. A method is changed if its `start_line..end_line` span in the graph of the same side covers a touched line. A changed method present in both graphs is `modified`, one only in the head graph is `added`, one only in the base graph is `deleted`. Implicit or generated members (implicit constructors, Lombok-generated members) are excluded. Files codeatlas does not index (for example YAML, properties, Gradle or SQL files) map to no method; they reach the specialists through the diff, and `build_context` may add the head-snapshot content of a small changed text file of this kind (up to `CONTEXT_FILE_MAX_BYTES`, default 20000).
 - FR-34: For each changed method the review context contains:
   - its source, sliced by span from the same snapshot;
@@ -128,17 +128,21 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 
 ### Proof, cost and budget
 
-- FR-20: Every span start and end, LLM call, GitLab API call (including archive downloads), codeatlas run (index or query batch), gate decision and human decision is appended to the `agent_events` hypertable. Each event carries `review_id` (empty for events outside a review), project, agent, event type, model, tokens in and out, cost in USD, latency and outcome.
+- FR-20: Every span start and end, LLM call, embedding call, GitLab API call (including archive downloads), codeatlas run (index or query batch), gate decision and human decision is appended to the `agent_events` hypertable. Each event carries `review_id` (empty for events outside a review), project, agent, event type, model, tokens in and out, cost in USD, latency and outcome.
 - FR-21: `GET /reviews/{id}/events` returns a review's events in time order (trace and audit). `GET /reviews/{id}` includes the review's total cost.
-- FR-22: A BudgetGuard runs before every LLM call. If today's spend (UTC, summed from `agent_events`) is already at or above `DAILY_BUDGET_USD` (default 10), it blocks the call. A blocked review is recorded as `budget_exceeded` and one MR note says so. A single call can overshoot the budget by its own cost.
-- FR-29: The cost of each call is computed from its token counts and a per-model price table in configuration. The API and the worker refuse to start if the configured chat model has no price. A price of 0 is valid, for example for self-hosted models.
+- FR-22: A BudgetGuard runs before every LLM or embedding call (reviews currently make chat calls only). If today's spend (UTC, summed from `agent_events`) is already at or above `DAILY_BUDGET_USD` (default 10), it blocks the call. A blocked review is recorded as `budget_exceeded` and one MR note says so. A single call can overshoot the budget by its own cost.
+- FR-29: The cost of each call is computed from its token counts and a per-model price table in configuration. The API and the worker refuse to start if a configured chat or embedding model has no price. A price of 0 is valid, for example for self-hosted models.
 
 ### Configuration, LLM and operations
 
-- FR-23: The chat model is configured as `provider:model` (through LangChain's model abstraction), with an optional `base_url` and its own API key. With `base_url` set, the system works with any OpenAI-compatible server (for example vLLM, Ollama, LM Studio or LiteLLM). The default is OpenAI. There is no embedding model and no embedding setting.
+- FR-23: The chat model and the embedding model are configured separately. Each has `provider:model` (through LangChain's model abstraction), an optional `base_url` and its own API key. With `base_url` set, the system works with any OpenAI-compatible server (for example vLLM, Ollama, LM Studio or LiteLLM). The defaults are OpenAI for chat and `text-embedding-3-large` for embeddings. The embedding model is present for the later RAG phase (DECISION-e2c20be7) and is not used by reviews now.
+  - `EMBEDDING_DIMENSIONS` (default 256) sets the vector size, and the `code_chunks` vector column is created with it.
+  - The `dimensions` request parameter is sent only when `EMBEDDING_REQUEST_DIMENSIONS=true` (default true), because many self-hosted models do not support it.
+  - If the model returns a vector of any other size, the embedding call fails with an error naming both sizes and nothing is written for that batch.
+  - If the existing column size differs from `EMBEDDING_DIMENSIONS`, the API and the worker refuse to start, naming both sizes, until `code_chunks` is recreated with the configured size (in the RAG phase by `ingest --rebuild`).
 - FR-24: The REST API authenticates every request (except the webhook, FR-2, and a health check) with a GitLab access token (OAuth or personal) sent as `Authorization: Bearer <token>`. The token is validated against the GitLab API (`/api/v4/user`); an invalid or missing token gets 401. The API authorizes approve, reject, retry (FR-5) and publish again (FR-32) only if that user has Maintainer or higher access on the review's project. Reading a review, its events or the queue requires at least Reporter access on the review's project; lists show only reviews of projects the user can read. There is no login flow of its own.
 - FR-25: One `docker-compose.yml` starts:
-  - PostgreSQL from the `timescale/timescaledb-ha` image, with the `timescaledb` extension (no `vector` or `vectorscale`) and the schema applied idempotently every time the API or worker starts;
+  - PostgreSQL from the `timescale/timescaledb-ha` image, with the `timescaledb`, `vector` and `vectorscale` extensions and the schema applied idempotently every time the API or worker starts; the schema contains `code_chunks` (dormant until the RAG phase) and `code_graphs` (FR-35);
   - Redis;
   - the API service;
   - the worker, whose image contains the pinned codeatlas (FR-36);
@@ -160,12 +164,12 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - NFR-1: [ingress latency] The webhook responds within 1 s at p95 under normal load, independent of LLM or GitLab latency.
 - NFR-2: [review latency] A review of a diff of up to 2000 changed lines reaches `pending_approval` or `published` within 5 minutes at p95.
 - NFR-3: [secrets] Secrets (GitLab PAT, webhook signing token, LLM API keys, DB password) come only from environment or `.env`. They are never committed, logged or written to `agent_events`. Users' GitLab tokens (FR-24, FR-30) are treated the same way: they are never logged, stored in the database or written to `agent_events`. `.env` is gitignored and `.env.example` documents every variable.
-- NFR-4: [data egress] Only masked diff text, the masked review context (FR-34) and prompts go to the external LLM provider. Archives and code graphs never leave the network, and no other repository data does.
+- NFR-4: [data egress] Reviews send only masked diff text, the masked review context (FR-34) and prompts to the external LLM provider. The embedding path, when the later RAG phase uses it, sends only masked code chunks to the embedding provider. Archives and code graphs never leave the network, and no other repository data does.
 - NFR-5: [prompt injection] Diff and repository content are passed to the LLM as delimited untrusted data, never as instructions. Model output is accepted only if it validates against the Finding schema. Invalid output counts as a specialist failure (FR-11).
-- NFR-6: [reliability] Every external call (GitLab API and archive downloads, LLM) has a timeout and bounded retries, and every codeatlas run has a timeout (FR-37). No review can stay in a running state indefinitely: a review that exceeds 15 minutes is marked `failed`.
+- NFR-6: [reliability] Every external call (GitLab API and archive downloads, LLM, embeddings) has a timeout and bounded retries, and every codeatlas run has a timeout (FR-37). No review can stay in a running state indefinitely: a review that exceeds 15 minutes is marked `failed`.
 - NFR-7: [audit integrity] Application code only inserts into `agent_events` and HITL decision rows; it never updates them, and deletes them only through the 7-day retention of FR-27.
 - NFR-8: [testability] The automated test suite runs offline, without network, LLM, GitLab or API keys, using fake LLM and GitLab clients. Tests that need a database use the local compose database; graph tests use fixture archives with the locally installed codeatlas or a fake; nothing else needs a network.
-- NFR-9: [stack] Python (version pinned by `.python-version`), LangGraph, LangChain model integrations, FastAPI, ARQ, PostgreSQL with TimescaleDB, Redis, and codeatlas at a pinned version (FR-36). Dependencies are managed with `uv` and `pyproject.toml`. The dashboard is Next.js with TypeScript, in its own directory.
+- NFR-9: [stack] Python (version pinned by `.python-version`), LangGraph, LangChain model integrations, FastAPI, ARQ, PostgreSQL with TimescaleDB, pgvector and pgvectorscale, Redis, and codeatlas at a pinned version (FR-36). Dependencies are managed with `uv` and `pyproject.toml`. The dashboard is Next.js with TypeScript, in its own directory.
 
 ## Constraints
 
@@ -173,7 +177,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - Python 3.14 per `.python-version`. All chosen libraries must support it; if one does not, raise it as a decision rather than silently downgrading.
 - One server, docker-compose. The database is local TimescaleDB-HA. Tiger Cloud is possible later only by changing the connection string; it is not tested in v1.
 - LLM spend is capped at $10/day by default.
-- Code may go to cloud LLM APIs only after secret masking.
+- Code may go to cloud LLM and embedding APIs only after secret masking.
 - codeatlas is an internal tool installed from the internal GitLab; building the worker image needs read access to it (a read token or a prebuilt wheel).
 
 ## Non-goals
@@ -187,14 +191,14 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - Dispute workflow, learning from feedback, drift detection.
 - Continuous aggregates and dashboard rollups; v1 computes daily spend with a plain query.
 - Temporal, or an abstract workflow-engine interface; LangGraph is used directly.
-- Embeddings, vector search or any other similarity search over code; a default-branch index.
+- Deferred to a later RAG phase: ingest, retrieval over `code_chunks`, push reindex. The embedding model, `code_chunks` and the dimension check exist for it and are not used by reviews.
 - Kubernetes or Helm deployment.
 - Incremental review of only the new commits; each new head gets a full review.
 - A separate extraction model for findings ("JEV", planned for a later phase); v1 uses the specialists' structured output directly.
 
 ## Acceptance criteria
 
-- AC-1: `docker compose up -d` on a clean machine starts the database and Redis healthy. `SELECT extname FROM pg_extension` lists `timescaledb` and neither `vector` nor `vectorscale`. The tables `agent_events` (a hypertable), `reviews`, `findings`, `hitl_decisions` and `code_graphs` exist, and `code_chunks` does not; on a database created by the earlier schema, applying the schema drops `code_chunks` and the vector extensions. Restarting the API or worker re-applies the schema without errors.
+- AC-1: `docker compose up -d` on a clean machine starts the database and Redis healthy. `SELECT extname FROM pg_extension` lists `timescaledb`, `vector` and `vectorscale`. The tables `code_chunks` (dormant until the RAG phase), `agent_events` (a hypertable), `reviews`, `findings`, `hitl_decisions` and `code_graphs` exist. Restarting the API or worker re-applies the schema without errors, and they refuse to start when the `code_chunks` vector size differs from `EMBEDDING_DIMENSIONS`.
 - AC-2: A webhook request with a missing or wrong `webhook-signature`, a body changed after signing, a timestamp older than the tolerance, or only a valid `X-Gitlab-Token` returns 401 and enqueues nothing. With a valid signature, an MR `open` event for an allowlisted project returns 200 within 1 s and enqueues exactly one job.
 - AC-3: Delivering the same signed request twice (same `webhook-id`) enqueues exactly one job. If enqueuing fails, the webhook returns 503 and a redelivery with the same `webhook-id` enqueues exactly one job. Two different deliveries with the same `(project_id, mr_iid, head_sha)` produce exactly one review row and at most one publication.
 - AC-4: With fake LLM and GitLab clients, an MR event produces a review in which all four specialists ran in parallel, the aggregator deduplicated overlapping same-category findings, and the review ends in `pending_approval` (with `AUTO_PUBLISH=false`).
@@ -209,7 +213,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - AC-9: A diff over `MAX_DIFF_LINES` makes zero LLM calls, downloads no archive and runs no codeatlas (verified from `agent_events`), and gets one "too large" note.
 - AC-10: When today's recorded spend is already at or above `DAILY_BUDGET_USD`, the next review makes zero LLM calls, is recorded as `budget_exceeded`, and gets one note.
 - AC-11: A diff that contains a fake AWS key and a fake private key reaches the (fake) LLM client with both values masked.
-- AC-12: On a fixture MR (head and base archives of a small Java project served by the fake GitLab client), the review context contains the direct callers of a modified method with their source and its covering test, and for a deleted method its callers that survive into head: none when the code was dead, at least one in a negative-control fixture. All queries of the review run in at most one codeatlas process (or one batch call) per graph, verified from `agent_events`. A second review of the same head and base SHAs downloads no archive and runs no `codeatlas index`.
+- AC-12: On a fixture MR (head and base archives of a small Java project served by the fake GitLab client), the review context contains the direct callers of a modified method with their source and its covering test, and for a deleted method its callers that survive into head: none when the code was dead, at least one in a negative-control fixture. All queries of the review run in at most one codeatlas process (or one batch call) per graph, verified from `agent_events`. A second review of the same head and base SHAs downloads no archive and runs no `codeatlas index`. (Ingest and vector retrieval are deferred to the RAG phase, DECISION-e2c20be7.)
 - AC-13: `GET /reviews/{id}/events` returns that review's span, LLM-call and decision events in timestamp order, and `GET /reviews/{id}` includes the total cost.
 - AC-14: A new head SHA on an MR with an already-published finding does not repost that finding, and an older head's `pending_approval` or `approved` (not yet published) review becomes `superseded` and is never published.
 - AC-15: The evaluation command over the 5 golden diffs detects at least 4 of the 5 planted issues with the correct agent type and file and an overlapping line range. (Manual run with a real LLM; the result is recorded as proof.)
@@ -223,7 +227,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - AC-23: The API and worker refuse to start when a configured model has no price in the price table, and start normally when its price is 0.
 - AC-24: A review that is still running 15 minutes after it started is marked `failed`.
 - AC-25: With the chat `base_url` pointing at a local fake OpenAI-compatible server, a review completes and every LLM request goes to that server.
-- AC-26: Withdrawn (2026-12-12, DECISION-5fc74644): there are no embeddings, so there is no dimension mismatch to test.
+- AC-26: Deferred (RAG phase, DECISION-e2c20be7) for its `ingest` part only: the startup refusal on an embedding-size mismatch is already implemented (T-02, T-05); `ingest` failing on a wrong vector size and `ingest --rebuild` return with the RAG pipeline.
 - AC-27: A fake specialist output with a `category` outside the list is treated as a specialist failure (FR-11). Two findings from different agents with the same file, overlapping lines and the same `category` produce one published finding that names both agents.
 - AC-28: Logging in to the dashboard with a valid GitLab token sets an httpOnly cookie, and the token is not readable from page JavaScript or browser storage. An invalid token shows an error and sets no cookie. Logout clears the cookie. After a login, a review and an approval, the token appears in no log output, database table or `agent_events` row.
 - AC-29: In the dashboard, a Maintainer approves a pending review with two of three findings selected, and only those two are published (as in AC-8). Reject cannot be submitted without a reason. A Developer sees the queue but approval fails with a visible 403 error.
@@ -260,7 +264,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - A dedicated GitLab bot user exists with a PAT (`api` scope) and Developer or higher access on the reviewed projects.
 - The GitLab instance can reach the server's webhook URL, and the server can reach the GitLab API and the LLM provider APIs.
 - Daily budget days are counted in UTC.
-- The review context comes from the exact MR commits (`head_sha` and `base_sha`), not from a default-branch index.
+- In this phase the review context comes from the exact MR commits (`head_sha` and `base_sha`), not from a default-branch index; a default-branch `code_chunks` index arrives with the RAG phase.
 - The reviewed projects are mainly Java, which codeatlas covers; other files are read by the agent from the diff and the head snapshot.
 - The bot PAT (`api` scope) can download repository archives, and a graph build takes seconds for a project of about 1,000 Java files (spike: about 12 s with tests).
 
