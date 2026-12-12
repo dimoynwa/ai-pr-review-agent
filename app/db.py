@@ -24,7 +24,7 @@ from app.config import ConfigError, Settings, load_settings
 
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 EXTENSIONS = ("timescaledb", "vector", "vectorscale")
-TABLES = ("agent_events", "code_chunks", "findings", "hitl_decisions", "reviews")
+TABLES = ("agent_events", "code_chunks", "code_graphs", "findings", "hitl_decisions", "reviews")
 # Serialises concurrent schema applies when the API and the worker start together.
 _SCHEMA_LOCK = 7_301_202_612
 

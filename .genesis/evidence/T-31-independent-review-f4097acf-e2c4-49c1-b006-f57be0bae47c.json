@@ -1,0 +1,13 @@
+{
+  "task": "T-31",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "f4097acf-e2c4-49c1-b006-f57be0bae47c",
+  "human": "dimo.drangov",
+  "reason": "Reviewed the T-31 diff (code_graphs table, reviews.context column, two schema tests) and its gate and manual check on the dev database; approved 2026-12-12",
+  "observed_at": "2026-12-12T20:23:40.186Z",
+  "source_hash": "6a2a247494b95c5ca7d19177ec251d581038cf6ec9cdc7e4df9519f07fd29d1d",
+  "config_hash": "7ed3f51d3c963c217300fc244a2d65c38ff1635f0da96def2212ef3ee772abda",
+  "reviewed_proofs": "2ce4fdd51211dc0d807186ba0a41041ab4ece02c694d8bf2d6956eb4cefb5509",
+  "hash": "ae356bcb43784d003cdb619f710874392bbd640c2bbddfaa58f2bea72bc39757"
+}

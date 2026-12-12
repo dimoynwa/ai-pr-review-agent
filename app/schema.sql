@@ -1,13 +1,15 @@
 -- Database schema, applied idempotently on every API and worker start (FR-25).
 -- Every statement must be safe to run again. There is no migration tool in v1:
--- a changed table definition needs a fresh volume (or, for code_chunks, `ingest --rebuild`).
+-- a new column is added with ADD COLUMN IF NOT EXISTS; any other changed table
+-- definition needs a fresh volume (or, for code_chunks, `ingest --rebuild`).
 -- {{EMBEDDING_DIMENSIONS}} is replaced with the configured vector size (FR-23).
 
 CREATE EXTENSION IF NOT EXISTS timescaledb;
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS vectorscale CASCADE;
 
--- Retrieval corpus (FR-17, FR-18). file_hash lets ingest skip unchanged files.
+-- Retrieval corpus for the later RAG phase (dormant, DECISION-e2c20be7).
+-- file_hash lets ingest skip unchanged files.
 CREATE TABLE IF NOT EXISTS code_chunks (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     project     text        NOT NULL,
@@ -70,6 +72,21 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 CREATE INDEX IF NOT EXISTS reviews_state_idx ON reviews (state);
 CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews (created_at);
+-- The review context the specialists received (FR-34); added after v1, hence ALTER.
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS context jsonb;
+
+-- codeatlas graph of one commit, gzip-compressed (FR-35). A graph built by another
+-- codeatlas version is a cache miss and is replaced. Rows older than 7 days are
+-- deleted by the worker's daily cleanup (FR-27).
+CREATE TABLE IF NOT EXISTS code_graphs (
+    project_id         bigint      NOT NULL,
+    sha                text        NOT NULL,
+    codeatlas_version  text        NOT NULL,
+    graph              bytea       NOT NULL,
+    created_at         timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (project_id, sha)
+);
+CREATE INDEX IF NOT EXISTS code_graphs_created_at_idx ON code_graphs (created_at);
 
 -- Findings (glossary). agent_type and agreed_agents are set by code, never by the model (FR-10).
 CREATE TABLE IF NOT EXISTS findings (
