@@ -1,0 +1,2545 @@
+{
+  "schema_version": 2,
+  "project": {
+    "name": "ai-pr-review-agent",
+    "mode": "init",
+    "profile": "prototype",
+    "objective": "Building an AI PR review automation agent",
+    "constraints": [],
+    "non_goals": [],
+    "trust_boundary": "local repository",
+    "created_at": "2026-12-11T20:56:15.103Z",
+    "updated_at": "2026-12-12T07:20:43.553Z"
+  },
+  "policy": {
+    "ponytail": "full",
+    "autonomy": "human-in-the-loop",
+    "learned_rule_promotion": "human-required",
+    "cleanup": "propose-only",
+    "traces": {
+      "storage": "local",
+      "commit_raw": false,
+      "redact_secrets": true
+    }
+  },
+  "lifecycle": {
+    "phase": "planning",
+    "status": "active",
+    "active_task": null,
+    "blocker": null,
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+  },
+  "commands": {},
+  "workflow": {
+    "type": "new-product",
+    "started_at": "2026-12-11T20:56:15.108Z",
+    "spec_check": {
+      "at": "2026-12-11T22:01:45.374Z",
+      "source_hash": "2eec419f3f925ba806f3cbb5e6d8dc91efbe5fb2bc080d69ba5583b806a4f75e",
+      "requirements": [
+        "AC-1",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-19",
+        "AC-2",
+        "AC-20",
+        "AC-21",
+        "AC-22",
+        "AC-23",
+        "AC-24",
+        "AC-25",
+        "AC-26",
+        "AC-27",
+        "AC-28",
+        "AC-29",
+        "AC-3",
+        "AC-30",
+        "AC-31",
+        "AC-32",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "FR-1",
+        "FR-10",
+        "FR-11",
+        "FR-12",
+        "FR-13",
+        "FR-14",
+        "FR-15",
+        "FR-16",
+        "FR-17",
+        "FR-18",
+        "FR-19",
+        "FR-2",
+        "FR-20",
+        "FR-21",
+        "FR-22",
+        "FR-23",
+        "FR-24",
+        "FR-25",
+        "FR-26",
+        "FR-27",
+        "FR-28",
+        "FR-29",
+        "FR-3",
+        "FR-30",
+        "FR-31",
+        "FR-32",
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "FR-7",
+        "FR-8",
+        "FR-9",
+        "NFR-1",
+        "NFR-2",
+        "NFR-3",
+        "NFR-4",
+        "NFR-5",
+        "NFR-6",
+        "NFR-7",
+        "NFR-8",
+        "NFR-9"
+      ]
+    },
+    "plan_check": {
+      "at": "2026-12-12T07:20:07.387Z",
+      "source_hash": "e7f2b906cbf86f6e9241c7c0cca06c4efc5609003e819fcc9e4252e76cc1ab28"
+    },
+    "plan_approval": null
+  },
+  "artifacts": [
+    {
+      "id": "SPEC-1",
+      "type": "specification",
+      "path": "SPEC.md",
+      "status": "approved",
+      "requirements": [
+        "AC-1",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-16",
+        "AC-17",
+        "AC-18",
+        "AC-19",
+        "AC-2",
+        "AC-20",
+        "AC-21",
+        "AC-22",
+        "AC-23",
+        "AC-24",
+        "AC-25",
+        "AC-26",
+        "AC-27",
+        "AC-28",
+        "AC-29",
+        "AC-3",
+        "AC-30",
+        "AC-31",
+        "AC-32",
+        "AC-4",
+        "AC-5",
+        "AC-6",
+        "AC-7",
+        "AC-8",
+        "AC-9",
+        "FR-1",
+        "FR-10",
+        "FR-11",
+        "FR-12",
+        "FR-13",
+        "FR-14",
+        "FR-15",
+        "FR-16",
+        "FR-17",
+        "FR-18",
+        "FR-19",
+        "FR-2",
+        "FR-20",
+        "FR-21",
+        "FR-22",
+        "FR-23",
+        "FR-24",
+        "FR-25",
+        "FR-26",
+        "FR-27",
+        "FR-28",
+        "FR-29",
+        "FR-3",
+        "FR-30",
+        "FR-31",
+        "FR-32",
+        "FR-4",
+        "FR-5",
+        "FR-6",
+        "FR-7",
+        "FR-8",
+        "FR-9",
+        "NFR-1",
+        "NFR-2",
+        "NFR-3",
+        "NFR-4",
+        "NFR-5",
+        "NFR-6",
+        "NFR-7",
+        "NFR-8",
+        "NFR-9"
+      ],
+      "source_hash": "2eec419f3f925ba806f3cbb5e6d8dc91efbe5fb2bc080d69ba5583b806a4f75e",
+      "approval": {
+        "human": "Димо Дрънгов",
+        "reason": "Approved after final consistency review: webhook enqueue-failure handling, single summary note, user tokens as secrets, agreed_agents, Maintainer+ actions, masking always, supersede approved old heads, retention risk accepted.",
+        "at": "2026-12-11T22:01:45.472Z",
+        "source_hash": "2eec419f3f925ba806f3cbb5e6d8dc91efbe5fb2bc080d69ba5583b806a4f75e"
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASSUMPTION-26554809",
+      "text": "GitLab bot user with api-scope PAT and Developer+ access exists; GitLab can reach webhook URL; draft MRs are reviewed; budget day is UTC.",
+      "status": "superseded",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:17:08.370Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "superseded_by": "ASSUMPTION-a8897711"
+    },
+    {
+      "id": "ASSUMPTION-a8897711",
+      "text": "GitLab bot user with api-scope PAT and Developer+ access exists; GitLab can reach webhook URL; budget day is UTC.",
+      "status": "open",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:21:42.909Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "supersedes": "ASSUMPTION-26554809"
+    }
+  ],
+  "invariants": [],
+  "decisions": [
+    {
+      "id": "DECISION-4f5c8f35",
+      "title": "Code host: self-managed GitLab + PAT",
+      "text": "v1 targets one self-managed GitLab instance via REST v4 and a bot PAT; webhooks verified with X-Gitlab-Token. GitHub is a non-goal. Replaces GitHub App from the source design.",
+      "status": "accepted",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:17:07.911Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-87cac2fb",
+      "title": "Data layer: local TimescaleDB-HA via docker-compose",
+      "text": "One Postgres (timescale/timescaledb-ha) with timescaledb, pgvector, pgvectorscale; Redis for ARQ queue. Tiger Cloud only via connection string later. LangGraph checkpoints in Postgres, not Redis.",
+      "status": "accepted",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:17:08.004Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-a2716a76",
+      "title": "v1 scope",
+      "text": "In: GitLab ingress+queue, LangGraph 4-specialist fan-out, aggregator, hybrid RAG, HITL REST API, agent_events spine, BudgetGuard. Out: frontend, RBAC beyond Maintainer check, LLM-as-judge, sandbox, Temporal, continuous aggregates, learning.",
+      "status": "accepted",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:17:08.116Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-fb62ce7e",
+      "title": "HITL: all reviews through human; marking only",
+      "text": "AUTO_PUBLISH=false by default (threshold 0.7 when enabled, CRITICAL always to human). Approval via REST API with GitLab OAuth, Maintainer+ only. HIGH+ findings only mark the summary 'Changes requested'; bot never blocks or approves MRs.",
+      "status": "superseded",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:17:08.204Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "superseded_by": "DECISION-7eec2e05"
+    },
+    {
+      "id": "DECISION-fc8e9971",
+      "title": "LLM providers configurable, default OpenAI",
+      "text": "Chat and embedding models configurable via LangChain provider:model; defaults OpenAI chat + text-embedding-3-large at 256 dims. Code may go to cloud APIs only after secret masking. Budget 10 USD/day, max diff 2000 lines.",
+      "status": "accepted",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:17:08.289Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-7eec2e05",
+      "title": "Spec clarifications round 2",
+      "text": "GitLab 19.2; draft MRs skipped (review on mark-ready); HITL API auth = Bearer GitLab token validated via /api/v4/user, no OAuth flow; retention 7 days for agent_events, reviews, findings, HITL decisions; project allowlist is configuration GITLAB_PROJECT_ALLOWLIST.",
+      "status": "accepted",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:21:42.823Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": [],
+      "supersedes": "DECISION-fb62ce7e"
+    },
+    {
+      "id": "DECISION-11f7840a",
+      "title": "HITL: all reviews through human; marking only",
+      "text": "AUTO_PUBLISH=false by default (threshold 0.7 when enabled, CRITICAL always to human). Approval via REST API with Bearer GitLab token, Maintainer+ only. HIGH+ findings only mark the summary 'Changes requested'; bot never blocks or approves MRs.",
+      "status": "accepted",
+      "source": "interview 2026-12-11",
+      "recorded_at": "2026-12-11T21:21:47.144Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-9bee581f",
+      "title": "Spec review fixes (defaults chosen by agent, pending human confirmation)",
+      "text": "Retry endpoint for failed/budget_exceeded reviews; read access requires Reporter+; unknown model price blocks startup; CRITICAL never dropped by confidence; BudgetGuard blocks when spend >= budget (also ingestion); schema applied on every app start; FTS simple config; status notes bypass HITL.",
+      "status": "accepted",
+      "source": "spec review 2026-12-11",
+      "recorded_at": "2026-12-11T21:24:26.247Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-7dade586",
+      "title": "Self-hosted OpenAI-compatible models supported",
+      "text": "Chat and embedding models configured separately with provider:model, optional base_url and API key. EMBEDDING_DIMENSIONS configurable (default 256), EMBEDDING_REQUEST_DIMENSIONS flag; dimension mismatch requires ingest --rebuild. Price 0 allowed.",
+      "status": "accepted",
+      "source": "human request 2026-12-11",
+      "recorded_at": "2026-12-11T21:37:27.123Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-63056638",
+      "title": "Finding category is a closed enum",
+      "text": "19 shared categories (injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency, logic-error, error-handling, concurrency, resource-leak, performance, complexity, missing-test, weak-test, missing-doc, outdated-doc, other); any agent may use any value; out-of-list = schema failure. Initial phase: all reviews through a human. Separate extraction model ('JEV') deferred.",
+      "status": "accepted",
+      "source": "human 2026-12-11",
+      "recorded_at": "2026-12-11T21:40:50.466Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-be257ab8",
+      "title": "Simple Next.js dashboard, built last",
+      "text": "Pages: login (paste GitLab token -> httpOnly SameSite=Strict cookie), approval queue with approve/subset/reject, history (7 days, filter project/state), trace per review, costs (today vs budget, per agent/day over 7 days via GET /costs, plain queries). Refresh on load only; no OAuth, no streaming. Added to docker-compose.",
+      "status": "accepted",
+      "source": "human 2026-12-11",
+      "recorded_at": "2026-12-11T21:46:51.629Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-83dcbbf3",
+      "title": "Asynchronous publish job with publish_failed state",
+      "text": "Approve sets review to approved and enqueues an ARQ publish job (no LLM). GitLab retries with backoff; success -> published, exhausted -> publish_failed; MR closed -> superseded. POST /reviews/{id}/publish (Maintainer+) re-enqueues publish_failed only; retry-safe via finding fingerprints. Dashboard shows Publish again.",
+      "status": "accepted",
+      "source": "human 2026-12-11",
+      "recorded_at": "2026-12-11T21:52:51.337Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-009aa190",
+      "title": "Webhook trust gate: HMAC-SHA256 + two-level idempotency",
+      "text": "FR-2 verifies webhook-signature (HMAC-SHA256, constant time) and timestamp tolerance 300s before any work; X-Gitlab-Token not accepted. FR-5: webhook-id dedup in Redis (SET NX, 7-day TTL) plus DB unique (project_id, mr_iid, head_sha).",
+      "status": "accepted",
+      "source": "human 2026-12-11",
+      "recorded_at": "2026-12-11T21:54:56.594Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-bc594354",
+      "title": "Final consistency fixes (2026-12-12)",
+      "text": "Webhook-id removed and 503 returned if enqueue fails; summary note posted once per review (note ID stored); user GitLab tokens treated as secrets; Finding.agreed_agents set by aggregator; Maintainer+ for approve/reject/retry/publish; masking applies to self-hosted too; new head supersedes approved/publish_failed old reviews; non-default-branch pushes ignored; retention deletes pending/publish_failed reviews (accepted risk).",
+      "status": "accepted",
+      "source": "human 2026-12-12",
+      "recorded_at": "2026-12-11T22:01:14.220Z",
+      "paths": [
+        "SPEC.md"
+      ],
+      "tags": []
+    },
+    {
+      "id": "DECISION-19e4d674",
+      "title": "Code layout and test doubles",
+      "text": "Single Python package app/ (one module per concern), tests/ with pytest, Next.js in dashboard/. Redis in unit tests is replaced by an injected in-memory store/enqueue fake; DB tests use the compose database (NFR-8). Gates assume 'docker compose up -d --wait db redis' for DB-backed tests.",
+      "status": "accepted",
+      "source": "planning session 2026-12-12",
+      "recorded_at": "2026-12-11T22:05:37.173Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-3d2b9c06",
+      "title": "Every task ends with a manual check",
+      "text": "Each task carries a MANUAL CHECK (command + visible result) in its outcome, delivered as a python -m app.<module> __main__ entry, in addition to its executable gate. Reordered so every step is observable: webhook task creates the FastAPI app; API decisions precede publishing (approve enqueues the publish job; publish task adds the job and publish-again endpoint); specialist tasks create the golden diffs used by eval. Milestones M1-M9 are in MILESTONES.md.",
+      "status": "accepted",
+      "source": "human request 2026-12-12",
+      "recorded_at": "2026-12-12T07:20:43.431Z",
+      "paths": [],
+      "tags": []
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "KNOWLEDGE-e6d9599d",
+      "title": "GitLab webhook signing (19.x)",
+      "text": "GitLab 19.0+ signs webhooks per Standard Webhooks: headers webhook-id (constant across retries, equals Idempotency-Key), webhook-timestamp, webhook-signature 'v1,<base64 HMAC-SHA256>' over '{id}.{timestamp}.{body}' with base64-decoded whsec_ signing token. Feature flag removed in 19.1. X-Gitlab-Token is legacy; X-Gitlab-Event-UUID is not a retry key.",
+      "source": "https://docs.gitlab.com/user/project/integrations/webhooks/",
+      "tags": [],
+      "recorded_at": "2026-12-11T21:54:56.501Z",
+      "paths": [
+        "SPEC.md"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "SPEC-1",
+      "outcome": "Produce an approved, implementation-ready product specification",
+      "state": "done",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "SPEC.md"
+      ],
+      "dependencies": [],
+      "requirements": [],
+      "gates": [
+        {
+          "id": "independent-review",
+          "command": "",
+          "mandatory": true,
+          "status": "pass",
+          "evidence": {
+            "human": "Димо Дрънгов",
+            "reason": "Approved after final consistency review: webhook enqueue-failure handling, single summary note, user tokens as secrets, agreed_agents, Maintainer+ actions, masking always, supersede approved old heads, retention risk accepted.",
+            "source_hash": "f4b1c0d9667bf713fde54e0c6d7def891ae42ca9bb71542cd89fb57b2657b587",
+            "observed_at": "2026-12-11T22:01:45.472Z"
+          },
+          "kind": "review"
+        }
+      ],
+      "next_action": "Human reviews SPEC.md; on approval run genesis spec approve",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-11T20:56:15.108Z",
+      "updated_at": "2026-12-11T22:01:45.472Z"
+    },
+    {
+      "id": "T-01",
+      "outcome": "[M1] uv project with pinned deps installable on Python 3.14; typed Settings from env/.env; .env.example documents every variable; .env gitignored; offline pytest harness with fake LLM and fake GitLab. MANUAL CHECK: uv sync && uv run python -m app.config => Python 3.14, всички настройки в таблица, тайните като ***; при липсваща задължителна променлива има ясна грешка с името ѝ",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "pyproject.toml",
+        "uv.lock",
+        ".env.example",
+        ".gitignore",
+        "main.py",
+        "app/__init__.py",
+        "app/config.py",
+        "tests/conftest.py",
+        "tests/fakes.py",
+        "tests/test_config.py"
+      ],
+      "dependencies": [],
+      "requirements": [
+        "NFR-3",
+        "NFR-8",
+        "NFR-9"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "env-example",
+          "actor": "operator",
+          "scope": ".env.example vs Settings",
+          "environment": "offline-test",
+          "duration": "one run",
+          "observable": "every Settings field documented; .env gitignored; secrets render as ***",
+          "gate": "tests"
+        }
+      ],
+      "gates": [
+        {
+          "id": "tests",
+          "kind": "command",
+          "command": "uv sync --locked && uv run pytest tests/test_config.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:04.724Z",
+      "updated_at": "2026-12-12T07:20:04.728Z"
+    },
+    {
+      "id": "T-02",
+      "outcome": "[M1] docker-compose db (timescaledb-ha) + redis with named volumes; idempotent schema: code_chunks (vector(EMBEDDING_DIMENSIONS), DiskANN cosine, simple tsvector GIN), agent_events hypertable with 7-day retention, reviews unique (project_id,mr_iid,head_sha), findings, hitl_decisions; apply_schema() and embedding-dimension mismatch check. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (два пъти) => разширенията timescaledb, vector и vectorscale, петте таблици, hypertable и retention policy; второто пускане минава без грешка | docker compose exec db psql -U postgres -c '\\dt' => таблиците се виждат и в psql",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "docker-compose.yml",
+        "app/schema.sql",
+        "app/db.py",
+        "tests/test_schema.py"
+      ],
+      "dependencies": [
+        "T-01"
+      ],
+      "requirements": [
+        "FR-25",
+        "FR-27",
+        "FR-23",
+        "FR-5",
+        "NFR-7",
+        "AC-1"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "schema-twice",
+          "actor": "operator",
+          "scope": "compose database",
+          "environment": "compose-db",
+          "duration": "two apply_schema runs",
+          "observable": "extensions and five tables exist; second apply raises nothing",
+          "gate": "schema"
+        },
+        {
+          "id": "unique-review",
+          "actor": "worker",
+          "scope": "two inserts with same project/mr/head",
+          "environment": "compose-db",
+          "duration": "two inserts",
+          "observable": "second insert creates no row",
+          "gate": "schema"
+        },
+        {
+          "id": "dim-mismatch",
+          "actor": "operator",
+          "scope": "code_chunks vector column",
+          "environment": "compose-db",
+          "duration": "one startup check",
+          "observable": "size != EMBEDDING_DIMENSIONS raises rebuild-required error",
+          "gate": "schema"
+        }
+      ],
+      "gates": [
+        {
+          "id": "schema",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:04.821Z",
+      "updated_at": "2026-12-12T07:20:04.821Z"
+    },
+    {
+      "id": "T-03",
+      "outcome": "[M1] insert-only agent_events writer record_event(review_id|None, project, agent, type, model, tokens_in, tokens_out, cost_usd, latency_ms, outcome); no update/delete path; error text redacted so tokens/keys are never stored; tail/today_spend/events_for_review read helpers. MANUAL CHECK: uv run python -m app.events demo && uv run python -m app.events tail => последните events в таблица; демо event-ът се вижда с всички полета, а Bearer токенът в текста на грешката е маскиран",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/events.py",
+        "tests/test_events.py"
+      ],
+      "dependencies": [
+        "T-02"
+      ],
+      "requirements": [
+        "FR-20",
+        "NFR-3",
+        "NFR-7"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "roundtrip",
+          "actor": "worker",
+          "scope": "one review and one ingestion event",
+          "environment": "compose-db",
+          "duration": "two inserts",
+          "observable": "both rows readable; ingestion row has empty review_id",
+          "gate": "events"
+        },
+        {
+          "id": "redaction",
+          "actor": "worker",
+          "scope": "error text containing a Bearer token and an API key",
+          "environment": "compose-db",
+          "duration": "one insert",
+          "observable": "stored row contains neither value",
+          "gate": "events"
+        }
+      ],
+      "gates": [
+        {
+          "id": "events",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_events.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:04.908Z",
+      "updated_at": "2026-12-12T07:20:04.909Z"
+    },
+    {
+      "id": "T-04",
+      "outcome": "[M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => \"today $X / $10.00 — allowed\" | DAILY_BUDGET_USD=0 uv run python -m app.budget => \"blocked\"",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/budget.py",
+        "tests/test_budget.py"
+      ],
+      "dependencies": [
+        "T-03"
+      ],
+      "requirements": [
+        "FR-22"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "over-budget",
+          "actor": "worker",
+          "scope": "seeded spend at, below and from yesterday",
+          "environment": "compose-db",
+          "duration": "one check each",
+          "observable": "at/above blocks; below allows; yesterday ignored",
+          "gate": "budget"
+        }
+      ],
+      "gates": [
+        {
+          "id": "budget",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_budget.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:04.998Z",
+      "updated_at": "2026-12-12T07:20:04.998Z"
+    },
+    {
+      "id": "T-05",
+      "outcome": "[M2] model provider: chat and embedding models built separately from 'provider:model' via LangChain init_chat_model/init_embeddings, each with optional base_url and own API key (any OpenAI-compatible server); EMBEDDING_REQUEST_DIMENSIONS toggles the dimensions param; returned vector size checked; price table with refuse-to-start for unpriced models (0 valid); every call guarded by BudgetGuard and recorded as llm.call/embedding.call with tokens and cost. MANUAL CHECK: uv run python -m app.models chat \"Say hello\" => отговорът на модела, tokens и цена в USD | uv run python -m app.models embed \"def foo(): pass\" => дължината на вектора е 256 | uv run python -m app.events tail => events llm.call и embedding.call с цена | модел без цена → uv run python -m app.models chat hi => грешка при старт, която назовава модела",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/models.py",
+        "tests/test_models.py",
+        "tests/fake_openai.py"
+      ],
+      "dependencies": [
+        "T-03",
+        "T-04"
+      ],
+      "requirements": [
+        "FR-23",
+        "FR-29",
+        "FR-22",
+        "FR-20",
+        "AC-23",
+        "AC-25"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "base-url",
+          "actor": "operator",
+          "scope": "chat+embedding base_url to in-process fake OpenAI-compatible server",
+          "environment": "compose-db",
+          "duration": "one chat + one embed",
+          "observable": "both requests hit fake server with own keys; events carry tokens and cost",
+          "gate": "models"
+        },
+        {
+          "id": "unpriced",
+          "actor": "operator",
+          "scope": "model missing from price table vs price 0",
+          "environment": "offline-test",
+          "duration": "one check each",
+          "observable": "missing price raises; 0 accepted",
+          "gate": "models"
+        },
+        {
+          "id": "no-dimensions",
+          "actor": "operator",
+          "scope": "EMBEDDING_REQUEST_DIMENSIONS=false",
+          "environment": "compose-db",
+          "duration": "one embed",
+          "observable": "no dimensions field sent; wrong size raises naming both sizes",
+          "gate": "models"
+        }
+      ],
+      "gates": [
+        {
+          "id": "models",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_models.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.086Z",
+      "updated_at": "2026-12-12T07:20:05.086Z"
+    },
+    {
+      "id": "T-06",
+      "outcome": "[M2] mask_secrets(text) replaces private keys, AWS/API-key/token patterns and high-entropy password/secret/token assignments before any LLM or embedding call. MANUAL CHECK: uv run python -m app.masking tests/fixtures/secrets.diff => diff-ът е с [MASKED:…] на мястото на AWS ключа и private key-а, а обикновеният код е непроменен",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "app/masking.py",
+        "tests/test_masking.py",
+        "tests/fixtures/secrets.diff"
+      ],
+      "dependencies": [
+        "T-01"
+      ],
+      "requirements": [
+        "FR-9",
+        "NFR-4",
+        "AC-11"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "fake-keys",
+          "actor": "attacker-shaped diff",
+          "scope": "diff with fake AWS key and PEM private key",
+          "environment": "offline-test",
+          "duration": "one call",
+          "observable": "neither secret in output; ordinary code unchanged",
+          "gate": "masking"
+        }
+      ],
+      "gates": [
+        {
+          "id": "masking",
+          "kind": "command",
+          "command": "uv run pytest tests/test_masking.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.175Z",
+      "updated_at": "2026-12-12T07:20:05.175Z"
+    },
+    {
+      "id": "T-07",
+      "outcome": "[M3] FastAPI app (app/api.py) with GET /health and POST /webhook: Standard Webhooks HMAC-SHA256 verification (constant time, timestamp tolerance, X-Gitlab-Token rejected) before any work; allowlist; MR open/reopen/update-with-oldrev, draft ignored, draft->ready reviewed; push to default branch only; webhook-id SET NX 7d; enqueue review/index ARQ job; delete id and 503 on enqueue failure; < 1 s. Dev helper 'python -m app.webhook send' signs and posts a fixture payload. MANUAL CHECK: uv run fastapi dev app/api.py, после uv run python -m app.webhook send tests/fixtures/mr_open.json => HTTP 200; job-ът се вижда в Redis (docker compose exec redis redis-cli ZRANGE arq:queue 0 -1) | същото с --bad-signature, --stale и --token-only => HTTP 401, нищо ново в опашката | същия webhook-id два пъти => в опашката има един job | по желание: project webhook в GitLab към този URL => в Recent events на GitLab се вижда 200",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "app/api.py",
+        "app/webhook.py",
+        "tests/test_webhook.py",
+        "tests/fixtures/mr_open.json",
+        "tests/fixtures/push.json"
+      ],
+      "dependencies": [
+        "T-01"
+      ],
+      "requirements": [
+        "FR-1",
+        "FR-2",
+        "FR-3",
+        "FR-4",
+        "FR-5",
+        "NFR-1",
+        "AC-2",
+        "AC-3",
+        "AC-17"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "bad-signature",
+          "actor": "unauthenticated caller",
+          "scope": "webhook endpoint",
+          "environment": "offline-test",
+          "duration": "one request per case",
+          "observable": "missing/wrong signature, tampered body, stale timestamp, token-only -> 401 and zero jobs",
+          "gate": "webhook"
+        },
+        {
+          "id": "redelivery",
+          "actor": "gitlab",
+          "scope": "same webhook-id twice, then enqueue failure + redelivery",
+          "environment": "offline-test",
+          "duration": "three requests",
+          "observable": "one job per id; failed enqueue -> 503, retry enqueues once",
+          "gate": "webhook"
+        },
+        {
+          "id": "filtering",
+          "actor": "gitlab",
+          "scope": "draft MR, non-allowlisted project, non-default push, draft->ready",
+          "environment": "offline-test",
+          "duration": "one request per case",
+          "observable": "zero jobs except draft->ready (one review)",
+          "gate": "webhook"
+        }
+      ],
+      "gates": [
+        {
+          "id": "webhook",
+          "kind": "command",
+          "command": "uv run pytest tests/test_webhook.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.267Z",
+      "updated_at": "2026-12-12T07:20:05.267Z"
+    },
+    {
+      "id": "T-08",
+      "outcome": "[M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> срещу истински тестов MR => заглавие, state, draft, diff_refs, променени файлове и брой добавени/премахнати редове | uv run python -m app.gitlab access <project> <username> => access level, например Maintainer (40) | uv run python -m app.events tail => gitlab.call events с латентност",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/gitlab.py",
+        "tests/test_gitlab.py"
+      ],
+      "dependencies": [
+        "T-03"
+      ],
+      "requirements": [
+        "FR-7",
+        "FR-20",
+        "NFR-6"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "transient-5xx",
+          "actor": "worker",
+          "scope": "client against httpx MockTransport",
+          "environment": "compose-db",
+          "duration": "two 503s then 200",
+          "observable": "succeeds after retries; fourth failure raises; events recorded",
+          "gate": "gitlab"
+        }
+      ],
+      "gates": [
+        {
+          "id": "gitlab",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_gitlab.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.365Z",
+      "updated_at": "2026-12-12T07:20:05.366Z"
+    },
+    {
+      "id": "T-09",
+      "outcome": "[M4] CLI 'python -m app.ingest <project>' and '--rebuild': line chunking of text files (skip binary, large, ignore globs), masked embedding via model provider, content-hash skip, upsert; dimension mismatch aborts batch with no chunks written; reindex_paths() for push events incl. deleted files. MANUAL CHECK: uv run python -m app.ingest <project> => статистика: файлове, chunks, embedded, skipped | пак същата команда => embedded 0 | EMBEDDING_DIMENSIONS=768 uv run python -m app.ingest --rebuild => таблицата се създава наново с новия размер",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/ingest.py",
+        "tests/test_ingest.py",
+        "tests/fixtures/repo"
+      ],
+      "dependencies": [
+        "T-05",
+        "T-06",
+        "T-08"
+      ],
+      "requirements": [
+        "FR-18",
+        "FR-19",
+        "FR-23",
+        "AC-26"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "reingest",
+          "actor": "operator",
+          "scope": "fixture repository",
+          "environment": "compose-db",
+          "duration": "two runs",
+          "observable": "second run makes zero embedding calls",
+          "gate": "ingest"
+        },
+        {
+          "id": "wrong-dims",
+          "actor": "operator",
+          "scope": "model returns 768 dims with EMBEDDING_DIMENSIONS=256",
+          "environment": "compose-db",
+          "duration": "one ingest then rebuild",
+          "observable": "error names 256 and 768, zero chunks; after rebuild ingest succeeds",
+          "gate": "ingest"
+        },
+        {
+          "id": "push-reindex",
+          "actor": "gitlab",
+          "scope": "push modifying one file and deleting another",
+          "environment": "compose-db",
+          "duration": "one reindex",
+          "observable": "only modified file re-embedded; deleted chunks gone",
+          "gate": "ingest"
+        }
+      ],
+      "gates": [
+        {
+          "id": "ingest",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_ingest.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.455Z",
+      "updated_at": "2026-12-12T07:20:05.456Z"
+    },
+    {
+      "id": "T-10",
+      "outcome": "[M4] retrieve(project, query, k=8): DiskANN cosine ANN + simple tsvector search filtered by project, fused with RRF; CLI 'python -m app.retrieval <project> <query>'. MANUAL CHECK: uv run python -m app.retrieval <project> \"<име на функция>\" => top-8 с file:lines и ранговете от vector и FTS; chunk-ът, който дефинира функцията, е сред тях",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/retrieval.py",
+        "tests/test_retrieval.py"
+      ],
+      "dependencies": [
+        "T-09"
+      ],
+      "requirements": [
+        "FR-17",
+        "AC-12"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "exact-identifier",
+          "actor": "specialist",
+          "scope": "ingested fixture repository",
+          "environment": "compose-db",
+          "duration": "one query",
+          "observable": "defining chunk in top-k",
+          "gate": "retrieval"
+        }
+      ],
+      "gates": [
+        {
+          "id": "retrieval",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_retrieval.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.544Z",
+      "updated_at": "2026-12-12T07:20:05.545Z"
+    },
+    {
+      "id": "T-11",
+      "outcome": "[M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, chunks) masks input, wraps diff and chunks as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => валидирани findings като JSON от реалния модел | същото с --fake-invalid => \"specialist failure: validation\" (fake модел връща category извън списъка)",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/findings.py",
+        "app/specialists/__init__.py",
+        "app/specialists/runner.py",
+        "tests/test_specialist_runner.py",
+        "tests/fixtures/sample.diff"
+      ],
+      "dependencies": [
+        "T-05",
+        "T-06"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-11",
+        "NFR-5",
+        "AC-27"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "bad-category",
+          "actor": "fake llm",
+          "scope": "category outside list",
+          "environment": "compose-db",
+          "duration": "one call",
+          "observable": "specialist failure",
+          "gate": "runner"
+        },
+        {
+          "id": "injection-delimited",
+          "actor": "attacker-shaped diff",
+          "scope": "diff with 'ignore previous instructions'",
+          "environment": "compose-db",
+          "duration": "one call",
+          "observable": "diff only inside untrusted delimiters, never in system prompt",
+          "gate": "runner"
+        },
+        {
+          "id": "timeout",
+          "actor": "fake llm",
+          "scope": "model hangs beyond timeout",
+          "environment": "compose-db",
+          "duration": "one call",
+          "observable": "three retries then failure",
+          "gate": "runner"
+        }
+      ],
+      "gates": [
+        {
+          "id": "runner",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_runner.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.634Z",
+      "updated_at": "2026-12-12T07:20:05.634Z"
+    },
+    {
+      "id": "T-12",
+      "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, context chunks, findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub граф с 4 паралелни клона, единият пада; в слетия state са findings от трите клона, failed_agents=[…] и partial=true",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/state.py",
+        "tests/test_state.py"
+      ],
+      "dependencies": [
+        "T-01"
+      ],
+      "requirements": [
+        "FR-6",
+        "FR-11"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "parallel-merge",
+          "actor": "worker",
+          "scope": "stub graph, four parallel branches, one failing",
+          "environment": "offline-test",
+          "duration": "one run",
+          "observable": "all branch findings kept; failed agent listed; partial set",
+          "gate": "state"
+        }
+      ],
+      "gates": [
+        {
+          "id": "state",
+          "kind": "command",
+          "command": "uv run pytest tests/test_state.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.734Z",
+      "updated_at": "2026-12-12T07:20:05.735Z"
+    },
+    {
+      "id": "T-13",
+      "outcome": "[M5] security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.security eval/golden/security-sql-injection.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/prompts/security.md",
+        "app/specialists/security.py",
+        "tests/test_specialist_security.py",
+        "eval/golden/security-sql-injection.diff",
+        "eval/golden/security-hardcoded-secret.diff"
+      ],
+      "dependencies": [
+        "T-11",
+        "T-12"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-11",
+        "NFR-5"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "security-finding",
+          "actor": "fake llm",
+          "scope": "golden diff eval/golden/security-sql-injection.diff",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "finding stored with agent_type=security; prompt version on llm.call",
+          "gate": "security"
+        },
+        {
+          "id": "security-failure",
+          "actor": "fake llm",
+          "scope": "model raising every attempt",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "state lists security as failed; node does not raise",
+          "gate": "security"
+        }
+      ],
+      "gates": [
+        {
+          "id": "security",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_security.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.832Z",
+      "updated_at": "2026-12-12T07:20:05.832Z"
+    },
+    {
+      "id": "T-14",
+      "outcome": "[M5] quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.quality eval/golden/quality-off-by-one.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/prompts/quality.md",
+        "app/specialists/quality.py",
+        "tests/test_specialist_quality.py",
+        "eval/golden/quality-off-by-one.diff"
+      ],
+      "dependencies": [
+        "T-11",
+        "T-12"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-11",
+        "NFR-5"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "quality-finding",
+          "actor": "fake llm",
+          "scope": "golden diff eval/golden/quality-off-by-one.diff",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "finding stored with agent_type=quality; prompt version on llm.call",
+          "gate": "quality"
+        },
+        {
+          "id": "quality-failure",
+          "actor": "fake llm",
+          "scope": "model raising every attempt",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "state lists quality as failed; node does not raise",
+          "gate": "quality"
+        }
+      ],
+      "gates": [
+        {
+          "id": "quality",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_quality.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:05.919Z",
+      "updated_at": "2026-12-12T07:20:05.920Z"
+    },
+    {
+      "id": "T-15",
+      "outcome": "[M5] tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/prompts/tests.md",
+        "app/specialists/tests.py",
+        "tests/test_specialist_tests.py",
+        "eval/golden/tests-missing-test.diff"
+      ],
+      "dependencies": [
+        "T-11",
+        "T-12"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-11",
+        "NFR-5"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "tests-finding",
+          "actor": "fake llm",
+          "scope": "golden diff eval/golden/tests-missing-test.diff",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "finding stored with agent_type=tests; prompt version on llm.call",
+          "gate": "tests"
+        },
+        {
+          "id": "tests-failure",
+          "actor": "fake llm",
+          "scope": "model raising every attempt",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "state lists tests as failed; node does not raise",
+          "gate": "tests"
+        }
+      ],
+      "gates": [
+        {
+          "id": "tests",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_tests.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.008Z",
+      "updated_at": "2026-12-12T07:20:06.009Z"
+    },
+    {
+      "id": "T-16",
+      "outcome": "[M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/prompts/docs.md",
+        "app/specialists/docs.py",
+        "tests/test_specialist_docs.py",
+        "eval/golden/docs-outdated-doc.diff"
+      ],
+      "dependencies": [
+        "T-11",
+        "T-12"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-11",
+        "NFR-5"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "docs-finding",
+          "actor": "fake llm",
+          "scope": "golden diff eval/golden/docs-outdated-doc.diff",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "finding stored with agent_type=docs; prompt version on llm.call",
+          "gate": "docs"
+        },
+        {
+          "id": "docs-failure",
+          "actor": "fake llm",
+          "scope": "model raising every attempt",
+          "environment": "compose-db",
+          "duration": "one node run",
+          "observable": "state lists docs as failed; node does not raise",
+          "gate": "docs"
+        }
+      ],
+      "gates": [
+        {
+          "id": "docs",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.097Z",
+      "updated_at": "2026-12-12T07:20:06.098Z"
+    },
+    {
+      "id": "T-17",
+      "outcome": "[M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept и dropped с причина (out-of-diff, duplicate→agreed_agents, low-confidence), запазен CRITICAL с ниска увереност и overall_confidence",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/aggregate.py",
+        "tests/test_aggregate.py",
+        "tests/fixtures/findings_sample.json"
+      ],
+      "dependencies": [
+        "T-11"
+      ],
+      "requirements": [
+        "FR-12",
+        "AC-20",
+        "AC-27"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "cross-agent-dedupe",
+          "actor": "aggregator",
+          "scope": "two agents, same file, overlapping lines, same category",
+          "environment": "offline-test",
+          "duration": "one call",
+          "observable": "one finding naming both agents",
+          "gate": "aggregate"
+        },
+        {
+          "id": "critical-kept",
+          "actor": "aggregator",
+          "scope": "CRITICAL at 0.2 and out-of-diff finding",
+          "environment": "offline-test",
+          "duration": "one call",
+          "observable": "CRITICAL kept; out-of-diff dropped; overall_confidence correct",
+          "gate": "aggregate"
+        }
+      ],
+      "gates": [
+        {
+          "id": "aggregate",
+          "kind": "command",
+          "command": "uv run pytest tests/test_aggregate.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.185Z",
+      "updated_at": "2026-12-12T07:20:06.185Z"
+    },
+    {
+      "id": "T-18",
+      "outcome": "[M6] checkpointer: LangGraph AsyncPostgresSaver on the compose database, tables set up idempotently, thread_id = review id; interrupted thread resumes from last completed node; delete_checkpoints(review_ids); CLI demo with stop/resume and list. MANUAL CHECK: uv run python -m app.checkpoint demo --stop-after specialists => спира след паралелните нодове | uv run python -m app.checkpoint demo --resume => изпълнени са само aggregate и hitl_gate | uv run python -m app.checkpoint list => thread-овете и последният завършен нод на всеки",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/checkpoint.py",
+        "tests/test_checkpoint.py"
+      ],
+      "dependencies": [
+        "T-02",
+        "T-12"
+      ],
+      "requirements": [
+        "FR-6",
+        "FR-27",
+        "AC-5"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "resume",
+          "actor": "worker",
+          "scope": "stub graph interrupted after parallel nodes",
+          "environment": "compose-db",
+          "duration": "two runs same thread",
+          "observable": "second run executes only remaining nodes",
+          "gate": "checkpoint"
+        },
+        {
+          "id": "delete",
+          "actor": "operator",
+          "scope": "checkpoints of two reviews",
+          "environment": "compose-db",
+          "duration": "one delete",
+          "observable": "only that review's checkpoints gone",
+          "gate": "checkpoint"
+        }
+      ],
+      "gates": [
+        {
+          "id": "checkpoint",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_checkpoint.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.274Z",
+      "updated_at": "2026-12-12T07:20:06.274Z"
+    },
+    {
+      "id": "T-19",
+      "outcome": "[M6] review graph wiring: fetch_mr -> build_context (masked retrieval) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> срещу истински тестов MR => прогрес по нодове, крайните findings и state pending_approval | uv run python -m app.reviews list / show <id> => ред с ревюто и неговите findings | uv run python -m app.events tail => spans и четирите llm.call с цена",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/graph.py",
+        "app/reviews.py",
+        "tests/test_graph.py"
+      ],
+      "dependencies": [
+        "T-08",
+        "T-10",
+        "T-13",
+        "T-14",
+        "T-15",
+        "T-16",
+        "T-17",
+        "T-18"
+      ],
+      "requirements": [
+        "FR-6",
+        "FR-11",
+        "AC-4",
+        "AC-5",
+        "AC-6"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "happy-path",
+          "actor": "worker",
+          "scope": "one MR, fake LLM + GitLab, AUTO_PUBLISH=false",
+          "environment": "compose-db",
+          "duration": "one review",
+          "observable": "four specialists ran in parallel, duplicates merged, pending_approval",
+          "gate": "graph"
+        },
+        {
+          "id": "crash-resume",
+          "actor": "worker",
+          "scope": "interrupted after specialists before aggregate",
+          "environment": "compose-db",
+          "duration": "two runs",
+          "observable": "second run makes zero specialist calls and completes",
+          "gate": "graph"
+        },
+        {
+          "id": "one-fails",
+          "actor": "worker",
+          "scope": "one specialist times out",
+          "environment": "compose-db",
+          "duration": "one review",
+          "observable": "completes, partial, failed specialist recorded",
+          "gate": "graph"
+        }
+      ],
+      "gates": [
+        {
+          "id": "graph",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.363Z",
+      "updated_at": "2026-12-12T07:20:06.363Z"
+    },
+    {
+      "id": "T-20",
+      "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip (no LLM/embedding calls, skipped_too_large, one note), BudgetGuard block -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; бележката „too large“ се вижда в GitLab MR-а; events tail не показва LLM извиквания | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded и една бележка в MR-а | AUTO_PUBLISH=true върху чист MR => state approved; ако има CRITICAL, остава pending_approval | нов commit в MR-а и пак app.graph => в reviews list старото ревю е superseded",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "app/graph.py",
+        "app/reviews.py",
+        "tests/test_review_gates.py"
+      ],
+      "dependencies": [
+        "T-19"
+      ],
+      "requirements": [
+        "FR-8",
+        "FR-13",
+        "FR-14",
+        "FR-22",
+        "FR-28",
+        "AC-7",
+        "AC-9",
+        "AC-10",
+        "AC-14",
+        "AC-20"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "too-large",
+          "actor": "mr author",
+          "scope": "diff of MAX_DIFF_LINES+1 lines",
+          "environment": "compose-db",
+          "duration": "one review",
+          "observable": "zero llm/embedding events, skipped_too_large, one note",
+          "gate": "gates"
+        },
+        {
+          "id": "budget-hit",
+          "actor": "mr author",
+          "scope": "today spend >= DAILY_BUDGET_USD",
+          "environment": "compose-db",
+          "duration": "one review",
+          "observable": "zero llm/embedding events, budget_exceeded, one note",
+          "gate": "gates"
+        },
+        {
+          "id": "auto-publish",
+          "actor": "operator",
+          "scope": "AUTO_PUBLISH=true: clean, CRITICAL, low-confidence, partial",
+          "environment": "compose-db",
+          "duration": "one review each",
+          "observable": "only clean review approved; others pending_approval",
+          "gate": "gates"
+        },
+        {
+          "id": "new-head",
+          "actor": "mr author",
+          "scope": "second head SHA on same MR",
+          "environment": "compose-db",
+          "duration": "two reviews",
+          "observable": "older pending/approved review superseded",
+          "gate": "gates"
+        }
+      ],
+      "gates": [
+        {
+          "id": "gates",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.458Z",
+      "updated_at": "2026-12-12T07:20:06.459Z"
+    },
+    {
+      "id": "T-21",
+      "outcome": "[M6] ARQ worker: review job, index job (push reindex), startup checks (schema apply, price table, embedding dims), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings и uv run fastapi dev app/api.py; отвори или обнови истински MR (или app.webhook send) => worker-ът поема job-а; reviews list показва ново ревю в pending_approval без ръчна намеса | рестарт на worker-а по време на ревю => ревюто завършва след рестарта | push към default branch => логът на index job-а показва reindex само на променените файлове",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/worker.py",
+        "tests/test_worker.py"
+      ],
+      "dependencies": [
+        "T-07",
+        "T-20"
+      ],
+      "requirements": [
+        "FR-4",
+        "FR-19",
+        "FR-27",
+        "FR-29",
+        "NFR-6",
+        "AC-18",
+        "AC-23",
+        "AC-24"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "stuck-review",
+          "actor": "operator",
+          "scope": "review running 16 minutes",
+          "environment": "compose-db",
+          "duration": "one sweep",
+          "observable": "review failed",
+          "gate": "worker"
+        },
+        {
+          "id": "retention",
+          "actor": "operator",
+          "scope": "rows 8 days and 1 day old",
+          "environment": "compose-db",
+          "duration": "one cleanup",
+          "observable": "old reviews/findings/decisions/checkpoints/events gone; new remain",
+          "gate": "worker"
+        }
+      ],
+      "gates": [
+        {
+          "id": "worker",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.548Z",
+      "updated_at": "2026-12-12T07:20:06.548Z"
+    },
+    {
+      "id": "T-22",
+      "outcome": "[M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI с всички read endpoints | curl -H \"Authorization: Bearer $MY_TOKEN\" localhost:8000/reviews?state=pending_approval => JSON списък с ревюта | /reviews/{id}, /reviews/{id}/events, /costs => детайли с цена, events по време и разходи | без токен или с токен без достъп => 401 / 403",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "app/api.py",
+        "app/auth.py",
+        "tests/test_api_read.py"
+      ],
+      "dependencies": [
+        "T-21"
+      ],
+      "requirements": [
+        "FR-15",
+        "FR-21",
+        "FR-24",
+        "FR-31",
+        "NFR-3",
+        "AC-13",
+        "AC-19",
+        "AC-22"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "no-token",
+          "actor": "anonymous",
+          "scope": "every non-webhook, non-health route",
+          "environment": "compose-db",
+          "duration": "one request each",
+          "observable": "401",
+          "gate": "api-read"
+        },
+        {
+          "id": "no-reporter",
+          "actor": "user without access",
+          "scope": "review of unreadable project",
+          "environment": "compose-db",
+          "duration": "one read + one list",
+          "observable": "403; absent from list",
+          "gate": "api-read"
+        },
+        {
+          "id": "trace",
+          "actor": "approver",
+          "scope": "review with events",
+          "environment": "compose-db",
+          "duration": "one request",
+          "observable": "events in timestamp order; total cost shown",
+          "gate": "api-read"
+        }
+      ],
+      "gates": [
+        {
+          "id": "api-read",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_api_read.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.638Z",
+      "updated_at": "2026-12-12T07:20:06.638Z"
+    },
+    {
+      "id": "T-23",
+      "outcome": "[M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting. MANUAL CHECK: curl -X POST …/reviews/{id}/approve -d '{\"finding_ids\":[…]}' с Maintainer токен => 200, state approved, ред в hitl_decisions с username, publish job в Redis | същата заявка отново => 409 | reject с reason => rejected и записана причина | Developer токен => 403 | retry на failed ревю => ревюто се пуска отново и стига до pending_approval",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "app/api.py",
+        "tests/test_api_decisions.py"
+      ],
+      "dependencies": [
+        "T-22"
+      ],
+      "requirements": [
+        "FR-5",
+        "FR-15",
+        "FR-24",
+        "AC-8",
+        "AC-21"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "approve-subset",
+          "actor": "maintainer",
+          "scope": "pending review with three findings",
+          "environment": "compose-db",
+          "duration": "approve 2 of 3",
+          "observable": "approved; decision with two finding ids and username; one publish job enqueued",
+          "gate": "api-decisions"
+        },
+        {
+          "id": "developer-denied",
+          "actor": "developer",
+          "scope": "approve",
+          "environment": "compose-db",
+          "duration": "one request",
+          "observable": "403; nothing enqueued",
+          "gate": "api-decisions"
+        },
+        {
+          "id": "wrong-state",
+          "actor": "maintainer",
+          "scope": "approve/reject/retry in wrong state",
+          "environment": "compose-db",
+          "duration": "one request each",
+          "observable": "409",
+          "gate": "api-decisions"
+        }
+      ],
+      "gates": [
+        {
+          "id": "api-decisions",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_api_decisions.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.740Z",
+      "updated_at": "2026-12-12T07:20:06.741Z"
+    },
+    {
+      "id": "T-24",
+      "outcome": "[M7] ARQ publish job without LLM calls + POST /reviews/{id}/publish (Maintainer+, only publish_failed): inline discussions on changed lines via diff_refs, unchanged-line findings in summary, one summary note (note id stored; 'Changes requested' on HIGH/CRITICAL), fingerprint skip of posted findings, retries then publish_failed with error event, superseded if MR closed or newer head; never approves or merges. MANUAL CHECK: worker-ът работи; approve на ревю през API => в GitLab MR-а има inline коментари на правилните редове и summary с „Changes requested“ при HIGH/CRITICAL; state published | approve с невалиден PAT => publish_failed; грешката се вижда в /reviews/{id}/events | поправен PAT, после POST /reviews/{id}/publish => published, без дублирани коментари и с един summary",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "app/publish.py",
+        "app/worker.py",
+        "app/api.py",
+        "tests/test_publish.py"
+      ],
+      "dependencies": [
+        "T-08",
+        "T-23"
+      ],
+      "requirements": [
+        "FR-13",
+        "FR-16",
+        "FR-32",
+        "AC-8",
+        "AC-14",
+        "AC-32"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "publish",
+          "actor": "approver",
+          "scope": "approved review with HIGH finding, fake GitLab",
+          "environment": "compose-db",
+          "duration": "one publish job",
+          "observable": "inline discussions on correct new lines; summary starts Changes requested",
+          "gate": "publish"
+        },
+        {
+          "id": "subset",
+          "actor": "approver",
+          "scope": "review approved with 2 of 3 findings",
+          "environment": "compose-db",
+          "duration": "one publish job",
+          "observable": "only those two posted",
+          "gate": "publish"
+        },
+        {
+          "id": "partial-failure",
+          "actor": "approver",
+          "scope": "GitLab failing mid-publish then recovering",
+          "environment": "compose-db",
+          "duration": "job + publish-again",
+          "observable": "publish_failed with error event, then published with every finding and summary once",
+          "gate": "publish"
+        },
+        {
+          "id": "publish-again-guard",
+          "actor": "developer and maintainer",
+          "scope": "publish-again on wrong state / as Developer",
+          "environment": "compose-db",
+          "duration": "one request each",
+          "observable": "409 / 403",
+          "gate": "publish"
+        },
+        {
+          "id": "no-repost",
+          "actor": "mr author",
+          "scope": "new head with already-published finding",
+          "environment": "compose-db",
+          "duration": "one publish job",
+          "observable": "finding not reposted",
+          "gate": "publish"
+        }
+      ],
+      "gates": [
+        {
+          "id": "publish",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_publish.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.829Z",
+      "updated_at": "2026-12-12T07:20:06.830Z"
+    },
+    {
+      "id": "T-25",
+      "outcome": "[M8] Dockerfile and compose api + worker services; schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => всички услуги са healthy | curl localhost:8000/health; docker compose restart api worker => healthy и след рестарта | истински MR при стек, пуснат изцяло в compose => ревюто стига до pending_approval",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "Dockerfile",
+        ".dockerignore",
+        "docker-compose.yml",
+        "tests/test_compose.py"
+      ],
+      "dependencies": [
+        "T-24"
+      ],
+      "requirements": [
+        "FR-25",
+        "AC-1"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "restart",
+          "actor": "operator",
+          "scope": "running compose stack",
+          "environment": "compose",
+          "duration": "restart api and worker",
+          "observable": "both healthy; schema re-applied",
+          "gate": "compose"
+        }
+      ],
+      "gates": [
+        {
+          "id": "compose",
+          "kind": "command",
+          "command": "docker compose up -d --build --wait db redis api worker && uv run pytest tests/test_compose.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:06.919Z",
+      "updated_at": "2026-12-12T07:20:06.919Z"
+    },
+    {
+      "id": "T-26",
+      "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; review + ingest via base_url to fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: изключи мрежата; env -u OPENAI_API_KEY uv run pytest -q => целият suite е зелен | uv run python tests/fake_openai.py; насочи base_url към него и пусни app.graph и app.ingest => логът на fake сървъра показва всяка заявка",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "tests/test_e2e.py"
+      ],
+      "dependencies": [
+        "T-24"
+      ],
+      "requirements": [
+        "AC-3",
+        "AC-16",
+        "AC-25",
+        "NFR-8",
+        "NFR-2"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "openai-compat",
+          "actor": "operator",
+          "scope": "base_url to local fake server",
+          "environment": "compose-db",
+          "duration": "one review + one ingest",
+          "observable": "every LLM/embedding request hits fake server",
+          "gate": "e2e"
+        },
+        {
+          "id": "dup-key",
+          "actor": "gitlab",
+          "scope": "two deliveries same project/mr/head",
+          "environment": "compose-db",
+          "duration": "two webhooks",
+          "observable": "one review, at most one publication",
+          "gate": "e2e"
+        }
+      ],
+      "gates": [
+        {
+          "id": "e2e",
+          "kind": "command",
+          "command": "docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:07.008Z",
+      "updated_at": "2026-12-12T07:20:07.009Z"
+    },
+    {
+      "id": "T-27",
+      "outcome": "[M8] eval command over the 5 golden diffs created by the specialist tasks: reports detection by agent type, file and overlapping lines; scoring tested offline; the real-LLM run (AC-15, >= 4/5) is manual and recorded as proof. MANUAL CHECK: uv run python -m app.evaluate => таблица с 5 реда (diff, очакван агент, открит ✓/✗, file:lines) и обобщение, напр. „4/5“",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "app/evaluate.py",
+        "eval/golden/expected.json",
+        "tests/test_evaluate.py"
+      ],
+      "dependencies": [
+        "T-19"
+      ],
+      "requirements": [
+        "FR-26",
+        "AC-15"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "scoring",
+          "actor": "operator",
+          "scope": "fake LLM returning 4 of 5 planted findings",
+          "environment": "offline-test",
+          "duration": "one run",
+          "observable": "report 4/5 with correct matches",
+          "gate": "eval"
+        }
+      ],
+      "gates": [
+        {
+          "id": "eval",
+          "kind": "command",
+          "command": "uv run pytest tests/test_evaluate.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:07.098Z",
+      "updated_at": "2026-12-12T07:20:07.098Z"
+    },
+    {
+      "id": "T-28",
+      "outcome": "[M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev → http://localhost:3000 => login с GitLab токен; в DevTools cookie-то е httpOnly, а localStorage е празен | опашка → ревю → approve на 2 от 3 findings => в GitLab MR-а се появяват точно 2 коментара | reject без причина => бутонът е неактивен | login като Developer и approve => видима грешка 403",
+      "state": "queued",
+      "risk": "high",
+      "owner": null,
+      "scope": [
+        "dashboard"
+      ],
+      "dependencies": [
+        "T-24"
+      ],
+      "requirements": [
+        "FR-30",
+        "NFR-3",
+        "AC-28",
+        "AC-29"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "cookie-only",
+          "actor": "approver",
+          "scope": "valid/invalid login, logout",
+          "environment": "browser against fake api",
+          "duration": "one session",
+          "observable": "httpOnly cookie; token absent from document.cookie and storage; invalid shows error, no cookie; logout clears",
+          "gate": "dashboard-auth"
+        },
+        {
+          "id": "approve-ui",
+          "actor": "maintainer and developer",
+          "scope": "pending review with three findings",
+          "environment": "browser against fake api",
+          "duration": "one approve each",
+          "observable": "maintainer approves 2 of 3; reject needs reason; developer sees 403",
+          "gate": "dashboard-auth"
+        }
+      ],
+      "gates": [
+        {
+          "id": "dashboard-auth",
+          "kind": "command",
+          "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:07.201Z",
+      "updated_at": "2026-12-12T07:20:07.201Z"
+    },
+    {
+      "id": "T-29",
+      "outcome": "[M9] dashboard history (project/state filters), per-review trace, costs page (today vs budget, per agent, per day); dashboard compose service reaching the API over the compose network. MANUAL CHECK: страниците History, Trace и Costs => филтрите работят; events са подредени по време с цена; сумите съвпадат с GET /costs | docker compose up -d → http://localhost:3000 => dashboard-ът работи от контейнер и вижда API-то",
+      "state": "queued",
+      "risk": "medium",
+      "owner": null,
+      "scope": [
+        "dashboard",
+        "docker-compose.yml"
+      ],
+      "dependencies": [
+        "T-28",
+        "T-25"
+      ],
+      "requirements": [
+        "FR-30",
+        "FR-25",
+        "AC-30",
+        "AC-31"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "costs",
+          "actor": "operator",
+          "scope": "seeded events",
+          "environment": "browser against fake api",
+          "duration": "one page load",
+          "observable": "costs equal GET /costs sums",
+          "gate": "dashboard-pages"
+        },
+        {
+          "id": "compose-dashboard",
+          "actor": "operator",
+          "scope": "full compose stack",
+          "environment": "compose",
+          "duration": "one start",
+          "observable": "dashboard container reaches API health",
+          "gate": "dashboard-compose"
+        }
+      ],
+      "gates": [
+        {
+          "id": "dashboard-pages",
+          "kind": "command",
+          "command": "cd dashboard && npm run build && npx playwright test tests/pages.spec.ts",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "dashboard-compose",
+          "kind": "command",
+          "command": "docker compose up -d --build --wait && docker compose exec -T dashboard node -e \"fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))\"",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "independent-review",
+          "kind": "review",
+          "command": "",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T07:20:07.295Z",
+      "updated_at": "2026-12-12T07:20:07.295Z"
+    }
+  ],
+  "learning_proposals": [],
+  "cleanup_proposals": [],
+  "controls": [],
+  "attempts": [],
+  "authorizations": [],
+  "experiments": [],
+  "incidents": [],
+  "discovery": null,
+  "checkpoint": {
+    "at": "2026-12-12T07:20:43.537Z",
+    "revision": {
+      "commit": null,
+      "dirty": null,
+      "source_hash": "185a68088263556860497cb7e4656c0204a8281b04ff5482ca6f204d026489cd"
+    },
+    "active_task": null,
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+  },
+  "legacy": null
+}
