@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T16:27:47.185Z"
+    "updated_at": "2026-12-12T16:51:37.062Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "active",
-    "active_task": "T-08",
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Human independent review of PR for T-08, then: genesis control approve . T-08 --gate independent-review --human NAME --reason ...; genesis task complete . --id T-08 --next <task>"
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-06, T-07, T-12."
   },
   "commands": {},
   "workflow": {
@@ -1188,7 +1188,7 @@
     {
       "id": "T-08",
       "outcome": "[M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> against a real test MR => title, state, draft, diff_refs, changed files and added/removed line counts | uv run python -m app.gitlab access <project> <username> => access level, e.g. Maintainer (40) | uv run python -m app.events tail => gitlab.call events with latency",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1236,17 +1236,25 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-08-independent-review-f946ea50-70aa-47f6-bea7-704fbb009669.json",
+            "hash": "ab5350e8f4a5a93af85254b5428db41d0420f846f120353264c31908ee1ad466",
+            "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa",
+            "config_hash": "88a65387511e565dda577bd7375fe3cd11957665a02841a7c52fc65584122735",
+            "observed_at": "2026-12-12T16:51:29.841Z"
+          }
         }
       ],
       "next_action": "Human independent review of PR for T-08, then: genesis control approve . T-08 --gate independent-review --human NAME --reason ...; genesis task complete . --id T-08 --next <task>",
       "blocker": null,
       "notes": [],
       "failures": [],
-      "limitations": [],
+      "limitations": [
+        "create_note and create_discussion verified only against httpx.MockTransport; the current token is read_api (real POST returned 403). Real write verification deferred to T-24 with an api-scoped bot token, by human decision 2026-12-12."
+      ],
       "created_at": "2026-12-12T07:28:15.246Z",
-      "updated_at": "2026-12-12T16:27:36.182Z",
+      "updated_at": "2026-12-12T16:51:30.532Z",
       "base_manifest": {
         ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -2472,11 +2480,13 @@
       ],
       "next_action": "Run the task pre-flight.",
       "blocker": null,
-      "notes": [],
+      "notes": [
+        "Verify T-08 create_note/create_discussion (positioned with diff_refs, added and removed line) against real GitLab with an api-scoped bot token; deferred from T-08."
+      ],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.754Z",
-      "updated_at": "2026-12-12T07:28:16.754Z"
+      "updated_at": "2026-12-12T16:51:29.338Z"
     },
     {
       "id": "T-25",
@@ -2877,6 +2887,15 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "f946ea50-70aa-47f6-bea7-704fbb009669",
+      "at": "2026-12-12T16:51:29.841Z",
+      "action": "approve",
+      "task": "T-08",
+      "human": "dimo.drangov",
+      "reason": "Reviewed PR #11 and manual checks against real GitLab MR 909 (read paths, 403 on write, webhook->Redis->client); write calls deferred to T-24.",
+      "revision": null
     }
   ],
   "attempts": [
@@ -3102,14 +3121,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T16:27:47.092Z",
+    "at": "2026-12-12T16:51:36.952Z",
     "revision": {
-      "commit": "0ce299ebebd6d1f8143dbc81619bfef8c88d043c",
+      "commit": "c5014302110ba93cf4cd076e39b73cb115ddf65d",
       "dirty": true,
       "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa"
     },
-    "active_task": "T-08",
-    "next_action": "Human independent review of PR for T-08, then: genesis control approve . T-08 --gate independent-review --human NAME --reason ...; genesis task complete . --id T-08 --next <task>"
+    "active_task": null,
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-06, T-07, T-12."
   },
   "legacy": null
 }
