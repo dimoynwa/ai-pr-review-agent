@@ -1,0 +1,548 @@
+{
+  "info": {
+    "name": "ai-pr-review-agent",
+    "description": "GET /health and the signed GitLab POST /webhook.\n\n1. Start the API: `./scripts/run-api.sh`\n2. Import this collection and `.env.postman.json` (environment, gitignored; holds the local signing token).\n3. Select the `ai-pr-review-agent local` environment and send.\n\nSee the queued jobs: `docker compose exec redis redis-cli ZRANGE arq:queue 0 -1`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Signs every /webhook request the way GitLab does (Standard Webhooks):",
+          "// HMAC-SHA256 over \"{webhook-id}.{webhook-timestamp}.{raw body}\" with the",
+          "// base64-decoded whsec_ token. Optional request headers, removed before sending:",
+          "//   X-Test-Mode: stale | bad-signature",
+          "//   X-Test-Webhook-Id: <fixed id>   (redelivery: same id twice)",
+          "if (pm.request.url.getPath().endsWith('/webhook')) {",
+          "    const header = (name) => pm.request.headers.get(name);",
+          "    const mode = header('X-Test-Mode') || '';",
+          "    const id = header('X-Test-Webhook-Id') || ('msg_' + pm.variables.replaceIn('{{$guid}}').replace(/-/g, ''));",
+          "    pm.request.headers.remove('X-Test-Mode');",
+          "    pm.request.headers.remove('X-Test-Webhook-Id');",
+          "",
+          "    const secret = pm.environment.get('webhook_secret');",
+          "    if (!secret) { throw new Error('Select the \"ai-pr-review-agent local\" environment (webhook_secret is empty)'); }",
+          "    const ts = Math.floor(Date.now() / 1000) - (mode === 'stale' ? 3600 : 0);",
+          "    const key = mode === 'bad-signature'",
+          "        ? CryptoJS.enc.Utf8.parse('wrong-key')",
+          "        : CryptoJS.enc.Base64.parse(secret.replace(/^whsec_/, ''));",
+          "    const body = pm.request.body ? pm.request.body.raw : '';",
+          "    const signature = CryptoJS.HmacSHA256(id + '.' + ts + '.' + body, key).toString(CryptoJS.enc.Base64);",
+          "",
+          "    pm.variables.set('webhook_id', id);",
+          "    pm.variables.set('webhook_timestamp', String(ts));",
+          "    pm.variables.set('webhook_signature', 'v1,' + signature);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('ok', () => pm.expect(pm.response.json()).to.eql({status: 'ok'}));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Liveness check, no authentication.",
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - MR open (enqueues review)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('status enqueued', () => pm.expect(pm.response.json().status).to.eql('enqueued'));",
+              "pm.test('review job', () => pm.expect(pm.response.json().job).to.eql('review'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Signed MR open for an allowlisted project: 200 and one `review` job in Redis.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "webhook-id",
+            "value": "{{webhook_id}}"
+          },
+          {
+            "key": "webhook-timestamp",
+            "value": "{{webhook_timestamp}}"
+          },
+          {
+            "key": "webhook-signature",
+            "value": "{{webhook_signature}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Merge Request Hook"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"merge_request\",\n  \"event_type\": \"merge_request\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"alice\",\n    \"name\": \"Alice\"\n  },\n  \"project\": {\n    \"id\": 123,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"group/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"object_attributes\": {\n    \"id\": 9001,\n    \"iid\": 17,\n    \"title\": \"Add retry to payment client\",\n    \"action\": \"open\",\n    \"state\": \"opened\",\n    \"draft\": false,\n    \"work_in_progress\": false,\n    \"source_branch\": \"feature/retry\",\n    \"target_branch\": \"main\",\n    \"source_project_id\": 123,\n    \"target_project_id\": 123,\n    \"last_commit\": {\n      \"id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\",\n      \"message\": \"Add retry\"\n    },\n    \"url\": \"https://gitlab.example.com/group/project/-/merge_requests/17\"\n  },\n  \"changes\": {},\n  \"labels\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - Push to default branch (enqueues index)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('status enqueued', () => pm.expect(pm.response.json().status).to.eql('enqueued'));",
+              "pm.test('index job', () => pm.expect(pm.response.json().job).to.eql('index'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Signed push to `main`: 200 and one `index` job.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "webhook-id",
+            "value": "{{webhook_id}}"
+          },
+          {
+            "key": "webhook-timestamp",
+            "value": "{{webhook_timestamp}}"
+          },
+          {
+            "key": "webhook-signature",
+            "value": "{{webhook_signature}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Push Hook"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"push\",\n  \"event_name\": \"push\",\n  \"before\": \"1111111111111111111111111111111111111111\",\n  \"after\": \"2222222222222222222222222222222222222222\",\n  \"ref\": \"refs/heads/main\",\n  \"ref_protected\": true,\n  \"user_username\": \"alice\",\n  \"project_id\": 123,\n  \"project\": {\n    \"id\": 123,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"group/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"commits\": [\n    {\n      \"id\": \"2222222222222222222222222222222222222222\",\n      \"message\": \"Update docs\",\n      \"added\": [],\n      \"modified\": [\n        \"README.md\"\n      ],\n      \"removed\": []\n    }\n  ],\n  \"total_commits_count\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - Redelivery (send twice)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('enqueued or duplicate', () => pm.expect(pm.response.json().status).to.be.oneOf(['enqueued', 'duplicate']));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Fixed webhook-id. First send: enqueued. Every later send (7 days): duplicate, no new job.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "webhook-id",
+            "value": "{{webhook_id}}"
+          },
+          {
+            "key": "webhook-timestamp",
+            "value": "{{webhook_timestamp}}"
+          },
+          {
+            "key": "webhook-signature",
+            "value": "{{webhook_signature}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Merge Request Hook"
+          },
+          {
+            "key": "X-Test-Webhook-Id",
+            "value": "msg_postman_redelivery_1"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"merge_request\",\n  \"event_type\": \"merge_request\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"alice\",\n    \"name\": \"Alice\"\n  },\n  \"project\": {\n    \"id\": 123,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"group/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"object_attributes\": {\n    \"id\": 9001,\n    \"iid\": 17,\n    \"title\": \"Add retry to payment client\",\n    \"action\": \"open\",\n    \"state\": \"opened\",\n    \"draft\": false,\n    \"work_in_progress\": false,\n    \"source_branch\": \"feature/retry\",\n    \"target_branch\": \"main\",\n    \"source_project_id\": 123,\n    \"target_project_id\": 123,\n    \"last_commit\": {\n      \"id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\",\n      \"message\": \"Add retry\"\n    },\n    \"url\": \"https://gitlab.example.com/group/project/-/merge_requests/17\"\n  },\n  \"changes\": {},\n  \"labels\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - Draft MR (ignored)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('status ignored', () => pm.expect(pm.response.json().status).to.eql('ignored'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Draft MRs are acknowledged and ignored.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "webhook-id",
+            "value": "{{webhook_id}}"
+          },
+          {
+            "key": "webhook-timestamp",
+            "value": "{{webhook_timestamp}}"
+          },
+          {
+            "key": "webhook-signature",
+            "value": "{{webhook_signature}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Merge Request Hook"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"merge_request\",\n  \"event_type\": \"merge_request\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"alice\",\n    \"name\": \"Alice\"\n  },\n  \"project\": {\n    \"id\": 123,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"group/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"object_attributes\": {\n    \"id\": 9001,\n    \"iid\": 17,\n    \"title\": \"Add retry to payment client\",\n    \"action\": \"open\",\n    \"state\": \"opened\",\n    \"draft\": true,\n    \"work_in_progress\": false,\n    \"source_branch\": \"feature/retry\",\n    \"target_branch\": \"main\",\n    \"source_project_id\": 123,\n    \"target_project_id\": 123,\n    \"last_commit\": {\n      \"id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\",\n      \"message\": \"Add retry\"\n    },\n    \"url\": \"https://gitlab.example.com/group/project/-/merge_requests/17\"\n  },\n  \"changes\": {},\n  \"labels\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - Project not on allowlist (ignored)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('status ignored', () => pm.expect(pm.response.json().status).to.eql('ignored'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Project `other/project` is not on GITLAB_PROJECT_ALLOWLIST.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "webhook-id",
+            "value": "{{webhook_id}}"
+          },
+          {
+            "key": "webhook-timestamp",
+            "value": "{{webhook_timestamp}}"
+          },
+          {
+            "key": "webhook-signature",
+            "value": "{{webhook_signature}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Merge Request Hook"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"merge_request\",\n  \"event_type\": \"merge_request\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"alice\",\n    \"name\": \"Alice\"\n  },\n  \"project\": {\n    \"id\": 999,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"other/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"object_attributes\": {\n    \"id\": 9001,\n    \"iid\": 17,\n    \"title\": \"Add retry to payment client\",\n    \"action\": \"open\",\n    \"state\": \"opened\",\n    \"draft\": false,\n    \"work_in_progress\": false,\n    \"source_branch\": \"feature/retry\",\n    \"target_branch\": \"main\",\n    \"source_project_id\": 123,\n    \"target_project_id\": 123,\n    \"last_commit\": {\n      \"id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\",\n      \"message\": \"Add retry\"\n    },\n    \"url\": \"https://gitlab.example.com/group/project/-/merge_requests/17\"\n  },\n  \"changes\": {},\n  \"labels\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - Bad signature (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Signed with the wrong key.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "webhook-id",
+            "value": "{{webhook_id}}"
+          },
+          {
+            "key": "webhook-timestamp",
+            "value": "{{webhook_timestamp}}"
+          },
+          {
+            "key": "webhook-signature",
+            "value": "{{webhook_signature}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Merge Request Hook"
+          },
+          {
+            "key": "X-Test-Mode",
+            "value": "bad-signature"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"merge_request\",\n  \"event_type\": \"merge_request\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"alice\",\n    \"name\": \"Alice\"\n  },\n  \"project\": {\n    \"id\": 123,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"group/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"object_attributes\": {\n    \"id\": 9001,\n    \"iid\": 17,\n    \"title\": \"Add retry to payment client\",\n    \"action\": \"open\",\n    \"state\": \"opened\",\n    \"draft\": false,\n    \"work_in_progress\": false,\n    \"source_branch\": \"feature/retry\",\n    \"target_branch\": \"main\",\n    \"source_project_id\": 123,\n    \"target_project_id\": 123,\n    \"last_commit\": {\n      \"id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\",\n      \"message\": \"Add retry\"\n    },\n    \"url\": \"https://gitlab.example.com/group/project/-/merge_requests/17\"\n  },\n  \"changes\": {},\n  \"labels\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - Stale timestamp (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Timestamp one hour old, outside WEBHOOK_TOLERANCE_SECONDS.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "webhook-id",
+            "value": "{{webhook_id}}"
+          },
+          {
+            "key": "webhook-timestamp",
+            "value": "{{webhook_timestamp}}"
+          },
+          {
+            "key": "webhook-signature",
+            "value": "{{webhook_signature}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Merge Request Hook"
+          },
+          {
+            "key": "X-Test-Mode",
+            "value": "stale"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"merge_request\",\n  \"event_type\": \"merge_request\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"alice\",\n    \"name\": \"Alice\"\n  },\n  \"project\": {\n    \"id\": 123,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"group/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"object_attributes\": {\n    \"id\": 9001,\n    \"iid\": 17,\n    \"title\": \"Add retry to payment client\",\n    \"action\": \"open\",\n    \"state\": \"opened\",\n    \"draft\": false,\n    \"work_in_progress\": false,\n    \"source_branch\": \"feature/retry\",\n    \"target_branch\": \"main\",\n    \"source_project_id\": 123,\n    \"target_project_id\": 123,\n    \"last_commit\": {\n      \"id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\",\n      \"message\": \"Add retry\"\n    },\n    \"url\": \"https://gitlab.example.com/group/project/-/merge_requests/17\"\n  },\n  \"changes\": {},\n  \"labels\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Webhook - Legacy X-Gitlab-Token only (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "description": "Only the legacy token header: never accepted.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Gitlab-Token",
+            "value": "{{webhook_secret}}"
+          },
+          {
+            "key": "X-Gitlab-Event",
+            "value": "Merge Request Hook"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object_kind\": \"merge_request\",\n  \"event_type\": \"merge_request\",\n  \"user\": {\n    \"id\": 7,\n    \"username\": \"alice\",\n    \"name\": \"Alice\"\n  },\n  \"project\": {\n    \"id\": 123,\n    \"name\": \"project\",\n    \"path_with_namespace\": \"group/project\",\n    \"default_branch\": \"main\",\n    \"web_url\": \"https://gitlab.example.com/group/project\"\n  },\n  \"object_attributes\": {\n    \"id\": 9001,\n    \"iid\": 17,\n    \"title\": \"Add retry to payment client\",\n    \"action\": \"open\",\n    \"state\": \"opened\",\n    \"draft\": false,\n    \"work_in_progress\": false,\n    \"source_branch\": \"feature/retry\",\n    \"target_branch\": \"main\",\n    \"source_project_id\": 123,\n    \"target_project_id\": 123,\n    \"last_commit\": {\n      \"id\": \"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678\",\n      \"message\": \"Add retry\"\n    },\n    \"url\": \"https://gitlab.example.com/group/project/-/merge_requests/17\"\n  },\n  \"changes\": {},\n  \"labels\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/webhook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    }
+  ]
+}

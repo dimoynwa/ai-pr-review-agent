@@ -1,0 +1,36 @@
+{
+  "object_kind": "merge_request",
+  "event_type": "merge_request",
+  "user": {
+    "id": 7,
+    "username": "alice",
+    "name": "Alice"
+  },
+  "project": {
+    "id": 123,
+    "name": "project",
+    "path_with_namespace": "group/project",
+    "default_branch": "main",
+    "web_url": "https://gitlab.example.com/group/project"
+  },
+  "object_attributes": {
+    "id": 9001,
+    "iid": 17,
+    "title": "Add retry to payment client",
+    "action": "open",
+    "state": "opened",
+    "draft": false,
+    "work_in_progress": false,
+    "source_branch": "feature/retry",
+    "target_branch": "main",
+    "source_project_id": 123,
+    "target_project_id": 123,
+    "last_commit": {
+      "id": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "message": "Add retry"
+    },
+    "url": "https://gitlab.example.com/group/project/-/merge_requests/17"
+  },
+  "changes": {},
+  "labels": []
+}

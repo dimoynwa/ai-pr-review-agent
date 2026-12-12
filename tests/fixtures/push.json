@@ -1,0 +1,29 @@
+{
+  "object_kind": "push",
+  "event_name": "push",
+  "before": "1111111111111111111111111111111111111111",
+  "after": "2222222222222222222222222222222222222222",
+  "ref": "refs/heads/main",
+  "ref_protected": true,
+  "user_username": "alice",
+  "project_id": 123,
+  "project": {
+    "id": 123,
+    "name": "project",
+    "path_with_namespace": "group/project",
+    "default_branch": "main",
+    "web_url": "https://gitlab.example.com/group/project"
+  },
+  "commits": [
+    {
+      "id": "2222222222222222222222222222222222222222",
+      "message": "Update docs",
+      "added": [],
+      "modified": [
+        "README.md"
+      ],
+      "removed": []
+    }
+  ],
+  "total_commits_count": 1
+}
