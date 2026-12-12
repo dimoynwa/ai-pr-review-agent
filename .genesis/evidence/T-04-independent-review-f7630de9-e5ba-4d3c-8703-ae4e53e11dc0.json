@@ -1,0 +1,13 @@
+{
+  "task": "T-04",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "f7630de9-e5ba-4d3c-8703-ae4e53e11dc0",
+  "human": "Димо Дрънгов",
+  "reason": "Reviewed diff and proof: UTC daily spend guard blocks at or above DAILY_BUDGET_USD, allows below with overshoot by own cost; zero-budget and yesterday cases covered; budget gate passed",
+  "observed_at": "2026-12-12T09:21:34.379Z",
+  "source_hash": "0c5555ba30d7ceeb876e50a5ec6b1101fc7a53baa6e8cf6f9fdae3ffeaab6114",
+  "config_hash": "21e973d13e08ecfa554a1cca299d89361c4876dae46cabf4b64dcf4998cb0516",
+  "reviewed_proofs": "63ceaa4dfbd3e30e2296b646be75a642b6354c181047faeac42b924fc760accb",
+  "hash": "43b401615cdb7c77b860f663763f271cbcc96b251eaafd2efaf6f41ce9eadd1b"
+}
