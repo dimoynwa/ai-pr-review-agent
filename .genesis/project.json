@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T07:51:59.580Z"
+    "updated_at": "2026-12-12T07:52:07.290Z"
   },
   "policy": {
     "ponytail": "full",
@@ -2644,9 +2644,9 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T07:51:59.548Z",
+    "at": "2026-12-12T07:52:07.271Z",
     "revision": {
-      "commit": "54b994fe3bb95403c36464d4acf18844765e758f",
+      "commit": "aed286b924fb371c024468b44d22527894264274",
       "dirty": false,
       "source_hash": "5f9624916188900758bac9c72b98e485974dde9fd826026d7cb63ea8fc438193"
     },
