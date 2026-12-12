@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T16:58:58.114Z"
+    "updated_at": "2026-12-12T18:30:57.596Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,19 +23,19 @@
     }
   },
   "lifecycle": {
-    "phase": "verify",
-    "status": "ready",
-    "active_task": null,
+    "phase": "specification",
+    "status": "active",
+    "active_task": "SPEC-1",
     "blocker": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-09, T-11, T-12."
+    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-11T20:56:15.108Z",
     "spec_check": {
-      "at": "2026-12-11T22:01:45.374Z",
-      "source_hash": "2eec419f3f925ba806f3cbb5e6d8dc91efbe5fb2bc080d69ba5583b806a4f75e",
+      "at": "2026-12-12T18:30:52.355Z",
+      "source_hash": "d09f19ea7e1170ad7822e07bb79b9522995c0bfd100deb3af626e45620a25ee9",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -63,6 +63,11 @@
         "AC-30",
         "AC-31",
         "AC-32",
+        "AC-33",
+        "AC-34",
+        "AC-35",
+        "AC-36",
+        "AC-37",
         "AC-4",
         "AC-5",
         "AC-6",
@@ -95,6 +100,11 @@
         "FR-30",
         "FR-31",
         "FR-32",
+        "FR-33",
+        "FR-34",
+        "FR-35",
+        "FR-36",
+        "FR-37",
         "FR-4",
         "FR-5",
         "FR-6",
@@ -112,23 +122,15 @@
         "NFR-9"
       ]
     },
-    "plan_check": {
-      "at": "2026-12-12T08:33:17.728Z",
-      "source_hash": "969781d53e02971b02f01ea1cc1df688b3daeeb40df45b635201689ee07a0b91"
-    },
-    "plan_approval": {
-      "human": "Димо Дрънгов",
-      "reason": "Extend T-02 scope with .env.example, app/config.py, tests/conftest.py, tests/test_config.py for the default host ports 55432/56379",
-      "at": "2026-12-12T08:33:17.939Z",
-      "source_hash": "969781d53e02971b02f01ea1cc1df688b3daeeb40df45b635201689ee07a0b91"
-    }
+    "plan_check": null,
+    "plan_approval": null
   },
   "artifacts": [
     {
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "approved",
+      "status": "checked",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -156,6 +158,11 @@
         "AC-30",
         "AC-31",
         "AC-32",
+        "AC-33",
+        "AC-34",
+        "AC-35",
+        "AC-36",
+        "AC-37",
         "AC-4",
         "AC-5",
         "AC-6",
@@ -188,6 +195,11 @@
         "FR-30",
         "FR-31",
         "FR-32",
+        "FR-33",
+        "FR-34",
+        "FR-35",
+        "FR-36",
+        "FR-37",
         "FR-4",
         "FR-5",
         "FR-6",
@@ -204,13 +216,8 @@
         "NFR-8",
         "NFR-9"
       ],
-      "source_hash": "2eec419f3f925ba806f3cbb5e6d8dc91efbe5fb2bc080d69ba5583b806a4f75e",
-      "approval": {
-        "human": "Димо Дрънгов",
-        "reason": "Approved after final consistency review: webhook enqueue-failure handling, single summary note, user tokens as secrets, agreed_agents, Maintainer+ actions, masking always, supersede approved old heads, retention risk accepted.",
-        "at": "2026-12-11T22:01:45.472Z",
-        "source_hash": "2eec419f3f925ba806f3cbb5e6d8dc91efbe5fb2bc080d69ba5583b806a4f75e"
-      }
+      "source_hash": "d09f19ea7e1170ad7822e07bb79b9522995c0bfd100deb3af626e45620a25ee9",
+      "approval": null
     }
   ],
   "assumptions": [
@@ -494,6 +501,30 @@
       "recorded_at": "2026-12-12T16:58:15.635Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-5fc74644",
+      "title": "Graph context from codeatlas replaces vector retrieval",
+      "text": "Review context comes from a codeatlas code graph instead of vector retrieval. The graph is built on demand from GitLab archives (repository/archive.tar.gz?sha=) of the MR head_sha and base_sha with codeatlas (pinned version, minimum 1.0.0; codeatlas spec 132 review-agent-support adds batch queries, entry-point tags, git-ref stamping, a changes command and a test marker; the plan must work with or without it: prefer batch queries when available, otherwise run all queries of a review in one process that loads each graph once). Graphs are cached per (project_id, sha) in Postgres (gzip, with the codeatlas version, 7-day retention). Head graph for modified and added methods, base graph for deleted methods and their surviving callers. Non-Java files are read by the agent from the head snapshot. No embeddings, no code_chunks, no ingest CLI, no push reindex; the vector extensions and the embedding model are removed. Human instruction 2026-12-12.",
+      "status": "accepted",
+      "source": "docs/spikes/codeatlas-graph-context.md",
+      "recorded_at": "2026-12-12T18:23:04.789Z",
+      "paths": [],
+      "tags": [
+        "codeatlas"
+      ]
+    },
+    {
+      "id": "DECISION-208f377b",
+      "title": "Codeatlas replan: direct project.json edits to queued tasks and deferred task adds",
+      "text": "Genesis has no command to amend a queued task, so these queued tasks were edited directly in .genesis/project.json (precedent DECISION-39876951); no done task or evidence was touched. T-11: run_specialist(agent, prompt, diff, context) wraps the diff and the review context instead of chunks. T-12: ReviewState holds the review context instead of context chunks. T-13..T-16: prompts explain the review context sections (callers, endpoints, I/O, covering tests, surviving base callers, framework-invoked is not dead code); CLI [--project P] became [--context FILE]; T-15 uses covering tests as evidence for missing-test/weak-test. T-19: build_context uses the T-35 graph context stored in reviews.context with diff-only fallback; reviews show prints it; requirements +FR-17 +FR-34 +FR-37 +AC-34 +AC-37; dependency T-10 removed; scenarios +graph-unavailable +context-masked. T-20: the diff-size skip runs before build_context (no LLM call, archive download or codeatlas run); embedding wording removed from outcome, manual check and the too-large/budget-hit scenarios. T-21: no index job and no embedding-dimension check; startup checks the codeatlas version; daily cleanup includes code_graphs; requirements -FR-19 +FR-35 +FR-36 +AC-36; retention scenario includes cached graphs; scenario +codeatlas-version. T-22: same startup checks as the worker except codeatlas. T-25: image installs pinned codeatlas from internal GitLab via a BuildKit build secret; manual check runs codeatlas --version in the worker; requirements +FR-36 +AC-36; scope +.env.example; scenario +codeatlas-in-image. T-26: no ingest; graphs from fixture archives via the fake GitLab client; chat base_url only; openai-compat scenario reworded. T-17, T-18, T-23, T-24, T-27..T-29 needed no change. T-09 and T-10 were rejected with genesis control reject. Spec check moved the workflow back to specification, so genesis task add is refused until the human re-approves SPEC.md; T-31..T-35 are therefore prepared in docs/spikes/codeatlas-plan-tasks.sh (task add commands plus one more direct edit: insert T-35 into T-19 dependencies, which can only happen after T-35 exists), dry-run verified in a throwaway copy: plan check passed with 34 tasks covering 83 requirements, no live task depends on a rejected one, every requirement is covered by a non-rejected task (withdrawn FR-19 by T-33, withdrawn AC-26 by T-32). MILESTONES.md was updated to match.",
+      "status": "accepted",
+      "source": "human instruction 2026-12-12; DECISION-5fc74644",
+      "recorded_at": "2026-12-12T18:30:48.609Z",
+      "paths": [],
+      "tags": [
+        "codeatlas"
+      ]
     }
   ],
   "knowledge": [
@@ -567,7 +598,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "done",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -580,13 +611,8 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pass",
-          "evidence": {
-            "human": "Димо Дрънгов",
-            "reason": "Approved after final consistency review: webhook enqueue-failure handling, single summary note, user tokens as secrets, agreed_agents, Maintainer+ actions, masking always, supersede approved old heads, retention risk accepted.",
-            "source_hash": "f4b1c0d9667bf713fde54e0c6d7def891ae42ca9bb71542cd89fb57b2657b587",
-            "observed_at": "2026-12-11T22:01:45.472Z"
-          },
+          "status": "pending",
+          "evidence": null,
           "kind": "review"
         }
       ],
@@ -596,7 +622,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-11T22:01:45.472Z"
+      "updated_at": "2026-12-12T18:30:52.356Z"
     },
     {
       "id": "T-01",
@@ -1465,7 +1491,7 @@
     {
       "id": "T-09",
       "outcome": "[M4] CLI 'python -m app.ingest <project>' and '--rebuild': line chunking of text files (skip binary, large, ignore globs), masked embedding via model provider, content-hash skip, upsert; dimension mismatch aborts batch with no chunks written; reindex_paths() for push events incl. deleted files. MANUAL CHECK: uv run python -m app.ingest <project> => stats: files, chunks, embedded, skipped | run the same command again => embedded 0 | EMBEDDING_DIMENSIONS=768 uv run python -m app.ingest --rebuild => the table is recreated with the new size",
-      "state": "queued",
+      "state": "rejected",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1588,7 +1614,7 @@
     {
       "id": "T-10",
       "outcome": "[M4] retrieve(project, query, k=8): DiskANN cosine ANN + simple tsvector search filtered by project, fused with RRF; CLI 'python -m app.retrieval <project> <query>'. MANUAL CHECK: uv run python -m app.retrieval <project> \"<function name>\" => top-8 with file:lines and vector/FTS ranks; the chunk defining the function is among them",
-      "state": "queued",
+      "state": "rejected",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1643,7 +1669,7 @@
     },
     {
       "id": "T-11",
-      "outcome": "[M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, chunks) masks input, wraps diff and chunks as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => validated findings as JSON from the real model | same with --fake-invalid => \"specialist failure: validation\" (the fake model returns a category outside the list)",
+      "outcome": "[M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, context) masks input (through Models), wraps the diff and the review context (graph sections, FR-34) as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => validated findings as JSON from the real model | same with --fake-invalid => \"specialist failure: validation\" (the fake model returns a category outside the list)",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1719,11 +1745,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:15.528Z",
-      "updated_at": "2026-12-12T07:28:15.528Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-12",
-      "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, context chunks, findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true",
+      "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (graph sections, FR-34), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1775,11 +1801,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:15.621Z",
-      "updated_at": "2026-12-12T07:28:15.621Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-13",
-      "outcome": "[M5] security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.security eval/golden/security-sql-injection.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
+      "outcome": "[M5] security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.security eval/golden/security-sql-injection.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1845,11 +1871,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:15.720Z",
-      "updated_at": "2026-12-12T07:28:15.721Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-14",
-      "outcome": "[M5] quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.quality eval/golden/quality-off-by-one.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
+      "outcome": "[M5] quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.quality eval/golden/quality-off-by-one.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1914,11 +1940,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:15.818Z",
-      "updated_at": "2026-12-12T07:28:15.819Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-15",
-      "outcome": "[M5] tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
+      "outcome": "[M5] tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code; uses the covering tests in the context as evidence for missing-test and weak-test) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1983,11 +2009,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:15.919Z",
-      "updated_at": "2026-12-12T07:28:15.920Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-16",
-      "outcome": "[M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
+      "outcome": "[M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2052,7 +2078,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.009Z",
-      "updated_at": "2026-12-12T07:28:16.009Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-17",
@@ -2190,7 +2216,7 @@
     },
     {
       "id": "T-19",
-      "outcome": "[M6] review graph wiring: fetch_mr -> build_context (masked retrieval) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row and its findings | uv run python -m app.events tail => spans and the four llm.call events with cost",
+      "outcome": "[M6] review graph wiring: fetch_mr -> build_context (graph review context from T-35 for head_sha and base_sha, stored in reviews.context; diff-only context when the graph is unavailable) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row, its findings and a summary of its review context (changed methods, callers) | uv run python -m app.events tail => spans and the four llm.call events with cost",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2201,7 +2227,6 @@
       ],
       "dependencies": [
         "T-08",
-        "T-10",
         "T-13",
         "T-14",
         "T-15",
@@ -2214,7 +2239,12 @@
         "FR-11",
         "AC-4",
         "AC-5",
-        "AC-6"
+        "AC-6",
+        "FR-17",
+        "FR-34",
+        "FR-37",
+        "AC-34",
+        "AC-37"
       ],
       "inputs": [],
       "environment": [],
@@ -2245,6 +2275,24 @@
           "duration": "one review",
           "observable": "completes, partial, failed specialist recorded",
           "gate": "graph"
+        },
+        {
+          "id": "graph-unavailable",
+          "actor": "worker",
+          "scope": "fake codeatlas that fails",
+          "environment": "compose-db + fakes",
+          "duration": "one review",
+          "observable": "review completes with diff-only context; codeatlas event with error outcome",
+          "gate": "graph"
+        },
+        {
+          "id": "context-masked",
+          "actor": "worker",
+          "scope": "fixture source with a fake secret in a caller",
+          "environment": "compose-db + fakes",
+          "duration": "one review",
+          "observable": "the fake LLM receives the context with the secret masked",
+          "gate": "graph"
         }
       ],
       "gates": [
@@ -2271,11 +2319,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.283Z",
-      "updated_at": "2026-12-12T07:28:16.284Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-20",
-      "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip (no LLM/embedding calls, skipped_too_large, one note), BudgetGuard block -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no LLM calls | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded",
+      "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no codeatlas run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or codeatlas events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2308,7 +2356,7 @@
           "scope": "diff of MAX_DIFF_LINES+1 lines",
           "environment": "compose-db",
           "duration": "one review",
-          "observable": "zero llm/embedding events, skipped_too_large, one note",
+          "observable": "zero llm.call, archive download and codeatlas events, skipped_too_large, one note",
           "gate": "gates"
         },
         {
@@ -2317,7 +2365,7 @@
           "scope": "today spend >= DAILY_BUDGET_USD",
           "environment": "compose-db",
           "duration": "one review",
-          "observable": "zero llm/embedding events, budget_exceeded, one note",
+          "observable": "zero llm.call events, budget_exceeded, one note",
           "gate": "gates"
         },
         {
@@ -2363,11 +2411,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.374Z",
-      "updated_at": "2026-12-12T07:28:16.375Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-21",
-      "outcome": "[M6] ARQ worker: review job, index job (push reindex), startup checks (schema apply, price table, embedding dims), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart | push to the default branch => the index job log shows only the changed files reindexed",
+      "outcome": "[M6] ARQ worker: review job (no index job), startup checks (schema apply, price table, codeatlas on PATH reporting CODEATLAS_VERSION via the T-34 helper, refusing to start with both versions named), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart | CODEATLAS_VERSION=0.0.0 uv run arq app.worker.WorkerSettings => refuses to start, naming the expected and the installed version",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2381,13 +2429,15 @@
       ],
       "requirements": [
         "FR-4",
-        "FR-19",
         "FR-27",
         "FR-29",
         "NFR-6",
         "AC-18",
         "AC-23",
-        "AC-24"
+        "AC-24",
+        "FR-35",
+        "FR-36",
+        "AC-36"
       ],
       "inputs": [],
       "environment": [],
@@ -2407,7 +2457,16 @@
           "scope": "rows 8 days and 1 day old",
           "environment": "compose-db",
           "duration": "one cleanup",
-          "observable": "old reviews/findings/decisions/checkpoints/events gone; new remain",
+          "observable": "old reviews/findings/decisions/checkpoints/events/cached graphs gone; new remain",
+          "gate": "worker"
+        },
+        {
+          "id": "codeatlas-version",
+          "actor": "operator",
+          "scope": "codeatlas missing or at another version",
+          "environment": "compose-db",
+          "duration": "one startup",
+          "observable": "worker refuses to start naming expected and found version",
           "gate": "worker"
         }
       ],
@@ -2435,11 +2494,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.465Z",
-      "updated_at": "2026-12-12T07:28:16.465Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-22",
-      "outcome": "[M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H \"Authorization: Bearer $MY_TOKEN\" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403",
+      "outcome": "[M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker except the codeatlas check (the API never runs codeatlas). MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H \"Authorization: Bearer $MY_TOKEN\" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2516,7 +2575,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.558Z",
-      "updated_at": "2026-12-12T07:28:16.559Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-23",
@@ -2698,7 +2757,7 @@
     },
     {
       "id": "T-25",
-      "outcome": "[M8] Dockerfile and compose api + worker services; schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval",
+      "outcome": "[M8] Dockerfile and compose api + worker services; the image installs codeatlas at CODEATLAS_VERSION from the internal GitLab, reading it with a read token passed as a BuildKit build secret (never stored in an image layer; .env.example documents the variable name); schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | docker compose exec worker codeatlas --version => the pinned version | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval with graph context",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2706,14 +2765,17 @@
         "Dockerfile",
         ".dockerignore",
         "docker-compose.yml",
-        "tests/test_compose.py"
+        "tests/test_compose.py",
+        ".env.example"
       ],
       "dependencies": [
         "T-24"
       ],
       "requirements": [
         "FR-25",
-        "AC-1"
+        "AC-1",
+        "FR-36",
+        "AC-36"
       ],
       "inputs": [],
       "environment": [],
@@ -2725,6 +2787,15 @@
           "environment": "compose",
           "duration": "restart api and worker",
           "observable": "both healthy; schema re-applied",
+          "gate": "compose"
+        },
+        {
+          "id": "codeatlas-in-image",
+          "actor": "operator",
+          "scope": "built worker image",
+          "environment": "compose",
+          "duration": "one build",
+          "observable": "codeatlas --version in the worker container reports CODEATLAS_VERSION; no token in image history",
           "gate": "compose"
         }
       ],
@@ -2752,11 +2823,11 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.849Z",
-      "updated_at": "2026-12-12T07:28:16.850Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-26",
-      "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; review + ingest via base_url to fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point base_url at it and run app.graph and app.ingest => the fake server log shows every request",
+      "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the local codeatlas, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point the chat base_url at it and run app.graph => the fake server log shows every request",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2779,10 +2850,10 @@
         {
           "id": "openai-compat",
           "actor": "operator",
-          "scope": "base_url to local fake server",
+          "scope": "chat base_url to local fake server",
           "environment": "compose-db",
-          "duration": "one review + one ingest",
-          "observable": "every LLM/embedding request hits fake server",
+          "duration": "one review",
+          "observable": "every LLM request hits the fake server; graphs come from fixture archives",
           "gate": "e2e"
         },
         {
@@ -2819,7 +2890,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.944Z",
-      "updated_at": "2026-12-12T07:28:16.945Z"
+      "updated_at": "2026-12-12T12:00:00.000Z"
     },
     {
       "id": "T-27",
@@ -3185,6 +3256,24 @@
       "human": "dimo.drangov",
       "reason": "Merged PR #9 reviewed by the human; gates re-run on main 106160e on 2026-12-12. Original approval record was never committed.",
       "revision": null
+    },
+    {
+      "id": "510578c3-9bc6-46f0-ac84-ebf973bff450",
+      "at": "2026-12-12T18:24:55.673Z",
+      "action": "reject",
+      "task": "T-09",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "cdd944db-fed6-4cad-8018-0f97fd9d6be9",
+      "at": "2026-12-12T18:24:56.339Z",
+      "action": "reject",
+      "task": "T-10",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -3506,14 +3595,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T16:58:58.034Z",
+    "at": "2026-12-12T18:30:57.531Z",
     "revision": {
-      "commit": "106160e328173879bf7b1ed18068e74090df05d9",
+      "commit": "35ef53bb0282a4073f227c057bff3143978082a2",
       "dirty": true,
-      "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa"
+      "source_hash": "7d64623b2f9b064b44d7e35609d811c01893a5b16d1f93fd7273281059a1785b"
     },
-    "active_task": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-09, T-11, T-12."
+    "active_task": "SPEC-1",
+    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
   },
   "legacy": null
 }
