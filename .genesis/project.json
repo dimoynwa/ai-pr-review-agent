@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T20:13:57.211Z"
+    "updated_at": "2026-12-12T20:16:44.399Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "specification",
+    "phase": "planning",
     "status": "active",
-    "active_task": "SPEC-1",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "next_action": "Create requirement-linked implementation tasks with executable gates, then run genesis plan check."
   },
   "commands": {},
   "workflow": {
@@ -123,8 +123,8 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-12T19:37:17.328Z",
-      "source_hash": "bcef7233e0dd71291c9fbb057b278748cd34adc6e60f382047b04793eff54b68"
+      "at": "2026-12-12T20:16:41.061Z",
+      "source_hash": "bcb96a2ba0140e9bc210d38c24f10e540d0123dfb406093fcea16ad472753bfa"
     },
     "plan_approval": null
   },
@@ -133,7 +133,7 @@
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "checked",
+      "status": "approved",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -220,7 +220,12 @@
         "NFR-9"
       ],
       "source_hash": "07be3b0d02adc6efb753d4cbc6cd94636a48b14358bebe0c4b77e45c15ab8856",
-      "approval": null
+      "approval": {
+        "human": "dimo.drangov",
+        "reason": "Reviewed SPEC changes: embedding stack kept dormant for a later RAG phase, ingest/retrieval/push reindex deferred, push ignored now (DECISION-e2c20be7)",
+        "at": "2026-12-12T20:16:40.224Z",
+        "source_hash": "07be3b0d02adc6efb753d4cbc6cd94636a48b14358bebe0c4b77e45c15ab8856"
+      }
     }
   ],
   "assumptions": [
@@ -633,7 +638,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -646,8 +651,13 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null,
+          "status": "pass",
+          "evidence": {
+            "human": "dimo.drangov",
+            "reason": "Reviewed SPEC changes: embedding stack kept dormant for a later RAG phase, ingest/retrieval/push reindex deferred, push ignored now (DECISION-e2c20be7)",
+            "source_hash": "c03c5ee46ef0622a2abd7b576c5836aac347ae582f17c6b2354924744b8b3ba1",
+            "observed_at": "2026-12-12T20:16:40.224Z"
+          },
           "kind": "review"
         }
       ],
@@ -657,7 +667,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-12T20:13:52.812Z"
+      "updated_at": "2026-12-12T20:16:40.224Z"
     },
     {
       "id": "T-01",
@@ -4108,14 +4118,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T20:13:57.095Z",
+    "at": "2026-12-12T20:16:44.322Z",
     "revision": {
-      "commit": "c0d587fd902626ac479798e05240f4a2be49063d",
+      "commit": "80af255ee49c8e6cdcd7c6db0ea8ef0d0df26c3c",
       "dirty": true,
       "source_hash": "c03c5ee46ef0622a2abd7b576c5836aac347ae582f17c6b2354924744b8b3ba1"
     },
-    "active_task": "SPEC-1",
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "active_task": null,
+    "next_action": "Create requirement-linked implementation tasks with executable gates, then run genesis plan check."
   },
   "legacy": null
 }
