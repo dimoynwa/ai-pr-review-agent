@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T19:29:38.783Z"
+    "updated_at": "2026-12-12T19:37:24.544Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "queued",
+    "phase": "planning",
+    "status": "active",
     "active_task": null,
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
   },
   "commands": {},
   "workflow": {
@@ -123,15 +123,10 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-12T18:43:13.917Z",
-      "source_hash": "4d2b62445b2a41aae0cc96ae8a968650376874a53511dfb4dc86654e13c0b3d8"
+      "at": "2026-12-12T19:37:17.328Z",
+      "source_hash": "bcef7233e0dd71291c9fbb057b278748cd34adc6e60f382047b04793eff54b68"
     },
-    "plan_approval": {
-      "human": "dimo.drangov",
-      "reason": "Replanned on codeatlas graph context: T-09/T-10 rejected, T-31..T-35 added; baseline tagged vector-rag-baseline",
-      "at": "2026-12-12T19:29:25.429Z",
-      "source_hash": "4d2b62445b2a41aae0cc96ae8a968650376874a53511dfb4dc86654e13c0b3d8"
-    }
+    "plan_approval": null
   },
   "artifacts": [
     {
@@ -538,6 +533,16 @@
       "tags": [
         "codeatlas"
       ]
+    },
+    {
+      "id": "DECISION-7f376d09",
+      "title": "ContextRetriever interface with a neutral ReviewContext",
+      "text": "Review context is produced behind a ContextRetriever Protocol (async retrieve(project_id, diff_refs, diffs) -> ReviewContext). Specialists, masking, the size cap and storage in reviews.context work on the neutral ReviewContext(items of kind/title/text, capped, source), never on a retriever. CodeatlasRetriever (T-35) is the only implementation now; a vector retriever (code at tag vector-rag-baseline) or a combined one can be added later. No registry, factory or selection setting until a second implementation exists. Task T-36 holds the contract; T-11, T-12 and T-35 depend on it (direct project.json edits: dependencies and outcome wording of T-11, T-12, T-35, and T-36's decision reference).",
+      "status": "accepted",
+      "source": "human request 2026-12-12",
+      "recorded_at": "2026-12-12T19:37:16.376Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -1687,7 +1692,7 @@
     },
     {
       "id": "T-11",
-      "outcome": "[M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, context) masks input (through Models), wraps the diff and the review context (graph sections, FR-34) as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => validated findings as JSON from the real model | same with --fake-invalid => \"specialist failure: validation\" (the fake model returns a category outside the list)",
+      "outcome": "[M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, context: ReviewContext (T-36)) masks input (through Models), wraps the diff and context.render() as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => validated findings as JSON from the real model | same with --fake-invalid => \"specialist failure: validation\" (the fake model returns a category outside the list)",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1700,7 +1705,8 @@
       ],
       "dependencies": [
         "T-05",
-        "T-06"
+        "T-06",
+        "T-36"
       ],
       "requirements": [
         "FR-10",
@@ -1813,7 +1819,7 @@
     },
     {
       "id": "T-12",
-      "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (graph sections, FR-34), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true",
+      "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (ReviewContext, T-36), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1822,7 +1828,8 @@
         "tests/test_state.py"
       ],
       "dependencies": [
-        "T-01"
+        "T-01",
+        "T-36"
       ],
       "requirements": [
         "FR-6",
@@ -3444,7 +3451,7 @@
     },
     {
       "id": "T-35",
-      "outcome": "[M4] review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members; non-Java files map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; build_review_context(project, diff_refs, diff) gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording (entry-point tags when codeatlas provides them); all queries in one codeatlas batch call per graph when supported, otherwise one process per graph that loads it once; MAX_CONTEXT_TOKENS cap (full context in diff order, the rest by signature only, a capped note); a graph build or query failure gives diff-only context with a 'graph context unavailable' note; one codeatlas.query event per batch; JSON-serialisable sections for the review state; settings in config and .env.example; '--json' writes the context for the specialist CLIs. MANUAL CHECK: uv run python -m app.context <project> <iid> against a real MR => changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap | MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid> => capped, remaining methods by signature only | the same command again => graphs from the cache, no download | uv run python -m app.events tail => at most one codeatlas.query event per graph",
+      "outcome": "[M4] review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members; non-Java files map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; CodeatlasRetriever.retrieve(project_id, diff_refs, diffs), the first ContextRetriever (T-36), returns a ReviewContext that gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording (entry-point tags when codeatlas provides them); all queries in one codeatlas batch call per graph when supported, otherwise one process per graph that loads it once; MAX_CONTEXT_TOKENS cap (full context in diff order, the rest by signature only, a capped note); a graph build or query failure gives diff-only context with a 'graph context unavailable' note; one codeatlas.query event per batch; JSON-serialisable sections for the review state; settings in config and .env.example; '--json' writes the context for the specialist CLIs. MANUAL CHECK: uv run python -m app.context <project> <iid> against a real MR => changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap | MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid> => capped, remaining methods by signature only | the same command again => graphs from the cache, no download | uv run python -m app.events tail => at most one codeatlas.query event per graph",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -3457,7 +3464,8 @@
         "tests/fixtures/java_repo"
       ],
       "dependencies": [
-        "T-34"
+        "T-34",
+        "T-36"
       ],
       "requirements": [
         "FR-17",
@@ -3524,6 +3532,55 @@
       "limitations": [],
       "created_at": "2026-12-12T18:43:13.142Z",
       "updated_at": "2026-12-12T18:43:13.143Z"
+    },
+    {
+      "id": "T-36",
+      "outcome": "[M4] context retriever contract (DECISION-7f376d09): ContextItem(kind, title, text) and ReviewContext(items, capped, source) dataclasses; ReviewContext.render() gives the delimited untrusted-data text the specialists receive, one section per item with its kind and title; ReviewContext.cap(max_tokens) keeps items in order up to the limit, lists the rest by title only and sets capped; to_json()/from_json() for storage in reviews.context; ContextRetriever Protocol with async retrieve(project_id, diff_refs, diffs) -> ReviewContext. No registry, factory or setting to choose a retriever until a second implementation exists. MANUAL CHECK: uv run python -m app.review_context demo => a sample ReviewContext rendered as the specialists see it | uv run python -m app.review_context demo --max-tokens 50 => capped=true and the remaining items listed by title",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "app/review_context.py",
+        "tests/test_review_context.py"
+      ],
+      "dependencies": [
+        "T-01"
+      ],
+      "requirements": [
+        "FR-10",
+        "FR-34",
+        "AC-34"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [
+        {
+          "id": "neutral-contract",
+          "actor": "worker",
+          "scope": "two fake retrievers with different sources",
+          "environment": "offline",
+          "duration": "one render and one cap each",
+          "observable": "specialist input depends only on ReviewContext; over the cap, remaining items listed by title and capped=true; JSON round trip equal",
+          "gate": "review_context"
+        }
+      ],
+      "gates": [
+        {
+          "id": "review_context",
+          "kind": "command",
+          "command": "uv run pytest tests/test_review_context.py -q",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Run the task pre-flight.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2026-12-12T19:37:05.576Z",
+      "updated_at": "2026-12-12T19:37:05.578Z"
     }
   ],
   "learning_proposals": [],
@@ -4038,14 +4095,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T19:29:38.705Z",
+    "at": "2026-12-12T19:37:24.456Z",
     "revision": {
-      "commit": "3bc6d9fa29da7ffa7c5b218998f5124f1d11473d",
+      "commit": "3cff60dca009c8bdff6a1ab7282d6a65b52c2a75",
       "dirty": true,
       "source_hash": "7d64623b2f9b064b44d7e35609d811c01893a5b16d1f93fd7273281059a1785b"
     },
     "active_task": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
   },
   "legacy": null
 }
