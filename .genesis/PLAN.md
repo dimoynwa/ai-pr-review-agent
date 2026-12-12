@@ -26,7 +26,7 @@
 
 ### T-03 — [M1] insert-only agent_events writer record_event(review_id|None, project, agent, type, model, tokens_in, tokens_out, cost_usd, latency_ms, outcome); no update/delete path; error text redacted so tokens/keys are never stored; tail/today_spend/events_for_review read helpers. MANUAL CHECK: uv run python -m app.events demo && uv run python -m app.events tail => latest events in a table; the demo event shows every field and the Bearer token in its error text is redacted
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-20, NFR-3, NFR-7
 - scope: app/events.py, tests/test_events.py
 - gates: events: docker compose up -d --wait db redis && uv run pytest tests/test_events.py -q, independent-review: pass
@@ -34,10 +34,10 @@
 
 ### T-04 — [M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => "today $X / $10.00 - allowed" | DAILY_BUDGET_USD=0 uv run python -m app.budget => "blocked"
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-22
 - scope: app/budget.py, tests/test_budget.py
-- gates: budget: docker compose up -d --wait db redis && uv run pytest tests/test_budget.py -q, independent-review: pending
+- gates: budget: docker compose up -d --wait db redis && uv run pytest tests/test_budget.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-05 — [M2] model provider: chat and embedding models built separately from 'provider:model' via LangChain init_chat_model/init_embeddings, each with optional base_url and own API key (any OpenAI-compatible server); EMBEDDING_REQUEST_DIMENSIONS toggles the dimensions param; returned vector size checked; price table with refuse-to-start for unpriced models (0 valid); every call guarded by BudgetGuard and recorded as llm.call/embedding.call with tokens and cost. MANUAL CHECK: uv run python -m app.models chat "Say hello" => the model's reply, tokens and cost in USD | uv run python -m app.models embed "def foo(): pass" => vector length 256 | uv run python -m app.events tail => llm.call and embedding.call events with cost | unpriced model, then uv run python -m app.models chat hi => startup error naming the model
