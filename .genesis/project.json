@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T09:21:34.592Z"
+    "updated_at": "2026-12-12T16:51:37.062Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "active",
-    "active_task": "T-04",
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-06, T-07, T-12."
   },
   "commands": {},
   "workflow": {
@@ -523,6 +523,24 @@
         ".env.example"
       ],
       "supersedes": "KNOWLEDGE-21ae6b93"
+    },
+    {
+      "id": "KNOWLEDGE-954cdedd",
+      "title": "Genesis ledger lags git for T-04..T-07 and T-30",
+      "text": "On 2026-12-12 main had T-04 (budget), T-05 (models), T-06 (masking), T-07 (webhook) and T-30 (central masking) merged, but project.json still showed T-04 active with stale gates, T-05..T-07 queued without evidence, and no T-30 task. T-04 was paused and T-08 resumed to unblock T-08. T-04..T-07 still need fresh gates, human independent review and genesis task complete; T-30 needs a task record or a decision.",
+      "source": "T-08 session 2026-12-12",
+      "tags": [],
+      "recorded_at": "2026-12-12T16:27:35.156Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-95868be4",
+      "title": "Docker compose plugin on this host",
+      "text": "Homebrew docker CLI did not find the compose plugin, so gate commands using 'docker compose' failed. Fixed by adding cliPluginsExtraDirs [/opt/homebrew/lib/docker/cli-plugins] to ~/.docker/config.json (backup at config.json.bak). Colima is the docker runtime.",
+      "source": "T-08 session 2026-12-12",
+      "tags": [],
+      "recorded_at": "2026-12-12T16:27:35.672Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -855,7 +873,7 @@
     {
       "id": "T-04",
       "outcome": "[M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => \"today $X / $10.00 - allowed\" | DAILY_BUDGET_USD=0 uv run python -m app.budget => \"blocked\"",
-      "state": "active",
+      "state": "paused",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1170,7 +1188,7 @@
     {
       "id": "T-08",
       "outcome": "[M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> against a real test MR => title, state, draft, diff_refs, changed files and added/removed line counts | uv run python -m app.gitlab access <project> <username> => access level, e.g. Maintainer (40) | uv run python -m app.events tail => gitlab.call events with latency",
-      "state": "queued",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1204,25 +1222,81 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_gitlab.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-08-gitlab-f3b14e1c-507a-4b23-84a7-c32789a6f680.json",
+            "hash": "859ef4b3b48bc9e27c9081ff44ee38e7a7ce61f7e9692cba2512355803e675c1",
+            "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa",
+            "config_hash": "88a65387511e565dda577bd7375fe3cd11957665a02841a7c52fc65584122735",
+            "observed_at": "2026-12-12T16:27:27.933Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-08-independent-review-f946ea50-70aa-47f6-bea7-704fbb009669.json",
+            "hash": "ab5350e8f4a5a93af85254b5428db41d0420f846f120353264c31908ee1ad466",
+            "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa",
+            "config_hash": "88a65387511e565dda577bd7375fe3cd11957665a02841a7c52fc65584122735",
+            "observed_at": "2026-12-12T16:51:29.841Z"
+          }
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Human independent review of PR for T-08, then: genesis control approve . T-08 --gate independent-review --human NAME --reason ...; genesis task complete . --id T-08 --next <task>",
       "blocker": null,
       "notes": [],
       "failures": [],
-      "limitations": [],
+      "limitations": [
+        "create_note and create_discussion verified only against httpx.MockTransport; the current token is read_api (real POST returned 403). Real write verification deferred to T-24 with an api-scoped bot token, by human decision 2026-12-12."
+      ],
       "created_at": "2026-12-12T07:28:15.246Z",
-      "updated_at": "2026-12-12T07:28:15.247Z"
+      "updated_at": "2026-12-12T16:51:30.532Z",
+      "base_manifest": {
+        ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "ba41cd61e95ba8340f2583cae98cd33eedafab00c5329a8b4ab4f9eba031afe6",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "e99bc4fd9200500c522869d271fc7e13668f6258c75f467e9baf1913caeb7ff8",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/api.py": "290cc9bc2aa3defc1b3c4d31e24ddfe20931e74f75937d69996ebecca721e2e4",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/config.py": "d87e6e5c6a66315fbc80dc148e71627cc88a269da0ccbad81998c993538ed7e6",
+        "app/db.py": "61a4964c4a0e06d5140db41e620db8a44233c0375bf2516ff43908e6c28abf24",
+        "app/events.py": "5c0529a6ee9429792f4c7ce43a0374e2f291b5783a06a8c422fabfe46a5cc909",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "ffbe15ef3b34e6a3762d6e25b36478e229a8b249d8ff1a0ed7d6b5988ae6df75",
+        "app/schema.sql": "b7e7bbe3bd59c0de2c02f43495b86203371bc5e527b65291c99e02bf708a4034",
+        "app/webhook.py": "116628d5c2ec3618e771aac2aba4c998994fb38b41c2ddbe81835733d3440b82",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docs/gitlab-setup.md": "c7d7b2cced8d0d54cdb2d2ee0a69c2ed4de3df42ec309368fb5ca86135b1e57f",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "1a9c03b3b2d801cc511ac97776c4ca1a3154129972864d29efc4172dab961ad0",
+        "pyproject.toml": "d68ac676347e06e8a5a04c37c5b292b32eb399649ceff08b0d6d59a61c2a7481",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/push.json": "f976f9c80373281fbc333c8980a7dba3895c56baf3477eeafcf945d59d6301f6",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_events.py": "5d2efafba152d977f7f42192c00dabec6c6df1707d971547f7a6bd157bca9640",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "c4f0fad9d791fa861b6660cee74212ec21d07b5789d132651717f45bf62220fe",
+        "tests/test_schema.py": "52775e0bc610f82833e714af31440847d99465c4bc72677f6bb682da0d177340",
+        "tests/test_webhook.py": "0ce108a2dd85a822c21772ff0196f07bcc757366cd7b70450ad7dd0e5b3412eb",
+        "uv.lock": "f20456d265a7c884531ef6fa9f72368d2efa2c6e3afe3c34d0859b4249723837"
+      }
     },
     {
       "id": "T-09",
@@ -2406,11 +2480,13 @@
       ],
       "next_action": "Run the task pre-flight.",
       "blocker": null,
-      "notes": [],
+      "notes": [
+        "Verify T-08 create_note/create_discussion (positioned with diff_refs, added and removed line) against real GitLab with an api-scoped bot token; deferred from T-08."
+      ],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.754Z",
-      "updated_at": "2026-12-12T07:28:16.754Z"
+      "updated_at": "2026-12-12T16:51:29.338Z"
     },
     {
       "id": "T-25",
@@ -2793,6 +2869,33 @@
       "human": "Димо Дрънгов",
       "reason": "Reviewed diff and proof: UTC daily spend guard blocks at or above DAILY_BUDGET_USD, allows below with overshoot by own cost; zero-budget and yesterday cases covered; budget gate passed",
       "revision": null
+    },
+    {
+      "id": "310a8c1e-3038-4629-829b-395831920705",
+      "at": "2026-12-12T16:20:05.919Z",
+      "action": "pause",
+      "task": "T-04",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "eb367573-3046-4194-959f-b5cdd6829b5d",
+      "at": "2026-12-12T16:20:06.510Z",
+      "action": "resume",
+      "task": "T-08",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "f946ea50-70aa-47f6-bea7-704fbb009669",
+      "at": "2026-12-12T16:51:29.841Z",
+      "action": "approve",
+      "task": "T-08",
+      "human": "dimo.drangov",
+      "reason": "Reviewed PR #11 and manual checks against real GitLab MR 909 (read paths, 403 on write, webhook->Redis->client); write calls deferred to T-24.",
+      "revision": null
     }
   ],
   "attempts": [
@@ -2987,6 +3090,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-12T09:17:31.110Z"
+    },
+    {
+      "id": "f3b14e1c-507a-4b23-84a7-c32789a6f680",
+      "task": "T-08",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_gitlab.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 95953,
+      "child_pid": 96109,
+      "started_at": "2026-12-12T16:27:24.847Z",
+      "status": "passed",
+      "before_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa",
+      "config_hash": "88a65387511e565dda577bd7375fe3cd11957665a02841a7c52fc65584122735",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T16:27:27.933Z"
     }
   ],
   "authorizations": [],
@@ -2994,14 +3121,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T09:21:34.571Z",
+    "at": "2026-12-12T16:51:36.952Z",
     "revision": {
-      "commit": "0808d730709fb490b551349b830905c0a22f7345",
+      "commit": "c5014302110ba93cf4cd076e39b73cb115ddf65d",
       "dirty": true,
-      "source_hash": "0c5555ba30d7ceeb876e50a5ec6b1101fc7a53baa6e8cf6f9fdae3ffeaab6114"
+      "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa"
     },
-    "active_task": "T-04",
-    "next_action": "Run the task pre-flight."
+    "active_task": null,
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-06, T-07, T-12."
   },
   "legacy": null
 }
