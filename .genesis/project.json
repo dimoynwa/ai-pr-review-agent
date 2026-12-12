@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T07:23:13.500Z"
+    "updated_at": "2026-12-12T07:28:35.798Z"
   },
   "policy": {
     "ponytail": "full",
@@ -113,8 +113,8 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-12T07:20:07.387Z",
-      "source_hash": "e7f2b906cbf86f6e9241c7c0cca06c4efc5609003e819fcc9e4252e76cc1ab28"
+      "at": "2026-12-12T07:28:17.311Z",
+      "source_hash": "d45b2cad2ef4bc8931bb8a52e1f474781b95c0f584688d4096419cacd1fd42ca"
     },
     "plan_approval": null
   },
@@ -477,7 +477,7 @@
     },
     {
       "id": "T-01",
-      "outcome": "[M1] uv project with pinned deps installable on Python 3.14; typed Settings from env/.env; .env.example documents every variable; .env gitignored; offline pytest harness with fake LLM and fake GitLab. MANUAL CHECK: uv sync && uv run python -m app.config => Python 3.14, всички настройки в таблица, тайните като ***; при липсваща задължителна променлива има ясна грешка с името ѝ",
+      "outcome": "[M1] uv project with pinned deps installable on Python 3.14; typed Settings from env/.env; .env.example documents every variable; .env gitignored; offline pytest harness with fake LLM and fake GitLab. MANUAL CHECK: uv sync && uv run python -m app.config => Python 3.14; all settings in a table with secrets shown as ***; a missing required variable gives a clear error naming it",
       "state": "queued",
       "risk": "low",
       "owner": null,
@@ -527,12 +527,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:04.724Z",
-      "updated_at": "2026-12-12T07:20:04.728Z"
+      "created_at": "2026-12-12T07:28:14.506Z",
+      "updated_at": "2026-12-12T07:28:14.510Z"
     },
     {
       "id": "T-02",
-      "outcome": "[M1] docker-compose db (timescaledb-ha) + redis with named volumes; idempotent schema: code_chunks (vector(EMBEDDING_DIMENSIONS), DiskANN cosine, simple tsvector GIN), agent_events hypertable with 7-day retention, reviews unique (project_id,mr_iid,head_sha), findings, hitl_decisions; apply_schema() and embedding-dimension mismatch check. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (два пъти) => разширенията timescaledb, vector и vectorscale, петте таблици, hypertable и retention policy; второто пускане минава без грешка | docker compose exec db psql -U postgres -c '\\dt' => таблиците се виждат и в psql",
+      "outcome": "[M1] docker-compose db (timescaledb-ha) + redis with named volumes; idempotent schema: code_chunks (vector(EMBEDDING_DIMENSIONS), DiskANN cosine, simple tsvector GIN), agent_events hypertable with 7-day retention, reviews unique (project_id,mr_iid,head_sha), findings, hitl_decisions; apply_schema() and embedding-dimension mismatch check. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector and vectorscale, the five tables, hypertable and retention policy; the second run passes without errors | docker compose exec db psql -U postgres -c '\\dt' => the tables are visible in psql",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -607,12 +607,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:04.821Z",
-      "updated_at": "2026-12-12T07:20:04.821Z"
+      "created_at": "2026-12-12T07:28:14.610Z",
+      "updated_at": "2026-12-12T07:28:14.610Z"
     },
     {
       "id": "T-03",
-      "outcome": "[M1] insert-only agent_events writer record_event(review_id|None, project, agent, type, model, tokens_in, tokens_out, cost_usd, latency_ms, outcome); no update/delete path; error text redacted so tokens/keys are never stored; tail/today_spend/events_for_review read helpers. MANUAL CHECK: uv run python -m app.events demo && uv run python -m app.events tail => последните events в таблица; демо event-ът се вижда с всички полета, а Bearer токенът в текста на грешката е маскиран",
+      "outcome": "[M1] insert-only agent_events writer record_event(review_id|None, project, agent, type, model, tokens_in, tokens_out, cost_usd, latency_ms, outcome); no update/delete path; error text redacted so tokens/keys are never stored; tail/today_spend/events_for_review read helpers. MANUAL CHECK: uv run python -m app.events demo && uv run python -m app.events tail => latest events in a table; the demo event shows every field and the Bearer token in its error text is redacted",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -673,12 +673,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:04.908Z",
-      "updated_at": "2026-12-12T07:20:04.909Z"
+      "created_at": "2026-12-12T07:28:14.699Z",
+      "updated_at": "2026-12-12T07:28:14.700Z"
     },
     {
       "id": "T-04",
-      "outcome": "[M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => \"today $X / $10.00 — allowed\" | DAILY_BUDGET_USD=0 uv run python -m app.budget => \"blocked\"",
+      "outcome": "[M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => \"today $X / $10.00 - allowed\" | DAILY_BUDGET_USD=0 uv run python -m app.budget => \"blocked\"",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -728,12 +728,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:04.998Z",
-      "updated_at": "2026-12-12T07:20:04.998Z"
+      "created_at": "2026-12-12T07:28:14.857Z",
+      "updated_at": "2026-12-12T07:28:14.858Z"
     },
     {
       "id": "T-05",
-      "outcome": "[M2] model provider: chat and embedding models built separately from 'provider:model' via LangChain init_chat_model/init_embeddings, each with optional base_url and own API key (any OpenAI-compatible server); EMBEDDING_REQUEST_DIMENSIONS toggles the dimensions param; returned vector size checked; price table with refuse-to-start for unpriced models (0 valid); every call guarded by BudgetGuard and recorded as llm.call/embedding.call with tokens and cost. MANUAL CHECK: uv run python -m app.models chat \"Say hello\" => отговорът на модела, tokens и цена в USD | uv run python -m app.models embed \"def foo(): pass\" => дължината на вектора е 256 | uv run python -m app.events tail => events llm.call и embedding.call с цена | модел без цена → uv run python -m app.models chat hi => грешка при старт, която назовава модела",
+      "outcome": "[M2] model provider: chat and embedding models built separately from 'provider:model' via LangChain init_chat_model/init_embeddings, each with optional base_url and own API key (any OpenAI-compatible server); EMBEDDING_REQUEST_DIMENSIONS toggles the dimensions param; returned vector size checked; price table with refuse-to-start for unpriced models (0 valid); every call guarded by BudgetGuard and recorded as llm.call/embedding.call with tokens and cost. MANUAL CHECK: uv run python -m app.models chat \"Say hello\" => the model's reply, tokens and cost in USD | uv run python -m app.models embed \"def foo(): pass\" => vector length 256 | uv run python -m app.events tail => llm.call and embedding.call events with cost | unpriced model, then uv run python -m app.models chat hi => startup error naming the model",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -808,12 +808,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.086Z",
-      "updated_at": "2026-12-12T07:20:05.086Z"
+      "created_at": "2026-12-12T07:28:14.957Z",
+      "updated_at": "2026-12-12T07:28:14.958Z"
     },
     {
       "id": "T-06",
-      "outcome": "[M2] mask_secrets(text) replaces private keys, AWS/API-key/token patterns and high-entropy password/secret/token assignments before any LLM or embedding call. MANUAL CHECK: uv run python -m app.masking tests/fixtures/secrets.diff => diff-ът е с [MASKED:…] на мястото на AWS ключа и private key-а, а обикновеният код е непроменен",
+      "outcome": "[M2] mask_secrets(text) replaces private keys, AWS/API-key/token patterns and high-entropy password/secret/token assignments before any LLM or embedding call. MANUAL CHECK: uv run python -m app.masking tests/fixtures/secrets.diff => the diff with [MASKED:...] in place of the AWS key and the private key; ordinary code unchanged",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -866,12 +866,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.175Z",
-      "updated_at": "2026-12-12T07:20:05.175Z"
+      "created_at": "2026-12-12T07:28:15.058Z",
+      "updated_at": "2026-12-12T07:28:15.058Z"
     },
     {
       "id": "T-07",
-      "outcome": "[M3] FastAPI app (app/api.py) with GET /health and POST /webhook: Standard Webhooks HMAC-SHA256 verification (constant time, timestamp tolerance, X-Gitlab-Token rejected) before any work; allowlist; MR open/reopen/update-with-oldrev, draft ignored, draft->ready reviewed; push to default branch only; webhook-id SET NX 7d; enqueue review/index ARQ job; delete id and 503 on enqueue failure; < 1 s. Dev helper 'python -m app.webhook send' signs and posts a fixture payload. MANUAL CHECK: uv run fastapi dev app/api.py, после uv run python -m app.webhook send tests/fixtures/mr_open.json => HTTP 200; job-ът се вижда в Redis (docker compose exec redis redis-cli ZRANGE arq:queue 0 -1) | същото с --bad-signature, --stale и --token-only => HTTP 401, нищо ново в опашката | същия webhook-id два пъти => в опашката има един job | по желание: project webhook в GitLab към този URL => в Recent events на GitLab се вижда 200",
+      "outcome": "[M3] FastAPI app (app/api.py) with GET /health and POST /webhook: Standard Webhooks HMAC-SHA256 verification (constant time, timestamp tolerance, X-Gitlab-Token rejected) before any work; allowlist; MR open/reopen/update-with-oldrev, draft ignored, draft->ready reviewed; push to default branch only; webhook-id SET NX 7d; enqueue review/index ARQ job; delete id and 503 on enqueue failure; < 1 s. Dev helper 'python -m app.webhook send' signs and posts a fixture payload. MANUAL CHECK: uv run fastapi dev app/api.py, then uv run python -m app.webhook send tests/fixtures/mr_open.json => HTTP 200; the job is visible in Redis (docker compose exec redis redis-cli ZRANGE arq:queue 0 -1) | same with --bad-signature, --stale and --token-only => HTTP 401, nothing new in the queue | same webhook-id twice => one job in the queue | optional: GitLab project webhook pointing at this URL => GitLab Recent events shows 200",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -950,12 +950,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.267Z",
-      "updated_at": "2026-12-12T07:20:05.267Z"
+      "created_at": "2026-12-12T07:28:15.151Z",
+      "updated_at": "2026-12-12T07:28:15.152Z"
     },
     {
       "id": "T-08",
-      "outcome": "[M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> срещу истински тестов MR => заглавие, state, draft, diff_refs, променени файлове и брой добавени/премахнати редове | uv run python -m app.gitlab access <project> <username> => access level, например Maintainer (40) | uv run python -m app.events tail => gitlab.call events с латентност",
+      "outcome": "[M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> against a real test MR => title, state, draft, diff_refs, changed files and added/removed line counts | uv run python -m app.gitlab access <project> <username> => access level, e.g. Maintainer (40) | uv run python -m app.events tail => gitlab.call events with latency",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1007,12 +1007,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.365Z",
-      "updated_at": "2026-12-12T07:20:05.366Z"
+      "created_at": "2026-12-12T07:28:15.246Z",
+      "updated_at": "2026-12-12T07:28:15.247Z"
     },
     {
       "id": "T-09",
-      "outcome": "[M4] CLI 'python -m app.ingest <project>' and '--rebuild': line chunking of text files (skip binary, large, ignore globs), masked embedding via model provider, content-hash skip, upsert; dimension mismatch aborts batch with no chunks written; reindex_paths() for push events incl. deleted files. MANUAL CHECK: uv run python -m app.ingest <project> => статистика: файлове, chunks, embedded, skipped | пак същата команда => embedded 0 | EMBEDDING_DIMENSIONS=768 uv run python -m app.ingest --rebuild => таблицата се създава наново с новия размер",
+      "outcome": "[M4] CLI 'python -m app.ingest <project>' and '--rebuild': line chunking of text files (skip binary, large, ignore globs), masked embedding via model provider, content-hash skip, upsert; dimension mismatch aborts batch with no chunks written; reindex_paths() for push events incl. deleted files. MANUAL CHECK: uv run python -m app.ingest <project> => stats: files, chunks, embedded, skipped | run the same command again => embedded 0 | EMBEDDING_DIMENSIONS=768 uv run python -m app.ingest --rebuild => the table is recreated with the new size",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1086,12 +1086,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.455Z",
-      "updated_at": "2026-12-12T07:20:05.456Z"
+      "created_at": "2026-12-12T07:28:15.340Z",
+      "updated_at": "2026-12-12T07:28:15.341Z"
     },
     {
       "id": "T-10",
-      "outcome": "[M4] retrieve(project, query, k=8): DiskANN cosine ANN + simple tsvector search filtered by project, fused with RRF; CLI 'python -m app.retrieval <project> <query>'. MANUAL CHECK: uv run python -m app.retrieval <project> \"<име на функция>\" => top-8 с file:lines и ранговете от vector и FTS; chunk-ът, който дефинира функцията, е сред тях",
+      "outcome": "[M4] retrieve(project, query, k=8): DiskANN cosine ANN + simple tsvector search filtered by project, fused with RRF; CLI 'python -m app.retrieval <project> <query>'. MANUAL CHECK: uv run python -m app.retrieval <project> \"<function name>\" => top-8 with file:lines and vector/FTS ranks; the chunk defining the function is among them",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1142,12 +1142,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.544Z",
-      "updated_at": "2026-12-12T07:20:05.545Z"
+      "created_at": "2026-12-12T07:28:15.432Z",
+      "updated_at": "2026-12-12T07:28:15.433Z"
     },
     {
       "id": "T-11",
-      "outcome": "[M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, chunks) masks input, wraps diff and chunks as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => валидирани findings като JSON от реалния модел | същото с --fake-invalid => \"specialist failure: validation\" (fake модел връща category извън списъка)",
+      "outcome": "[M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, chunks) masks input, wraps diff and chunks as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => validated findings as JSON from the real model | same with --fake-invalid => \"specialist failure: validation\" (the fake model returns a category outside the list)",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1222,12 +1222,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.634Z",
-      "updated_at": "2026-12-12T07:20:05.634Z"
+      "created_at": "2026-12-12T07:28:15.528Z",
+      "updated_at": "2026-12-12T07:28:15.528Z"
     },
     {
       "id": "T-12",
-      "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, context chunks, findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub граф с 4 паралелни клона, единият пада; в слетия state са findings от трите клона, failed_agents=[…] и partial=true",
+      "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, context chunks, findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1278,12 +1278,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.734Z",
-      "updated_at": "2026-12-12T07:20:05.735Z"
+      "created_at": "2026-12-12T07:28:15.621Z",
+      "updated_at": "2026-12-12T07:28:15.621Z"
     },
     {
       "id": "T-13",
-      "outcome": "[M5] security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.security eval/golden/security-sql-injection.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "outcome": "[M5] security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.security eval/golden/security-sql-injection.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1348,12 +1348,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.832Z",
-      "updated_at": "2026-12-12T07:20:05.832Z"
+      "created_at": "2026-12-12T07:28:15.720Z",
+      "updated_at": "2026-12-12T07:28:15.721Z"
     },
     {
       "id": "T-14",
-      "outcome": "[M5] quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.quality eval/golden/quality-off-by-one.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "outcome": "[M5] quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.quality eval/golden/quality-off-by-one.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1417,12 +1417,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:05.919Z",
-      "updated_at": "2026-12-12T07:20:05.920Z"
+      "created_at": "2026-12-12T07:28:15.818Z",
+      "updated_at": "2026-12-12T07:28:15.819Z"
     },
     {
       "id": "T-15",
-      "outcome": "[M5] tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "outcome": "[M5] tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1486,12 +1486,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.008Z",
-      "updated_at": "2026-12-12T07:20:06.009Z"
+      "created_at": "2026-12-12T07:28:15.919Z",
+      "updated_at": "2026-12-12T07:28:15.920Z"
     },
     {
       "id": "T-16",
-      "outcome": "[M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff --project <p> => таблица с findings (severity, category, file:lines, summary, confidence); заложеният проблем е открит",
+      "outcome": "[M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--project P]'. MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff --project <p> => findings table (severity, category, file:lines, summary, confidence); the planted issue is found",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1555,12 +1555,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.097Z",
-      "updated_at": "2026-12-12T07:20:06.098Z"
+      "created_at": "2026-12-12T07:28:16.009Z",
+      "updated_at": "2026-12-12T07:28:16.009Z"
     },
     {
       "id": "T-17",
-      "outcome": "[M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept и dropped с причина (out-of-diff, duplicate→agreed_agents, low-confidence), запазен CRITICAL с ниска увереност и overall_confidence",
+      "outcome": "[M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept and dropped findings with reasons (out-of-diff, duplicate -> agreed_agents, low-confidence), a low-confidence CRITICAL kept, and overall_confidence",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1622,12 +1622,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.185Z",
-      "updated_at": "2026-12-12T07:20:06.185Z"
+      "created_at": "2026-12-12T07:28:16.100Z",
+      "updated_at": "2026-12-12T07:28:16.101Z"
     },
     {
       "id": "T-18",
-      "outcome": "[M6] checkpointer: LangGraph AsyncPostgresSaver on the compose database, tables set up idempotently, thread_id = review id; interrupted thread resumes from last completed node; delete_checkpoints(review_ids); CLI demo with stop/resume and list. MANUAL CHECK: uv run python -m app.checkpoint demo --stop-after specialists => спира след паралелните нодове | uv run python -m app.checkpoint demo --resume => изпълнени са само aggregate и hitl_gate | uv run python -m app.checkpoint list => thread-овете и последният завършен нод на всеки",
+      "outcome": "[M6] checkpointer: LangGraph AsyncPostgresSaver on the compose database, tables set up idempotently, thread_id = review id; interrupted thread resumes from last completed node; delete_checkpoints(review_ids); CLI demo with stop/resume and list. MANUAL CHECK: uv run python -m app.checkpoint demo --stop-after specialists => stops after the parallel nodes | uv run python -m app.checkpoint demo --resume => only aggregate and hitl_gate run | uv run python -m app.checkpoint list => threads and the last completed node of each",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1689,12 +1689,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.274Z",
-      "updated_at": "2026-12-12T07:20:06.274Z"
+      "created_at": "2026-12-12T07:28:16.194Z",
+      "updated_at": "2026-12-12T07:28:16.195Z"
     },
     {
       "id": "T-19",
-      "outcome": "[M6] review graph wiring: fetch_mr -> build_context (masked retrieval) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> срещу истински тестов MR => прогрес по нодове, крайните findings и state pending_approval | uv run python -m app.reviews list / show <id> => ред с ревюто и неговите findings | uv run python -m app.events tail => spans и четирите llm.call с цена",
+      "outcome": "[M6] review graph wiring: fetch_mr -> build_context (masked retrieval) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row and its findings | uv run python -m app.events tail => spans and the four llm.call events with cost",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1774,12 +1774,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.363Z",
-      "updated_at": "2026-12-12T07:20:06.363Z"
+      "created_at": "2026-12-12T07:28:16.283Z",
+      "updated_at": "2026-12-12T07:28:16.284Z"
     },
     {
       "id": "T-20",
-      "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip (no LLM/embedding calls, skipped_too_large, one note), BudgetGuard block -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; бележката „too large“ се вижда в GitLab MR-а; events tail не показва LLM извиквания | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded и една бележка в MR-а | AUTO_PUBLISH=true върху чист MR => state approved; ако има CRITICAL, остава pending_approval | нов commit в MR-а и пак app.graph => в reviews list старото ревю е superseded",
+      "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip (no LLM/embedding calls, skipped_too_large, one note), BudgetGuard block -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no LLM calls | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -1866,12 +1866,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.458Z",
-      "updated_at": "2026-12-12T07:20:06.459Z"
+      "created_at": "2026-12-12T07:28:16.374Z",
+      "updated_at": "2026-12-12T07:28:16.375Z"
     },
     {
       "id": "T-21",
-      "outcome": "[M6] ARQ worker: review job, index job (push reindex), startup checks (schema apply, price table, embedding dims), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings и uv run fastapi dev app/api.py; отвори или обнови истински MR (или app.webhook send) => worker-ът поема job-а; reviews list показва ново ревю в pending_approval без ръчна намеса | рестарт на worker-а по време на ревю => ревюто завършва след рестарта | push към default branch => логът на index job-а показва reindex само на променените файлове",
+      "outcome": "[M6] ARQ worker: review job, index job (push reindex), startup checks (schema apply, price table, embedding dims), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart | push to the default branch => the index job log shows only the changed files reindexed",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -1938,12 +1938,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.548Z",
-      "updated_at": "2026-12-12T07:20:06.548Z"
+      "created_at": "2026-12-12T07:28:16.465Z",
+      "updated_at": "2026-12-12T07:28:16.465Z"
     },
     {
       "id": "T-22",
-      "outcome": "[M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI с всички read endpoints | curl -H \"Authorization: Bearer $MY_TOKEN\" localhost:8000/reviews?state=pending_approval => JSON списък с ревюта | /reviews/{id}, /reviews/{id}/events, /costs => детайли с цена, events по време и разходи | без токен или с токен без достъп => 401 / 403",
+      "outcome": "[M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H \"Authorization: Bearer $MY_TOKEN\" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2019,12 +2019,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.638Z",
-      "updated_at": "2026-12-12T07:20:06.638Z"
+      "created_at": "2026-12-12T07:28:16.558Z",
+      "updated_at": "2026-12-12T07:28:16.559Z"
     },
     {
       "id": "T-23",
-      "outcome": "[M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting. MANUAL CHECK: curl -X POST …/reviews/{id}/approve -d '{\"finding_ids\":[…]}' с Maintainer токен => 200, state approved, ред в hitl_decisions с username, publish job в Redis | същата заявка отново => 409 | reject с reason => rejected и записана причина | Developer токен => 403 | retry на failed ревю => ревюто се пуска отново и стига до pending_approval",
+      "outcome": "[M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{\"finding_ids\":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2096,12 +2096,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.740Z",
-      "updated_at": "2026-12-12T07:20:06.741Z"
+      "created_at": "2026-12-12T07:28:16.649Z",
+      "updated_at": "2026-12-12T07:28:16.649Z"
     },
     {
       "id": "T-24",
-      "outcome": "[M7] ARQ publish job without LLM calls + POST /reviews/{id}/publish (Maintainer+, only publish_failed): inline discussions on changed lines via diff_refs, unchanged-line findings in summary, one summary note (note id stored; 'Changes requested' on HIGH/CRITICAL), fingerprint skip of posted findings, retries then publish_failed with error event, superseded if MR closed or newer head; never approves or merges. MANUAL CHECK: worker-ът работи; approve на ревю през API => в GitLab MR-а има inline коментари на правилните редове и summary с „Changes requested“ при HIGH/CRITICAL; state published | approve с невалиден PAT => publish_failed; грешката се вижда в /reviews/{id}/events | поправен PAT, после POST /reviews/{id}/publish => published, без дублирани коментари и с един summary",
+      "outcome": "[M7] ARQ publish job without LLM calls + POST /reviews/{id}/publish (Maintainer+, only publish_failed): inline discussions on changed lines via diff_refs, unchanged-line findings in summary, one summary note (note id stored; 'Changes requested' on HIGH/CRITICAL), fingerprint skip of posted findings, retries then publish_failed with error event, superseded if MR closed or newer head; never approves or merges. MANUAL CHECK: worker running; approve a review through the API => inline comments on the correct lines and a summary starting 'Changes requested' (HIGH/CRITICAL) on the GitLab MR; state published | approve with an invalid PAT => publish_failed; the error is visible in /reviews/{id}/events | fix the PAT, then POST /reviews/{id}/publish => published, no duplicate comments, exactly one summary",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2195,12 +2195,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.829Z",
-      "updated_at": "2026-12-12T07:20:06.830Z"
+      "created_at": "2026-12-12T07:28:16.754Z",
+      "updated_at": "2026-12-12T07:28:16.754Z"
     },
     {
       "id": "T-25",
-      "outcome": "[M8] Dockerfile and compose api + worker services; schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => всички услуги са healthy | curl localhost:8000/health; docker compose restart api worker => healthy и след рестарта | истински MR при стек, пуснат изцяло в compose => ревюто стига до pending_approval",
+      "outcome": "[M8] Dockerfile and compose api + worker services; schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2253,12 +2253,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:06.919Z",
-      "updated_at": "2026-12-12T07:20:06.919Z"
+      "created_at": "2026-12-12T07:28:16.849Z",
+      "updated_at": "2026-12-12T07:28:16.850Z"
     },
     {
       "id": "T-26",
-      "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; review + ingest via base_url to fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: изключи мрежата; env -u OPENAI_API_KEY uv run pytest -q => целият suite е зелен | uv run python tests/fake_openai.py; насочи base_url към него и пусни app.graph и app.ingest => логът на fake сървъра показва всяка заявка",
+      "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; review + ingest via base_url to fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point base_url at it and run app.graph and app.ingest => the fake server log shows every request",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2320,12 +2320,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:07.008Z",
-      "updated_at": "2026-12-12T07:20:07.009Z"
+      "created_at": "2026-12-12T07:28:16.944Z",
+      "updated_at": "2026-12-12T07:28:16.945Z"
     },
     {
       "id": "T-27",
-      "outcome": "[M8] eval command over the 5 golden diffs created by the specialist tasks: reports detection by agent type, file and overlapping lines; scoring tested offline; the real-LLM run (AC-15, >= 4/5) is manual and recorded as proof. MANUAL CHECK: uv run python -m app.evaluate => таблица с 5 реда (diff, очакван агент, открит ✓/✗, file:lines) и обобщение, напр. „4/5“",
+      "outcome": "[M8] eval command over the 5 golden diffs created by the specialist tasks: reports detection by agent type, file and overlapping lines; scoring tested offline; the real-LLM run (AC-15, >= 4/5) is manual and recorded as proof. MANUAL CHECK: uv run python -m app.evaluate => a 5-row table (diff, expected agent, detected yes/no, file:lines) and a summary such as '4/5'",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2377,12 +2377,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:07.098Z",
-      "updated_at": "2026-12-12T07:20:07.098Z"
+      "created_at": "2026-12-12T07:28:17.034Z",
+      "updated_at": "2026-12-12T07:28:17.034Z"
     },
     {
       "id": "T-28",
-      "outcome": "[M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev → http://localhost:3000 => login с GitLab токен; в DevTools cookie-то е httpOnly, а localStorage е празен | опашка → ревю → approve на 2 от 3 findings => в GitLab MR-а се появяват точно 2 коментара | reject без причина => бутонът е неактивен | login като Developer и approve => видима грешка 403",
+      "outcome": "[M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev, open http://localhost:3000 => login with a GitLab token; DevTools shows an httpOnly cookie and empty localStorage | queue -> review -> approve 2 of 3 findings => exactly 2 comments appear on the GitLab MR | reject without a reason => the button is disabled | log in as a Developer and approve => a visible 403 error",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2443,12 +2443,12 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:07.201Z",
-      "updated_at": "2026-12-12T07:20:07.201Z"
+      "created_at": "2026-12-12T07:28:17.126Z",
+      "updated_at": "2026-12-12T07:28:17.126Z"
     },
     {
       "id": "T-29",
-      "outcome": "[M9] dashboard history (project/state filters), per-review trace, costs page (today vs budget, per agent, per day); dashboard compose service reaching the API over the compose network. MANUAL CHECK: страниците History, Trace и Costs => филтрите работят; events са подредени по време с цена; сумите съвпадат с GET /costs | docker compose up -d → http://localhost:3000 => dashboard-ът работи от контейнер и вижда API-то",
+      "outcome": "[M9] dashboard history (project/state filters), per-review trace, costs page (today vs budget, per agent, per day); dashboard compose service reaching the API over the compose network. MANUAL CHECK: History, Trace and Costs pages => filters work; events in time order with cost; totals match GET /costs | docker compose up -d, open http://localhost:3000 => the dashboard runs from its container and reaches the API",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2519,8 +2519,8 @@
       "notes": [],
       "failures": [],
       "limitations": [],
-      "created_at": "2026-12-12T07:20:07.295Z",
-      "updated_at": "2026-12-12T07:20:07.295Z"
+      "created_at": "2026-12-12T07:28:17.216Z",
+      "updated_at": "2026-12-12T07:28:17.216Z"
     }
   ],
   "learning_proposals": [],
@@ -2532,11 +2532,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T07:23:13.471Z",
+    "at": "2026-12-12T07:28:35.740Z",
     "revision": {
-      "commit": "eb185b92b08637858ee5800f63cf8b5b8e88e2b6",
-      "dirty": false,
-      "source_hash": "23875a2025f35eaf24b6714bd56012e7e4601f88a49ab969a5f06494872c4a6e"
+      "commit": "db9dd311358af86a94f910d67c24eb5930edf546",
+      "dirty": true,
+      "source_hash": "62b7344ec47dac6877c5cedac2585b98683bb9927f5cfe623701e60dc7c08f7f"
     },
     "active_task": null,
     "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
