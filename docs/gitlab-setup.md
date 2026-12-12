@@ -151,8 +151,9 @@ already in `.env`.
 3. **Signing token**: generate it in the form and copy the `whsec_...` value.
    Leave the legacy **Secret token** field empty: the agent rejects
    `X-Gitlab-Token` and accepts only signed deliveries.
-4. **Trigger**: **Merge request events** and **Push events** (push events are
-   used only for the default branch).
+4. **Trigger**: **Merge request events** only. Push events are not needed: a
+   new commit on an MR arrives as a merge request `update` event. The agent
+   acknowledges push events and ignores them.
 5. Keep **Enable SSL verification** on for an HTTPS URL. **Add webhook**.
 
 ```dotenv

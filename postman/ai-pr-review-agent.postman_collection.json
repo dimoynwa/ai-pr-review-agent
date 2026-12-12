@@ -130,7 +130,7 @@
       }
     },
     {
-      "name": "Webhook - Push to default branch (enqueues index)",
+      "name": "Webhook - Push (ignored)",
       "event": [
         {
           "listen": "test",
@@ -138,15 +138,15 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-              "pm.test('status enqueued', () => pm.expect(pm.response.json().status).to.eql('enqueued'));",
-              "pm.test('index job', () => pm.expect(pm.response.json().job).to.eql('index'));"
+              "pm.test('status ignored', () => pm.expect(pm.response.json().status).to.eql('ignored'));",
+              "pm.test('reason names the event', () => pm.expect(pm.response.json().reason).to.include('push'));"
             ]
           }
         }
       ],
       "request": {
         "method": "POST",
-        "description": "Signed push to `main`: 200 and one `index` job.",
+        "description": "Signed push to `main`: 200 and ignored. Push events are not handled until the RAG phase; a new commit on an MR arrives as a merge request `update` event.",
         "header": [
           {
             "key": "Content-Type",
@@ -163,10 +163,6 @@
           {
             "key": "webhook-signature",
             "value": "{{webhook_signature}}"
-          },
-          {
-            "key": "X-Gitlab-Event",
-            "value": "Push Hook"
           }
         ],
         "body": {

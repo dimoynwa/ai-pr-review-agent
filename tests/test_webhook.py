@@ -210,8 +210,12 @@ def mr(action: str = "open", **attributes: Any) -> dict[str, Any]:
     return payload
 
 
-def push(ref: str = "refs/heads/main", **fields: Any) -> dict[str, Any]:
-    return copy.deepcopy(fixture("push.json")) | {"ref": ref, **fields}
+def push(ref: str = "refs/heads/main") -> dict[str, Any]:
+    """A Push Hook for the allowlisted project; push events are ignored (DECISION-e2c20be7)."""
+    return {
+        "object_kind": "push", "ref": ref, "before": "1" * 40, "after": "2" * 40,
+        "project": fixture("mr_open.json")["project"],
+    }
 
 
 @pytest.mark.parametrize(
@@ -229,26 +233,16 @@ def push(ref: str = "refs/heads/main", **fields: Any) -> dict[str, Any]:
         (mr("close"), None),
         (mr("merge"), None),
         (mr("approved"), None),
-        (push(), "index"),
+        (push(), None),  # even to the default branch: no RAG phase yet
         (push("refs/heads/feature/x"), None),
-        (push("refs/tags/v1.0"), None),
-        (push(after="0" * 40), None),
         ({"object_kind": "note", "project": fixture("mr_open.json")["project"]}, None),
     ],
     ids=["open", "reopen", "update-new-commits", "draft-to-ready", "update-no-commits",
          "ready-to-draft", "draft-open", "draft-update", "wip-open", "close", "merge",
-         "approved", "push-default", "push-feature", "push-tag", "push-delete-branch", "note"],
+         "approved", "push-default", "push-feature", "note"],
 )
 def test_routing(payload: dict[str, Any], job: str | None) -> None:
     assert route(payload, ALLOWLIST).job == job
-
-
-def test_push_job_carries_the_commit_range() -> None:
-    decision = route(push(), ALLOWLIST)
-    assert decision.kwargs == {
-        "project_id": 123, "project_path": "group/project",
-        "before": "1" * 40, "after": "2" * 40,
-    }
 
 
 @pytest.mark.parametrize(
@@ -258,15 +252,14 @@ def test_push_job_carries_the_commit_range() -> None:
 def test_allowlist_matches_id_or_path_and_empty_processes_nothing(
     allowlist: list[str], allowed: bool
 ) -> None:
-    for payload in (mr(), push()):
-        decision = route(payload, allowlist)
-        assert (decision.job is not None) is allowed
-        if not allowed:
-            assert "ALLOWLIST" in decision.reason
+    decision = route(mr(), allowlist)
+    assert (decision.job is not None) is allowed
+    if not allowed:
+        assert "ALLOWLIST" in decision.reason
 
 
 def test_ignored_events_return_200_and_enqueue_nothing(client: TestClient, queue: FakeQueue) -> None:
-    for i, payload in enumerate((mr("open", draft=True), push("refs/heads/dev"))):
+    for i, payload in enumerate((mr("open", draft=True), push(), push("refs/heads/dev"))):
         response = post(client, payload, webhook_id=f"msg_{i}")
         assert response.status_code == 200 and response.json()["status"] == "ignored"
     assert queue.jobs == []
