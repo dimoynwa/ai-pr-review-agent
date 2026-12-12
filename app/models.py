@@ -10,6 +10,43 @@ Every call checks the daily budget first (FR-22), and is then appended to
 from ``MODEL_PRICES`` (FR-20, FR-29). Unpriced models are rejected when the
 settings load, so nothing starts with an unmetered model (AC-23).
 
+Configuration samples (``.env``; prices are USD per 1M tokens [input, output])::
+
+    # OpenAI (the default; both models are already priced)
+    CHAT_MODEL=openai:gpt-4o-mini
+    CHAT_API_KEY=sk-...
+    EMBEDDING_MODEL=openai:text-embedding-3-large
+    EMBEDDING_API_KEY=sk-...
+
+    # Anthropic chat (no embeddings: keep an OpenAI or Gemini embedding model)
+    CHAT_MODEL=anthropic:claude-sonnet-5-5
+    CHAT_API_KEY=sk-ant-...
+    MODEL_PRICES={"anthropic:claude-sonnet-5-5": [3, 15]}
+
+    # Gemini chat and embeddings (EMBEDDING_DIMENSIONS becomes output_dimensionality)
+    CHAT_MODEL=google_genai:gemini-2.5-flash
+    CHAT_API_KEY=AIza...
+    EMBEDDING_MODEL=google_genai:gemini-embedding-001
+    EMBEDDING_API_KEY=AIza...
+    MODEL_PRICES={"google_genai:gemini-2.5-flash": [0.3, 2.5],
+                  "google_genai:gemini-embedding-001": [0.15, 0]}
+
+    # Self-hosted OpenAI-compatible server (Ollama shown; vLLM, LM Studio and
+    # LiteLLM work the same way). Price 0 is valid.
+    CHAT_MODEL=openai:qwen2.5-coder:14b
+    CHAT_BASE_URL=http://localhost:11434/v1
+    CHAT_API_KEY=ollama
+    EMBEDDING_MODEL=openai:nomic-embed-text
+    EMBEDDING_BASE_URL=http://localhost:11434/v1
+    EMBEDDING_API_KEY=ollama
+    EMBEDDING_REQUEST_DIMENSIONS=false
+    EMBEDDING_DIMENSIONS=768
+    MODEL_PRICES={"openai:qwen2.5-coder:14b": [0, 0], "openai:nomic-embed-text": [0, 0]}
+
+Mix freely: chat and embedding settings are independent. Write MODEL_PRICES on a
+single line in a real ``.env``. Changing EMBEDDING_DIMENSIONS needs a fresh
+``code_chunks`` table; the startup schema check refuses a size mismatch.
+
 Manual check::
 
     docker compose up -d db redis
