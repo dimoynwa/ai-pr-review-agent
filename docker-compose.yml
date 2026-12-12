@@ -1,0 +1,41 @@
+# Local stack (FR-25). `docker compose up -d db redis` is enough for development
+# and for the database-backed tests; later tasks add the api, worker and dashboard.
+#
+# Host ports default to 55432/56379 so they do not clash with another local
+# Postgres/Redis. Override with DB_PORT / REDIS_PORT (shell or .env) and point
+# DATABASE_URL / REDIS_URL at the same ports.
+# POSTGRES_PASSWORD must match the password in DATABASE_URL (NFR-3: set it in .env).
+
+services:
+  db:
+    image: timescale/timescaledb-ha:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ai_pr_review
+    ports:
+      - "${DB_PORT:-55432}:5432"
+    volumes:
+      - db-data:/home/postgres/pgdata
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ai_pr_review"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-56379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:
+  redis-data:

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T07:52:07.290Z"
+    "updated_at": "2026-12-12T08:33:43.413Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,7 +25,7 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T-02",
+    "active_task": "T-03",
     "blocker": null,
     "next_action": "Run the task pre-flight."
   },
@@ -113,14 +113,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-12T07:28:17.311Z",
-      "source_hash": "d45b2cad2ef4bc8931bb8a52e1f474781b95c0f584688d4096419cacd1fd42ca"
+      "at": "2026-12-12T08:33:17.728Z",
+      "source_hash": "969781d53e02971b02f01ea1cc1df688b3daeeb40df45b635201689ee07a0b91"
     },
     "plan_approval": {
       "human": "Димо Дрънгов",
-      "reason": "Plan reviewed: 29 tasks across milestones M1-M9, each with requirements, scope, risk, dependencies, executable gates, outcome scenarios and a manual check",
-      "at": "2026-12-12T07:35:47.691Z",
-      "source_hash": "d45b2cad2ef4bc8931bb8a52e1f474781b95c0f584688d4096419cacd1fd42ca"
+      "reason": "Extend T-02 scope with .env.example, app/config.py, tests/conftest.py, tests/test_config.py for the default host ports 55432/56379",
+      "at": "2026-12-12T08:33:17.939Z",
+      "source_hash": "969781d53e02971b02f01ea1cc1df688b3daeeb40df45b635201689ee07a0b91"
     }
   },
   "artifacts": [
@@ -440,6 +440,40 @@
       "recorded_at": "2026-12-12T07:29:43.757Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-d2b767f7",
+      "title": "T-02 scope extended for default host ports",
+      "text": "The human asked to make 55432/56379 the default host ports during T-02 review. That touched T-01 files (.env.example, app/config.py, tests/conftest.py, tests/test_config.py). Genesis has no command to amend a task scope, so on the human's explicit instruction these four paths were added to T-02's scope by editing .genesis/project.json directly (backup kept), then T-02 was completed through the CLI.",
+      "status": "superseded",
+      "source": "human instruction 2026-12-12",
+      "recorded_at": "2026-12-12T08:27:04.115Z",
+      "paths": [],
+      "tags": [],
+      "superseded_by": "DECISION-4e4072a9"
+    },
+    {
+      "id": "DECISION-4e4072a9",
+      "title": "T-02 scope extension attempted and reverted",
+      "text": "Adding paths to T-02's scope by editing project.json made the plan approval stale (scope is part of the plan hash), and re-approving would auto-activate another queued task while T-02 is active. The scope edit was reverted the same session; plan approval is valid again. The port change in T-01 files must go through a separate path.",
+      "status": "superseded",
+      "source": "T-02 completion attempt 2026-12-12",
+      "recorded_at": "2026-12-12T08:27:41.194Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-d2b767f7",
+      "superseded_by": "DECISION-39876951"
+    },
+    {
+      "id": "DECISION-39876951",
+      "title": "T-02 scope extended for default host ports",
+      "text": "On the human's instruction, .env.example, app/config.py, tests/conftest.py and tests/test_config.py were added to T-02's scope (direct project.json edit; Genesis has no scope-amend command), the plan was re-checked and re-approved by the human, the side-activated T-06 was requeued and its base manifest cleared, T-02 was resumed, its gate rerun, review re-approved and the task completed.",
+      "status": "accepted",
+      "source": "human instruction 2026-12-12",
+      "recorded_at": "2026-12-12T08:33:43.255Z",
+      "paths": [],
+      "tags": [],
+      "supersedes": "DECISION-4e4072a9"
     }
   ],
   "knowledge": [
@@ -462,6 +496,33 @@
       "tags": [],
       "recorded_at": "2026-12-12T07:45:09.257Z",
       "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-21ae6b93",
+      "title": "Local host setup for compose-backed gates",
+      "text": "On this host: (1) the Homebrew docker-compose plugin is not registered, so 'docker compose' fails; register it with \"cliPluginsExtraDirs\": [\"/opt/homebrew/lib/docker/cli-plugins\"] in ~/.docker/config.json, or for a session export DOCKER_CONFIG pointing at a directory with that config plus DOCKER_HOST=unix://$HOME/.colima/default/docker.sock. (2) Host port 5432 is held by another project's container (tripmatedb), so T-02 verification used DB_PORT=55432 REDIS_PORT=56379 and TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres. (3) uv panics inside the agent sandbox (macOS system-configuration proxy lookup); run uv outside it with UV_CACHE_DIR=/tmp/uv-cache.",
+      "source": "T-02 implementation 2026-12-12",
+      "tags": [],
+      "recorded_at": "2026-12-12T08:06:05.385Z",
+      "paths": [
+        "docker-compose.yml",
+        "tests/test_schema.py"
+      ],
+      "status": "superseded",
+      "superseded_by": "KNOWLEDGE-d69288cb"
+    },
+    {
+      "id": "KNOWLEDGE-d69288cb",
+      "title": "Local host setup for compose-backed gates",
+      "text": "Default host ports are 55432 (Postgres) and 56379 (Redis), chosen by the human to avoid clashing with other local services (this host runs another project's Postgres on 5432); .env.example, the REDIS_URL default and the test defaults use them. On this host the Homebrew docker-compose plugin is not registered, so 'docker compose' fails: register it with \"cliPluginsExtraDirs\": [\"/opt/homebrew/lib/docker/cli-plugins\"] in ~/.docker/config.json, or per session export DOCKER_CONFIG pointing at a directory with that config plus DOCKER_HOST=unix://$HOME/.colima/default/docker.sock. uv panics inside the agent sandbox (macOS proxy lookup); run uv outside it with UV_CACHE_DIR=/tmp/uv-cache.",
+      "source": "T-02 implementation 2026-12-12",
+      "tags": [],
+      "recorded_at": "2026-12-12T08:21:07.686Z",
+      "paths": [
+        "docker-compose.yml",
+        ".env.example"
+      ],
+      "supersedes": "KNOWLEDGE-21ae6b93"
     }
   ],
   "tasks": [
@@ -576,14 +637,18 @@
     {
       "id": "T-02",
       "outcome": "[M1] docker-compose db (timescaledb-ha) + redis with named volumes; idempotent schema: code_chunks (vector(EMBEDDING_DIMENSIONS), DiskANN cosine, simple tsvector GIN), agent_events hypertable with 7-day retention, reviews unique (project_id,mr_iid,head_sha), findings, hitl_decisions; apply_schema() and embedding-dimension mismatch check. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector and vectorscale, the five tables, hypertable and retention policy; the second run passes without errors | docker compose exec db psql -U postgres -c '\\dt' => the tables are visible in psql",
-      "state": "active",
+      "state": "done",
       "risk": "high",
       "owner": null,
       "scope": [
         "docker-compose.yml",
         "app/schema.sql",
         "app/db.py",
-        "tests/test_schema.py"
+        "tests/test_schema.py",
+        ".env.example",
+        "app/config.py",
+        "tests/conftest.py",
+        "tests/test_config.py"
       ],
       "dependencies": [
         "T-01"
@@ -633,16 +698,28 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-02-schema-db5aff78-9bc0-4718-a4d4-a200174d5ee4.json",
+            "hash": "f32f47c3d6688a3e727b55c1a2e8d99851b1ef7a7ea2243b3a15beaf18598653",
+            "source_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18",
+            "config_hash": "4c65a8cf1f2139dee7c0e59e385a68cb1280b16ae000387802060a493443fe27",
+            "observed_at": "2026-12-12T08:33:27.774Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-02-independent-review-655829b9-4b18-4577-8d0e-0036f7d8ffc4.json",
+            "hash": "858edb8710a55d2ba73dd6d2c785710c9ca3cb4123d9df738d6a3c75d2b3b5b3",
+            "source_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18",
+            "config_hash": "4c65a8cf1f2139dee7c0e59e385a68cb1280b16ae000387802060a493443fe27",
+            "observed_at": "2026-12-12T08:33:42.664Z"
+          }
         }
       ],
       "next_action": "Run the task pre-flight.",
@@ -651,7 +728,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:14.610Z",
-      "updated_at": "2026-12-12T07:28:14.610Z",
+      "updated_at": "2026-12-12T08:33:42.983Z",
       "base_manifest": {
         ".env.example": "07fb1f7800ce5e4e824acaa6a9ee9471e2a5b3f1ead31fd2d9c68899fa246723",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -676,7 +753,7 @@
     {
       "id": "T-03",
       "outcome": "[M1] insert-only agent_events writer record_event(review_id|None, project, agent, type, model, tokens_in, tokens_out, cost_usd, latency_ms, outcome); no update/delete path; error text redacted so tokens/keys are never stored; tail/today_spend/events_for_review read helpers. MANUAL CHECK: uv run python -m app.events demo && uv run python -m app.events tail => latest events in a table; the demo event shows every field and the Bearer token in its error text is redacted",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -737,7 +814,31 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:14.699Z",
-      "updated_at": "2026-12-12T07:28:14.700Z"
+      "updated_at": "2026-12-12T07:28:14.700Z",
+      "base_manifest": {
+        ".env.example": "15f75b3af79376f032e09720f0bc65bc3654a1f3964350cf3e703a8e9f00b195",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "ba41cd61e95ba8340f2583cae98cd33eedafab00c5329a8b4ab4f9eba031afe6",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "e99bc4fd9200500c522869d271fc7e13668f6258c75f467e9baf1913caeb7ff8",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/config.py": "16eff4741adb38df6c9d5e836a34070e2c292c1754e95e44d8251361b0635538",
+        "app/db.py": "61a4964c4a0e06d5140db41e620db8a44233c0375bf2516ff43908e6c28abf24",
+        "app/schema.sql": "b7e7bbe3bd59c0de2c02f43495b86203371bc5e527b65291c99e02bf708a4034",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "pyproject.toml": "f86e479e3d5c58b8665ec31c38ab2d98c24b88e0d3c008f91066ae016339f34b",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_schema.py": "52775e0bc610f82833e714af31440847d99465c4bc72677f6bb682da0d177340",
+        "uv.lock": "a2af3ac917f4bbcbe721ec57c89e4876e46b47bb675de4dc479a831a18ed9ac9"
+      }
     },
     {
       "id": "T-04",
@@ -2588,7 +2689,44 @@
   ],
   "learning_proposals": [],
   "cleanup_proposals": [],
-  "controls": [],
+  "controls": [
+    {
+      "id": "35abd06d-1bb2-4593-b62c-b99d4de28c9b",
+      "at": "2026-12-12T08:25:32.481Z",
+      "action": "approve",
+      "task": "T-02",
+      "human": "Димо Дрънгов",
+      "reason": "Reviewed diff and proof: compose db/redis on 55432/56379, idempotent schema, dimension check, insert-only triggers for NFR-7",
+      "revision": null
+    },
+    {
+      "id": "9d9f44a2-e386-491f-b103-ad0480902c80",
+      "at": "2026-12-12T08:33:18.062Z",
+      "action": "requeue",
+      "task": "T-06",
+      "human": "Димо Дрънгов",
+      "reason": "Side effect of plan re-approval; T-02 is still the active task",
+      "revision": null
+    },
+    {
+      "id": "44df5e8d-6f8e-4078-8fd4-ef8de936ab83",
+      "at": "2026-12-12T08:33:18.285Z",
+      "action": "resume",
+      "task": "T-02",
+      "human": "Димо Дрънгов",
+      "reason": "Resume T-02 after the scope amendment",
+      "revision": null
+    },
+    {
+      "id": "655829b9-4b18-4577-8d0e-0036f7d8ffc4",
+      "at": "2026-12-12T08:33:42.664Z",
+      "action": "approve",
+      "task": "T-02",
+      "human": "Димо Дрънгов",
+      "reason": "Same reviewed diff; re-approved after the scope amendment for default host ports",
+      "revision": null
+    }
+  ],
   "attempts": [
     {
       "id": "f5735e99-0c4c-49f1-9b34-9d87bc692d00",
@@ -2637,6 +2775,102 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-12T07:45:06.020Z"
+    },
+    {
+      "id": "7da8a984-1ece-4938-a3a2-4f394da11a1f",
+      "task": "T-02",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 16039,
+      "child_pid": 16096,
+      "started_at": "2026-12-12T08:05:52.076Z",
+      "status": "passed",
+      "before_hash": "98361eebe612036392a694511b936b2e88c95eae574799fbde81ffdfe368170c",
+      "config_hash": "66cfb41a69793f4e93ffe8bfc41017e6a2d02279b64546a99f7e615ca925d77f",
+      "environment": {
+        "node": "v25.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T08:05:54.895Z"
+    },
+    {
+      "id": "38006bd8-1385-410a-aed2-9bbb04511b47",
+      "task": "T-02",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 19612,
+      "child_pid": 19705,
+      "started_at": "2026-12-12T08:20:56.675Z",
+      "status": "passed",
+      "before_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18",
+      "config_hash": "66cfb41a69793f4e93ffe8bfc41017e6a2d02279b64546a99f7e615ca925d77f",
+      "environment": {
+        "node": "v25.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T08:20:59.471Z"
+    },
+    {
+      "id": "3c785c4c-72d9-4b7c-81c7-d939e675c694",
+      "task": "T-02",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 21916,
+      "child_pid": 22051,
+      "started_at": "2026-12-12T08:27:37.902Z",
+      "status": "passed",
+      "before_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18",
+      "config_hash": "66cfb41a69793f4e93ffe8bfc41017e6a2d02279b64546a99f7e615ca925d77f",
+      "environment": {
+        "node": "v25.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T08:27:40.986Z"
+    },
+    {
+      "id": "db5aff78-9bc0-4718-a4d4-a200174d5ee4",
+      "task": "T-02",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 24000,
+      "child_pid": 24130,
+      "started_at": "2026-12-12T08:33:24.775Z",
+      "status": "passed",
+      "before_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18",
+      "config_hash": "4c65a8cf1f2139dee7c0e59e385a68cb1280b16ae000387802060a493443fe27",
+      "environment": {
+        "node": "v25.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T08:33:27.774Z"
     }
   ],
   "authorizations": [],
@@ -2644,13 +2878,13 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T07:52:07.271Z",
+    "at": "2026-12-12T08:33:43.383Z",
     "revision": {
-      "commit": "aed286b924fb371c024468b44d22527894264274",
-      "dirty": false,
-      "source_hash": "5f9624916188900758bac9c72b98e485974dde9fd826026d7cb63ea8fc438193"
+      "commit": "f354394c71722293afbcf88b30b69b11e7d645ac",
+      "dirty": true,
+      "source_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18"
     },
-    "active_task": "T-02",
+    "active_task": "T-03",
     "next_action": "Run the task pre-flight."
   },
   "legacy": null

@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: Димо Дрънгов at 2026-12-12T07:35:47.691Z
+- plan approval: Димо Дрънгов at 2026-12-12T08:33:17.939Z
 
 ## Tasks
 
@@ -18,15 +18,15 @@
 
 ### T-02 — [M1] docker-compose db (timescaledb-ha) + redis with named volumes; idempotent schema: code_chunks (vector(EMBEDDING_DIMENSIONS), DiskANN cosine, simple tsvector GIN), agent_events hypertable with 7-day retention, reviews unique (project_id,mr_iid,head_sha), findings, hitl_decisions; apply_schema() and embedding-dimension mismatch check. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector and vectorscale, the five tables, hypertable and retention policy; the second run passes without errors | docker compose exec db psql -U postgres -c '\dt' => the tables are visible in psql
 
-- state/risk: active / high
+- state/risk: done / high
 - requirements: FR-25, FR-27, FR-23, FR-5, NFR-7, AC-1
-- scope: docker-compose.yml, app/schema.sql, app/db.py, tests/test_schema.py
-- gates: schema: docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q, independent-review: pending
+- scope: docker-compose.yml, app/schema.sql, app/db.py, tests/test_schema.py, .env.example, app/config.py, tests/conftest.py, tests/test_config.py
+- gates: schema: docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-03 — [M1] insert-only agent_events writer record_event(review_id|None, project, agent, type, model, tokens_in, tokens_out, cost_usd, latency_ms, outcome); no update/delete path; error text redacted so tokens/keys are never stored; tail/today_spend/events_for_review read helpers. MANUAL CHECK: uv run python -m app.events demo && uv run python -m app.events tail => latest events in a table; the demo event shows every field and the Bearer token in its error text is redacted
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-20, NFR-3, NFR-7
 - scope: app/events.py, tests/test_events.py
 - gates: events: docker compose up -d --wait db redis && uv run pytest tests/test_events.py -q, independent-review: pending
