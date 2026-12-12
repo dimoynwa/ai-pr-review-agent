@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T07:20:43.553Z"
+    "updated_at": "2026-12-12T07:23:13.500Z"
   },
   "policy": {
     "ponytail": "full",
@@ -2532,11 +2532,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T07:20:43.537Z",
+    "at": "2026-12-12T07:23:13.471Z",
     "revision": {
-      "commit": null,
-      "dirty": null,
-      "source_hash": "185a68088263556860497cb7e4656c0204a8281b04ff5482ca6f204d026489cd"
+      "commit": "eb185b92b08637858ee5800f63cf8b5b8e88e2b6",
+      "dirty": false,
+      "source_hash": "23875a2025f35eaf24b6714bd56012e7e4601f88a49ab969a5f06494872c4a6e"
     },
     "active_task": null,
     "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
