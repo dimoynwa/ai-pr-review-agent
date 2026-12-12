@@ -1,0 +1,30 @@
+{
+  "task": "T-06",
+  "gate": "masking",
+  "kind": "command",
+  "attempt": "730d8613-0ee9-488b-8fcc-19e5608d16fe",
+  "command": "uv run pytest tests/test_masking.py -q",
+  "started_at": "2026-12-12T16:58:29.608Z",
+  "observed_at": "2026-12-12T16:58:30.989Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "...........................................                              [100%]\n43 passed in 0.02s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "106160e328173879bf7b1ed18068e74090df05d9",
+    "dirty": true
+  },
+  "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa",
+  "before_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa",
+  "config_hash": "9d2c4e69e73c288605a14769c21bc0f66be2048c3d4060effe43d705903c96ef",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "292d7a121a04a1e2cf1fb35ba4fad0d6eaa99fa126128a05ed71d733c8453000"
+}
