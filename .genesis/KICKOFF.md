@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-04 — [M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => "today $X / $10.00 - allowed" | DAILY_BUDGET_USD=0 uv run python -m app.budget => "blocked"
+- active task: T-08 — [M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> against a real test MR => title, state, draft, diff_refs, changed files and added/removed line counts | uv run python -m app.gitlab access <project> <username> => access level, e.g. Maintainer (40) | uv run python -m app.events tail => gitlab.call events with latency
 - blocker: none
-- next action: Run the task pre-flight.
+- next action: Human independent review of PR for T-08, then: genesis control approve . T-08 --gate independent-review --human NAME --reason ...; genesis task complete . --id T-08 --next <task>
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: budget:pass, independent-review:pass
+- gates: gitlab:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 0a813b36886cd2f6ae3b3a92e04d343cc74f0d0b5cbc2d46580aa40f789e6dd3. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-3d2b9c06: Every task ends with a manual check
-- KNOWLEDGE-225dc0f4: Python 3.14 must be final, not the host rc2
+Context fingerprint: e84ec53fd864fd2450800b95e1c7531f7ca6139520e77b6ef5e424b5d22e06e1. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-954cdedd: Genesis ledger lags git for T-04..T-07 and T-30
 - DECISION-39876951: T-02 scope extended for default host ports
+- DECISION-3d2b9c06: Every task ends with a manual check
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

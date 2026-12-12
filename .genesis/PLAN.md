@@ -34,7 +34,7 @@
 
 ### T-04 — [M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => "today $X / $10.00 - allowed" | DAILY_BUDGET_USD=0 uv run python -m app.budget => "blocked"
 
-- state/risk: active / medium
+- state/risk: paused / medium
 - requirements: FR-22
 - scope: app/budget.py, tests/test_budget.py
 - gates: budget: docker compose up -d --wait db redis && uv run pytest tests/test_budget.py -q, independent-review: pass
@@ -66,11 +66,11 @@
 
 ### T-08 — [M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> against a real test MR => title, state, draft, diff_refs, changed files and added/removed line counts | uv run python -m app.gitlab access <project> <username> => access level, e.g. Maintainer (40) | uv run python -m app.events tail => gitlab.call events with latency
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-7, FR-20, NFR-6
 - scope: app/gitlab.py, tests/test_gitlab.py
 - gates: gitlab: docker compose up -d --wait db redis && uv run pytest tests/test_gitlab.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: Human independent review of PR for T-08, then: genesis control approve . T-08 --gate independent-review --human NAME --reason ...; genesis task complete . --id T-08 --next <task>
 
 ### T-09 — [M4] CLI 'python -m app.ingest <project>' and '--rebuild': line chunking of text files (skip binary, large, ignore globs), masked embedding via model provider, content-hash skip, upsert; dimension mismatch aborts batch with no chunks written; reindex_paths() for push events incl. deleted files. MANUAL CHECK: uv run python -m app.ingest <project> => stats: files, chunks, embedded, skipped | run the same command again => embedded 0 | EMBEDDING_DIMENSIONS=768 uv run python -m app.ingest --rebuild => the table is recreated with the new size
 
