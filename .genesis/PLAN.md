@@ -34,7 +34,7 @@
 
 ### T-04 — [M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => "today $X / $10.00 - allowed" | DAILY_BUDGET_USD=0 uv run python -m app.budget => "blocked"
 
-- state/risk: paused / medium
+- state/risk: done / medium
 - requirements: FR-22
 - scope: app/budget.py, tests/test_budget.py
 - gates: budget: docker compose up -d --wait db redis && uv run pytest tests/test_budget.py -q, independent-review: pass
@@ -42,26 +42,26 @@
 
 ### T-05 — [M2] model provider: chat and embedding models built separately from 'provider:model' via LangChain init_chat_model/init_embeddings, each with optional base_url and own API key (any OpenAI-compatible server); EMBEDDING_REQUEST_DIMENSIONS toggles the dimensions param; returned vector size checked; price table with refuse-to-start for unpriced models (0 valid); every call guarded by BudgetGuard and recorded as llm.call/embedding.call with tokens and cost. MANUAL CHECK: uv run python -m app.models chat "Say hello" => the model's reply, tokens and cost in USD | uv run python -m app.models embed "def foo(): pass" => vector length 256 | uv run python -m app.events tail => llm.call and embedding.call events with cost | unpriced model, then uv run python -m app.models chat hi => startup error naming the model
 
-- state/risk: queued / medium
+- state/risk: done / medium
 - requirements: FR-23, FR-29, FR-22, FR-20, AC-23, AC-25
 - scope: app/models.py, tests/test_models.py, tests/fake_openai.py
-- gates: models: docker compose up -d --wait db redis && uv run pytest tests/test_models.py -q, independent-review: pending
+- gates: models: docker compose up -d --wait db redis && uv run pytest tests/test_models.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-06 — [M2] mask_secrets(text) replaces private keys, AWS/API-key/token patterns and high-entropy password/secret/token assignments before any LLM or embedding call. MANUAL CHECK: uv run python -m app.masking tests/fixtures/secrets.diff => the diff with [MASKED:...] in place of the AWS key and the private key; ordinary code unchanged
 
-- state/risk: queued / high
+- state/risk: done / high
 - requirements: FR-9, NFR-4, AC-11
 - scope: app/masking.py, tests/test_masking.py, tests/fixtures/secrets.diff
-- gates: masking: uv run pytest tests/test_masking.py -q, independent-review: pending
+- gates: masking: uv run pytest tests/test_masking.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-07 — [M3] FastAPI app (app/api.py) with GET /health and POST /webhook: Standard Webhooks HMAC-SHA256 verification (constant time, timestamp tolerance, X-Gitlab-Token rejected) before any work; allowlist; MR open/reopen/update-with-oldrev, draft ignored, draft->ready reviewed; push to default branch only; webhook-id SET NX 7d; enqueue review/index ARQ job; delete id and 503 on enqueue failure; < 1 s. Dev helper 'python -m app.webhook send' signs and posts a fixture payload. MANUAL CHECK: uv run fastapi dev app/api.py, then uv run python -m app.webhook send tests/fixtures/mr_open.json => HTTP 200; the job is visible in Redis (docker compose exec redis redis-cli ZRANGE arq:queue 0 -1) | same with --bad-signature, --stale and --token-only => HTTP 401, nothing new in the queue | same webhook-id twice => one job in the queue | optional: GitLab project webhook pointing at this URL => GitLab Recent events shows 200
 
-- state/risk: queued / high
+- state/risk: done / high
 - requirements: FR-1, FR-2, FR-3, FR-4, FR-5, NFR-1, AC-2, AC-3, AC-17
 - scope: app/api.py, app/webhook.py, tests/test_webhook.py, tests/fixtures/mr_open.json, tests/fixtures/push.json
-- gates: webhook: uv run pytest tests/test_webhook.py -q, independent-review: pending
+- gates: webhook: uv run pytest tests/test_webhook.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-08 — [M3] GitLab REST v4 client (httpx, PAT): MR, diff + diff_refs, notes, positioned discussions, existing discussions, current user, member access level; per-call timeout, 3 retries with exponential backoff, gitlab.call event per call; CLI 'python -m app.gitlab mr|access'. MANUAL CHECK: uv run python -m app.gitlab mr <project> <iid> against a real test MR => title, state, draft, diff_refs, changed files and added/removed line counts | uv run python -m app.gitlab access <project> <username> => access level, e.g. Maintainer (40) | uv run python -m app.events tail => gitlab.call events with latency

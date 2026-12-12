@@ -1,0 +1,13 @@
+{
+  "task": "T-05",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "d50dc205-a282-4d80-81d5-bb79a12a5528",
+  "human": "dimo.drangov",
+  "reason": "Merged PR #6 and #8 (T-30) reviewed by the human; gates re-run on main 106160e on 2026-12-12. Original approval record was never committed.",
+  "observed_at": "2026-12-12T16:58:27.887Z",
+  "source_hash": "b0127337db1154c414f79290b165a07efd8c4ff047b00942ab5cdb68dd00fbfa",
+  "config_hash": "427ca7f2349ca87f6ec40281b83e502b877c492cabe2c9f4e959837889b985ae",
+  "reviewed_proofs": "86a9b997664c981a18bb0e6b25b57a9f972a216be0eea89d0e39b2bf27c2990e",
+  "hash": "726eb49ec7498e1b1692617a07058c807e6d2adde45cbb6dfeb69722143fc1d7"
+}
