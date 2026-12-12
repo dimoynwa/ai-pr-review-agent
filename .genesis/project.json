@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T07:29:43.873Z"
+    "updated_at": "2026-12-12T07:52:07.290Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "planning",
+    "phase": "build",
     "status": "active",
-    "active_task": null,
+    "active_task": "T-02",
     "blocker": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "next_action": "Run the task pre-flight."
   },
   "commands": {},
   "workflow": {
@@ -116,7 +116,12 @@
       "at": "2026-12-12T07:28:17.311Z",
       "source_hash": "d45b2cad2ef4bc8931bb8a52e1f474781b95c0f584688d4096419cacd1fd42ca"
     },
-    "plan_approval": null
+    "plan_approval": {
+      "human": "Димо Дрънгов",
+      "reason": "Plan reviewed: 29 tasks across milestones M1-M9, each with requirements, scope, risk, dependencies, executable gates, outcome scenarios and a manual check",
+      "at": "2026-12-12T07:35:47.691Z",
+      "source_hash": "d45b2cad2ef4bc8931bb8a52e1f474781b95c0f584688d4096419cacd1fd42ca"
+    }
   },
   "artifacts": [
     {
@@ -448,6 +453,15 @@
       "paths": [
         "SPEC.md"
       ]
+    },
+    {
+      "id": "KNOWLEDGE-225dc0f4",
+      "title": "Python 3.14 must be final, not the host rc2",
+      "text": "The host has only managed CPython 3.14.0rc2, but the locked stack (pydantic 2.14.x via langsmith's pytest plugin) calls typing._eval_type(prefer_fwd_module), which exists in CPython 3.14 final and later, not in rc2. T-01 verification used CPython 3.14.11 from python-build-standalone 20261211, installed under /tmp/uv-python-final, with UV_CACHE_DIR=/tmp/uv-cache because the session sandbox blocks writes to ~/.cache/uv. Running the T-01 gate requires a 3.14.x final interpreter.",
+      "source": "T-01 implementation 2026-12-12",
+      "tags": [],
+      "recorded_at": "2026-12-12T07:45:09.257Z",
+      "paths": []
     }
   ],
   "tasks": [
@@ -488,7 +502,7 @@
     {
       "id": "T-01",
       "outcome": "[M1] uv project with pinned deps installable on Python 3.14; typed Settings from env/.env; .env.example documents every variable; .env gitignored; offline pytest harness with fake LLM and fake GitLab. MANUAL CHECK: uv sync && uv run python -m app.config => Python 3.14; all settings in a table with secrets shown as ***; a missing required variable gives a clear error naming it",
-      "state": "queued",
+      "state": "done",
       "risk": "low",
       "owner": null,
       "scope": [
@@ -528,22 +542,41 @@
           "kind": "command",
           "command": "uv sync --locked && uv run pytest tests/test_config.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-01-tests-7ceba553-188f-45d4-8e9f-06c931bf0eb1.json",
+            "hash": "81b41d71676832f4963598f088c194a04975faee2aae3ba4a4dbb370f1e18677",
+            "source_hash": "5f9624916188900758bac9c72b98e485974dde9fd826026d7cb63ea8fc438193",
+            "config_hash": "a37eedfce9933d93dabfb6ec7f3b8d9323c411ffd8843d033f7fe4b600942ef1",
+            "observed_at": "2026-12-12T07:45:06.020Z"
+          }
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Human review of the uncommitted T-01 diff; then commit and open the PR",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:14.506Z",
-      "updated_at": "2026-12-12T07:28:14.510Z"
+      "updated_at": "2026-12-12T07:51:34.863Z",
+      "base_manifest": {
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "ba41cd61e95ba8340f2583cae98cd33eedafab00c5329a8b4ab4f9eba031afe6",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "e99bc4fd9200500c522869d271fc7e13668f6258c75f467e9baf1913caeb7ff8",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "pyproject.toml": "e77d96f04159ee233d0b346d60beec82fea3403a4adcfb808495b1229fad31e7"
+      }
     },
     {
       "id": "T-02",
       "outcome": "[M1] docker-compose db (timescaledb-ha) + redis with named volumes; idempotent schema: code_chunks (vector(EMBEDDING_DIMENSIONS), DiskANN cosine, simple tsvector GIN), agent_events hypertable with 7-day retention, reviews unique (project_id,mr_iid,head_sha), findings, hitl_decisions; apply_schema() and embedding-dimension mismatch check. MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector and vectorscale, the five tables, hypertable and retention policy; the second run passes without errors | docker compose exec db psql -U postgres -c '\\dt' => the tables are visible in psql",
-      "state": "queued",
+      "state": "active",
       "risk": "high",
       "owner": null,
       "scope": [
@@ -618,7 +651,27 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:14.610Z",
-      "updated_at": "2026-12-12T07:28:14.610Z"
+      "updated_at": "2026-12-12T07:28:14.610Z",
+      "base_manifest": {
+        ".env.example": "07fb1f7800ce5e4e824acaa6a9ee9471e2a5b3f1ead31fd2d9c68899fa246723",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "ba41cd61e95ba8340f2583cae98cd33eedafab00c5329a8b4ab4f9eba031afe6",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "e99bc4fd9200500c522869d271fc7e13668f6258c75f467e9baf1913caeb7ff8",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/config.py": "77e8cc351929d62cc18f16f974ec6d6f06587fa5c85bc353cd87b97f25c8c501",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "pyproject.toml": "f86e479e3d5c58b8665ec31c38ab2d98c24b88e0d3c008f91066ae016339f34b",
+        "tests/conftest.py": "82cc1da67c3c0a5a92a4d25cb893ec2555f8e28065ef716e54c60f949f6f271d",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/test_config.py": "7ecc2316e03ec838bca43dd167ae90acd1bbadc113315cc2cc89672475f7f4f5",
+        "uv.lock": "a2af3ac917f4bbcbe721ec57c89e4876e46b47bb675de4dc479a831a18ed9ac9"
+      }
     },
     {
       "id": "T-03",
@@ -2536,20 +2589,69 @@
   "learning_proposals": [],
   "cleanup_proposals": [],
   "controls": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "f5735e99-0c4c-49f1-9b34-9d87bc692d00",
+      "task": "T-01",
+      "kind": "gate",
+      "command": "uv sync --locked && uv run pytest tests/test_config.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 9745,
+      "child_pid": 9802,
+      "started_at": "2026-12-12T07:44:51.050Z",
+      "status": "passed",
+      "before_hash": "156cfa00f151d91f952b379b73b0c1a43f88d216c71490a6bd2936581fb94f6f",
+      "config_hash": "a37eedfce9933d93dabfb6ec7f3b8d9323c411ffd8843d033f7fe4b600942ef1",
+      "environment": {
+        "node": "v26.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T07:44:51.568Z"
+    },
+    {
+      "id": "7ceba553-188f-45d4-8e9f-06c931bf0eb1",
+      "task": "T-01",
+      "kind": "gate",
+      "command": "uv sync --locked && uv run pytest tests/test_config.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 10169,
+      "child_pid": 10252,
+      "started_at": "2026-12-12T07:45:05.470Z",
+      "status": "passed",
+      "before_hash": "5f9624916188900758bac9c72b98e485974dde9fd826026d7cb63ea8fc438193",
+      "config_hash": "a37eedfce9933d93dabfb6ec7f3b8d9323c411ffd8843d033f7fe4b600942ef1",
+      "environment": {
+        "node": "v26.9.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T07:45:06.020Z"
+    }
+  ],
   "authorizations": [],
   "experiments": [],
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T07:29:43.850Z",
+    "at": "2026-12-12T07:52:07.271Z",
     "revision": {
-      "commit": "5ed732860c3493910c0d9fd005080f6b627379b5",
-      "dirty": true,
-      "source_hash": "62b7344ec47dac6877c5cedac2585b98683bb9927f5cfe623701e60dc7c08f7f"
+      "commit": "aed286b924fb371c024468b44d22527894264274",
+      "dirty": false,
+      "source_hash": "5f9624916188900758bac9c72b98e485974dde9fd826026d7cb63ea8fc438193"
     },
-    "active_task": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "active_task": "T-02",
+    "next_action": "Run the task pre-flight."
   },
   "legacy": null
 }
