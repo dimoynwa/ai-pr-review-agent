@@ -18,10 +18,17 @@ import platform
 import sys
 from typing import Annotated, Any
 
-from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 ENV_FILE = ".env"
+
+# USD per 1M tokens (input, output) for the default models (FR-29).
+# MODEL_PRICES entries are merged over these.
+DEFAULT_MODEL_PRICES: dict[str, tuple[float, float]] = {
+    "openai:gpt-4o-mini": (0.15, 0.60),
+    "openai:text-embedding-3-large": (0.13, 0.0),
+}
 
 
 class ConfigError(RuntimeError):
@@ -58,6 +65,8 @@ class Settings(BaseSettings):
     embedding_base_url: str | None = None
     embedding_dimensions: int = Field(256, gt=0)
     embedding_request_dimensions: bool = True
+    # JSON: {"provider:model": [usd_per_1m_input, usd_per_1m_output]}; 0 is valid.
+    model_prices: dict[str, tuple[float, float]] = DEFAULT_MODEL_PRICES
 
     # Review behaviour (FR-8, FR-12, FR-14, FR-17, FR-22)
     max_diff_lines: int = Field(2000, gt=0)
@@ -100,6 +109,38 @@ class Settings(BaseSettings):
     def _empty_url_is_unset(cls, value: Any) -> Any:
         return None if isinstance(value, str) and not value.strip() else value
 
+    @field_validator("model_prices", mode="before")
+    @classmethod
+    def _merge_default_prices(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {**DEFAULT_MODEL_PRICES, **value}
+        return value
+
+    @field_validator("model_prices")
+    @classmethod
+    def _prices_not_negative(
+        cls, value: dict[str, tuple[float, float]]
+    ) -> dict[str, tuple[float, float]]:
+        negative = [model for model, price in value.items() if min(price) < 0]
+        if negative:
+            raise ValueError(f"negative price for {', '.join(negative)}")
+        return value
+
+    @model_validator(mode="after")
+    def _configured_models_are_priced(self) -> "Settings":
+        # Refuse to start rather than run an unmetered model (FR-29, AC-23).
+        unpriced = [
+            model
+            for model in (self.chat_model, self.embedding_model)
+            if model not in self.model_prices
+        ]
+        if unpriced:
+            raise ValueError(
+                f"no price in MODEL_PRICES for {', '.join(unpriced)}"
+                " (add it, 0 is valid for self-hosted models)"
+            )
+        return self
+
     def redacted(self) -> list[tuple[str, str]]:
         """``(ENV_NAME, display_value)`` pairs safe to print or log."""
         rows: list[tuple[str, str]] = []
@@ -113,6 +154,8 @@ class Settings(BaseSettings):
                 shown = "true" if value else "false"
             elif isinstance(value, list):
                 shown = ", ".join(value) if value else "(empty)"
+            elif isinstance(value, dict):
+                shown = ", ".join(f"{k}={list(v)}" for k, v in value.items())
             else:
                 shown = str(value)
             rows.append((name.upper(), shown))
@@ -127,7 +170,7 @@ def load_settings(**overrides: Any) -> Settings:
         missing: list[str] = []
         problems: list[str] = []
         for error in exc.errors():
-            field = str(error["loc"][0]).upper() if error["loc"] else "settings"
+            field = str(error["loc"][0]).upper() if error["loc"] else "MODEL_PRICES"
             if error["type"] == "missing":
                 missing.append(field)
             else:
