@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T20:23:53.790Z"
+    "updated_at": "2026-12-12T20:35:40.651Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "queued",
+    "phase": "verify",
+    "status": "ready",
     "active_task": null,
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-34, T-36."
   },
   "commands": {},
   "workflow": {
@@ -3379,7 +3379,7 @@
     {
       "id": "T-33",
       "outcome": "[M4] remove push handling from the webhook (follow-up to T-07): route() handles merge_request only; a Push Hook to any branch is acknowledged with 200 and enqueues nothing; the index job, tests/fixtures/push.json and the Push Hook header logic of the dev helper go; a test sends an inline signed push payload and sees it ignored; docs/gitlab-setup.md asks only for Merge request events; the Postman push request is removed or turned into an 'ignored' check; signature verification is untouched. MANUAL CHECK: uv run fastapi dev app/api.py, then uv run python -m app.webhook send tests/fixtures/mr_open.json => HTTP 200 and one review job in Redis | a signed push payload ({\"object_kind\": \"push\"} for an allowlisted project) sent with app.webhook send => HTTP 200 ignored; docker compose exec redis redis-cli ZRANGE arq:queue 0 -1 shows no new job",
-      "state": "queued",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -3418,16 +3418,28 @@
           "kind": "command",
           "command": "uv run pytest tests/test_webhook.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-33-webhook-9af8150c-9172-43b1-b278-1321548b5bc7.json",
+            "hash": "1a556294b4719f6367115ba73da0d38acdf9c15c70a57d36e65b4ab8cf067bd3",
+            "source_hash": "6ae2fe7e60beb2206b46fda2d245e2f41bacc63467d8294aeb93220ff94c5599",
+            "config_hash": "c8ef225c913ee5df4fd4d116d78dbd05d7cac6ee7dc32160bbe27bf64ac44439",
+            "observed_at": "2026-12-12T20:30:41.290Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-33-independent-review-600bdbe8-71b8-4edc-af29-c00d14845f7e.json",
+            "hash": "fa964b250a4469e9e96c51cb209ad28cedded31fe77bba19cf4c19342f5bc35a",
+            "source_hash": "6ae2fe7e60beb2206b46fda2d245e2f41bacc63467d8294aeb93220ff94c5599",
+            "config_hash": "c8ef225c913ee5df4fd4d116d78dbd05d7cac6ee7dc32160bbe27bf64ac44439",
+            "observed_at": "2026-12-12T20:35:28.845Z"
+          }
         }
       ],
       "next_action": "Run the task pre-flight.",
@@ -3436,7 +3448,53 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T18:43:11.748Z",
-      "updated_at": "2026-12-12T18:43:11.749Z"
+      "updated_at": "2026-12-12T20:35:29.921Z",
+      "base_manifest": {
+        ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "3bf54166f5db96c32fcda2af479d16d721fcbd1150027b97d170b38359e32022",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "ee7a2b2160e5df3158bc6de2d349c2ec10a4c40afe9b8764ac01bce814b683a3",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/api.py": "290cc9bc2aa3defc1b3c4d31e24ddfe20931e74f75937d69996ebecca721e2e4",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/config.py": "d87e6e5c6a66315fbc80dc148e71627cc88a269da0ccbad81998c993538ed7e6",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/events.py": "5c0529a6ee9429792f4c7ce43a0374e2f291b5783a06a8c422fabfe46a5cc909",
+        "app/gitlab.py": "becaf7f831cf7e3246dd89f194ee4497657241deca0277cdeb6369f9c78c07a9",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "ffbe15ef3b34e6a3762d6e25b36478e229a8b249d8ff1a0ed7d6b5988ae6df75",
+        "app/schema.sql": "04ad11940c015bafea76aba3691e2f1f87ae051192103e8f38b400aa7deec9f7",
+        "app/webhook.py": "116628d5c2ec3618e771aac2aba4c998994fb38b41c2ddbe81835733d3440b82",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docs/gitlab-setup.md": "c7d7b2cced8d0d54cdb2d2ee0a69c2ed4de3df42ec309368fb5ca86135b1e57f",
+        "docs/spikes/codeatlas-graph-context.md": "05f7013f3fa572062389070ffcce0d350338e8d02ef329620c7316379745b067",
+        "docs/spikes/codeatlas-plan-tasks.sh": "2b2ad631ac0f65300ceaa9ade895e5b0dae05b949a315e3f67e6ff77c19d7c91",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "1a9c03b3b2d801cc511ac97776c4ca1a3154129972864d29efc4172dab961ad0",
+        "pyproject.toml": "d68ac676347e06e8a5a04c37c5b292b32eb399649ceff08b0d6d59a61c2a7481",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/push.json": "f976f9c80373281fbc333c8980a7dba3895c56baf3477eeafcf945d59d6301f6",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_events.py": "5d2efafba152d977f7f42192c00dabec6c6df1707d971547f7a6bd157bca9640",
+        "tests/test_gitlab.py": "051e8a74cd0e839f76d5b1c9b8126b74768155527ab909f7c6bfbc99910b6955",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "c4f0fad9d791fa861b6660cee74212ec21d07b5789d132651717f45bf62220fe",
+        "tests/test_schema.py": "0a1f01f376705724dc2c5c5a1975a80d940b41bfc2e926d9d775d61918d8b384",
+        "tests/test_webhook.py": "0ce108a2dd85a822c21772ff0196f07bcc757366cd7b70450ad7dd0e5b3412eb",
+        "uv.lock": "f20456d265a7c884531ef6fa9f72368d2efa2c6e3afe3c34d0859b4249723837"
+      }
     },
     {
       "id": "T-34",
@@ -3924,6 +3982,24 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "8ca980b5-4017-46fe-97eb-517e87b0ba82",
+      "at": "2026-12-12T20:29:15.037Z",
+      "action": "resume",
+      "task": "T-33",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "600bdbe8-71b8-4edc-af29-c00d14845f7e",
+      "at": "2026-12-12T20:35:28.845Z",
+      "action": "approve",
+      "task": "T-33",
+      "human": "dimo.drangov",
+      "reason": "Reviewed the T-33 diff (push events ignored, push fixture and index route removed, docs and Postman updated) with its gate and manual check; approved 2026-12-12",
+      "revision": null
     }
   ],
   "attempts": [
@@ -4262,6 +4338,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-12T20:21:27.174Z"
+    },
+    {
+      "id": "a46c7806-5e4e-4ba3-8828-715218152d63",
+      "task": "T-33",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_webhook.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 10460,
+      "child_pid": 10726,
+      "started_at": "2026-12-12T20:30:30.952Z",
+      "status": "passed",
+      "before_hash": "9fd9f09ab86a475ce122090025d67e122e9fe3f09963623b7070e4da325a0824",
+      "config_hash": "c8ef225c913ee5df4fd4d116d78dbd05d7cac6ee7dc32160bbe27bf64ac44439",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T20:30:33.451Z"
+    },
+    {
+      "id": "9af8150c-9172-43b1-b278-1321548b5bc7",
+      "task": "T-33",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_webhook.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 11496,
+      "child_pid": 11789,
+      "started_at": "2026-12-12T20:30:38.781Z",
+      "status": "passed",
+      "before_hash": "6ae2fe7e60beb2206b46fda2d245e2f41bacc63467d8294aeb93220ff94c5599",
+      "config_hash": "c8ef225c913ee5df4fd4d116d78dbd05d7cac6ee7dc32160bbe27bf64ac44439",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T20:30:41.290Z"
     }
   ],
   "authorizations": [],
@@ -4269,14 +4393,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T20:23:53.702Z",
+    "at": "2026-12-12T20:35:40.565Z",
     "revision": {
-      "commit": "1e278c11eb09109232a2844865d3bb0086180f8a",
+      "commit": "0f82ac19cb0beb7ab2a6a3e8242c8ca6941ca646",
       "dirty": true,
-      "source_hash": "6a2a247494b95c5ca7d19177ec251d581038cf6ec9cdc7e4df9519f07fd29d1d"
+      "source_hash": "6ae2fe7e60beb2206b46fda2d245e2f41bacc63467d8294aeb93220ff94c5599"
     },
     "active_task": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-34, T-36."
   },
   "legacy": null
 }

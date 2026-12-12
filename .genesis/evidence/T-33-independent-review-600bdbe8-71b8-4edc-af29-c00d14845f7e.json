@@ -1,0 +1,13 @@
+{
+  "task": "T-33",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "600bdbe8-71b8-4edc-af29-c00d14845f7e",
+  "human": "dimo.drangov",
+  "reason": "Reviewed the T-33 diff (push events ignored, push fixture and index route removed, docs and Postman updated) with its gate and manual check; approved 2026-12-12",
+  "observed_at": "2026-12-12T20:35:28.845Z",
+  "source_hash": "6ae2fe7e60beb2206b46fda2d245e2f41bacc63467d8294aeb93220ff94c5599",
+  "config_hash": "c8ef225c913ee5df4fd4d116d78dbd05d7cac6ee7dc32160bbe27bf64ac44439",
+  "reviewed_proofs": "5d8ba190dc5b8bbf17873b1490f55493f8247db02774cd0f26b24cf09d1ba9ec",
+  "hash": "fa964b250a4469e9e96c51cb209ad28cedded31fe77bba19cf4c19342f5bc35a"
+}

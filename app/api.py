@@ -125,8 +125,7 @@ def create_app(settings: Settings | None = None, queue: Queue | None = None) -> 
         #    MR "update", changes.draft true -> false -> review (marked ready)
         #    MR "update" without oldrev (title edit)  -> ignored
         #    draft MR, any action                     -> ignored
-        #    push to refs/heads/main (default branch) -> index
-        #    push to refs/heads/feature/x             -> ignored
+        #    push to any branch                       -> ignored (no RAG phase yet)
         #    project not on GITLAB_PROJECT_ALLOWLIST  -> ignored
         #    For the MR above:
         #    decision.job = "review"

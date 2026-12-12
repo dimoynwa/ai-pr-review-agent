@@ -25,7 +25,6 @@ import base64
 import binascii
 import hashlib
 import hmac
-import json
 import sys
 import time
 import uuid
@@ -37,8 +36,6 @@ from typing import Any
 import httpx
 
 from app.config import ConfigError, load_settings
-
-_NULL_SHA = "0" * 40
 
 
 class InvalidSignature(Exception):
@@ -106,23 +103,18 @@ def _allowed(project: Mapping[str, Any], allowlist: Sequence[str]) -> bool:
 
 
 def route(payload: Mapping[str, Any], allowlist: Sequence[str]) -> Route:
-    """Map a verified GitLab payload to a ``review`` or ``index`` job (FR-1, FR-3, FR-4)."""
+    """Map a verified GitLab payload to a ``review`` job (FR-1, FR-3, FR-4).
+
+    Only merge request events are handled. Push events are ignored until the
+    RAG phase brings back push reindexing (DECISION-e2c20be7).
+    """
     kind = payload.get("object_kind")
     project = payload.get("project") or {}
-    if kind not in ("merge_request", "push"):
+    if kind != "merge_request":
         return _ignore(f"event {kind!r} is not handled")
     if not _allowed(project, allowlist):
         return _ignore("project is not on GITLAB_PROJECT_ALLOWLIST")
     target = {"project_id": project.get("id"), "project_path": project.get("path_with_namespace")}
-
-    if kind == "push":
-        if payload.get("ref") != f"refs/heads/{project.get('default_branch')}":
-            return _ignore("push is not to the default branch")
-        if payload.get("after") == _NULL_SHA:
-            return _ignore("default branch was deleted")
-        return Route(job="index", kwargs={
-            **target, "before": payload.get("before"), "after": payload.get("after"),
-        })
 
     mr = payload.get("object_attributes") or {}
     action = mr.get("action")
@@ -153,9 +145,7 @@ def build_request(
     token_only: bool = False,
 ) -> dict[str, str]:
     """Headers for a delivery of ``body``, optionally broken in one of the AC-2 ways."""
-    payload = json.loads(body)
-    event = "Push Hook" if payload.get("object_kind") == "push" else "Merge Request Hook"
-    headers = {"Content-Type": "application/json", "X-Gitlab-Event": event}
+    headers = {"Content-Type": "application/json", "X-Gitlab-Event": "Merge Request Hook"}
     if token_only:
         return headers | {"X-Gitlab-Token": secret}
     webhook_id = webhook_id or f"msg_{uuid.uuid4().hex}"

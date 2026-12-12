@@ -1,0 +1,30 @@
+{
+  "task": "T-33",
+  "gate": "webhook",
+  "kind": "command",
+  "attempt": "a46c7806-5e4e-4ba3-8828-715218152d63",
+  "command": "uv run pytest tests/test_webhook.py -q",
+  "started_at": "2026-12-12T20:30:30.952Z",
+  "observed_at": "2026-12-12T20:30:33.451Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "............................................                             [100%]\n44 passed in 0.32s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "0f82ac19cb0beb7ab2a6a3e8242c8ca6941ca646",
+    "dirty": true
+  },
+  "source_hash": "9fd9f09ab86a475ce122090025d67e122e9fe3f09963623b7070e4da325a0824",
+  "before_hash": "9fd9f09ab86a475ce122090025d67e122e9fe3f09963623b7070e4da325a0824",
+  "config_hash": "c8ef225c913ee5df4fd4d116d78dbd05d7cac6ee7dc32160bbe27bf64ac44439",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "1123eacd92d7e0cbf47aead37f36cef5b18d9853e5dba4318025451154d2cb8f"
+}
