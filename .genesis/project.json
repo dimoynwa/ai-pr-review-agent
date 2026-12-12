@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T07:28:35.798Z"
+    "updated_at": "2026-12-12T07:29:43.873Z"
   },
   "policy": {
     "ponytail": "full",
@@ -423,6 +423,16 @@
       "status": "accepted",
       "source": "human request 2026-12-12",
       "recorded_at": "2026-12-12T07:20:43.431Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-bf288a71",
+      "title": "Project language is English",
+      "text": "All project content is written in English: documents (SPEC, plan, milestones, README, ADRs), Genesis task text, code comments, docstrings, identifiers (methods, functions, variables), prompts, log messages, commit messages and PR descriptions. Exception: personal names in approval attribution records stay as given.",
+      "status": "accepted",
+      "source": "human decision 2026-12-12",
+      "recorded_at": "2026-12-12T07:29:43.757Z",
       "paths": [],
       "tags": []
     }
@@ -2532,9 +2542,9 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T07:28:35.740Z",
+    "at": "2026-12-12T07:29:43.850Z",
     "revision": {
-      "commit": "db9dd311358af86a94f910d67c24eb5930edf546",
+      "commit": "5ed732860c3493910c0d9fd005080f6b627379b5",
       "dirty": true,
       "source_hash": "62b7344ec47dac6877c5cedac2585b98683bb9927f5cfe623701e60dc7c08f7f"
     },

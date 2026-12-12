@@ -17,7 +17,8 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 6ff71130a6750b87d05b3d790df5fc336501659a7e36bf95f522a01cdfc4a83a. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 417efc670f14ed03c08a59149c47823d75b3af442cedbfa1d91f4265509550f0. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-bf288a71: Project language is English
 - DECISION-3d2b9c06: Every task ends with a manual check
 - DECISION-19e4d674: Code layout and test doubles
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
