@@ -29,7 +29,7 @@
 - state/risk: active / medium
 - requirements: FR-20, NFR-3, NFR-7
 - scope: app/events.py, tests/test_events.py
-- gates: events: docker compose up -d --wait db redis && uv run pytest tests/test_events.py -q, independent-review: pending
+- gates: events: docker compose up -d --wait db redis && uv run pytest tests/test_events.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-04 — [M1] BudgetGuard: before every LLM or embedding call, blocks with BudgetExceeded when today's UTC spend from agent_events is >= DAILY_BUDGET_USD (default 10); allows otherwise; one call may overshoot by its own cost. MANUAL CHECK: uv run python -m app.budget => "today $X / $10.00 - allowed" | DAILY_BUDGET_USD=0 uv run python -m app.budget => "blocked"

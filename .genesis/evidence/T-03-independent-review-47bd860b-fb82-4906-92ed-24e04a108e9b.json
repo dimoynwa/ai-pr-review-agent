@@ -1,0 +1,13 @@
+{
+  "task": "T-03",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "47bd860b-fb82-4906-92ed-24e04a108e9b",
+  "human": "Димо Дрънгов",
+  "reason": "Reviewed diff and proof: insert-only events writer with redacted outcome text, UTC daily spend, tail/table and review trace helpers; events gate passed",
+  "observed_at": "2026-12-12T09:05:10.701Z",
+  "source_hash": "763b0276394de2782ca5262e067b277bc5e194153c519a93db3d0b6d4121eafe",
+  "config_hash": "466fcdff90181e095e896282ed0d92e86ec051fa48890fa006e625742b8c498a",
+  "reviewed_proofs": "a49b7e0cc38956f0735f4369a8836820c2bf60445f4a6f584ccc31ad9d68e318",
+  "hash": "bf9e46c4a9f6898c98ca9afd5f50433032c6d69965317cee5ca1f133ee369680"
+}
