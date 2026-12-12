@@ -11,7 +11,7 @@ REQUIRED_SETTINGS = {
     "gitlab_url": "https://gitlab.example.com",
     "gitlab_token": "test-token",
     "gitlab_webhook_secret": "whsec_test-secret",
-    "database_url": "postgresql://postgres:postgres@localhost:5432/test",
+    "database_url": "postgresql://postgres:postgres@localhost:55432/test",
 }
 
 

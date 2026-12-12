@@ -1,0 +1,13 @@
+{
+  "task": "T-02",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "655829b9-4b18-4577-8d0e-0036f7d8ffc4",
+  "human": "Димо Дрънгов",
+  "reason": "Same reviewed diff; re-approved after the scope amendment for default host ports",
+  "observed_at": "2026-12-12T08:33:42.664Z",
+  "source_hash": "7c124e500ce2c310db3a7d2ab07db1f2000e2ccb9b2a80f723321c2177bded18",
+  "config_hash": "4c65a8cf1f2139dee7c0e59e385a68cb1280b16ae000387802060a493443fe27",
+  "reviewed_proofs": "e1f0d7022c8121249e6fc3b2a2bf1c56edd5380c64c9407456791ca8a5b984a0",
+  "hash": "858edb8710a55d2ba73dd6d2c785710c9ca3cb4123d9df738d6a3c75d2b3b5b3"
+}

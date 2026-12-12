@@ -38,7 +38,7 @@ def test_defaults_match_spec() -> None:
     assert settings.daily_budget_usd == 10.0
     assert settings.retrieval_top_k == 8
     assert settings.gitlab_project_allowlist == []
-    assert settings.redis_url == "redis://localhost:6379/0"
+    assert settings.redis_url == "redis://localhost:56379/0"
 
 
 def test_allowlist_parses_comma_separated_values() -> None:

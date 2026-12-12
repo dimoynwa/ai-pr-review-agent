@@ -47,7 +47,7 @@ class Settings(BaseSettings):
 
     # Infrastructure (FR-25)
     database_url: SecretStr
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://localhost:56379/0"
 
     # Models (FR-23, FR-29)
     chat_model: str = "openai:gpt-4o-mini"
