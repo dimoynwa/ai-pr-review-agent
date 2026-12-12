@@ -109,6 +109,58 @@ async def test_review_key_is_unique(db_url: str) -> None:
 
 
 @pytest.mark.asyncio
+async def test_code_graphs_keyed_by_project_and_sha(db_url: str) -> None:
+    conn = await asyncpg.connect(db_url)
+    try:
+        await apply_schema(conn, 256)
+        insert = (
+            "INSERT INTO code_graphs (project_id, sha, codeatlas_version, graph)"
+            " VALUES (1, 'abc123', $1, $2)"
+        )
+        await conn.execute(insert, "1.0.0", b"\x1f\x8b")
+        with pytest.raises(asyncpg.UniqueViolationError):
+            await conn.execute(insert, "1.0.1", b"\x1f\x8b")
+        # A rebuild by another codeatlas version replaces the row (FR-35).
+        await conn.execute(
+            insert + " ON CONFLICT (project_id, sha) DO UPDATE"
+            " SET codeatlas_version = EXCLUDED.codeatlas_version, graph = EXCLUDED.graph",
+            "1.0.1",
+            b"\x1f\x8b\x08",
+        )
+        row = await conn.fetchrow("SELECT codeatlas_version, graph FROM code_graphs")
+        assert (row["codeatlas_version"], row["graph"]) == ("1.0.1", b"\x1f\x8b\x08")
+        indexes = {
+            r["indexname"]
+            for r in await conn.fetch("SELECT indexname FROM pg_indexes WHERE tablename = 'code_graphs'")
+        }
+        assert "code_graphs_created_at_idx" in indexes
+    finally:
+        await conn.close()
+
+
+@pytest.mark.asyncio
+async def test_earlier_schema_gains_graph_cache_and_context(db_url: str) -> None:
+    """A database built before T-31 keeps its rows and gains the new objects."""
+    conn = await asyncpg.connect(db_url)
+    try:
+        await apply_schema(conn, 256)
+        await conn.execute("DROP TABLE code_graphs; ALTER TABLE reviews DROP COLUMN context")
+        review_id = await insert_review(conn)
+
+        await apply_schema(conn, 256)
+
+        await conn.execute(
+            "UPDATE reviews SET context = $1::jsonb WHERE id = $2", '{"items": []}', review_id
+        )
+        assert await conn.fetchval("SELECT context->'items' FROM reviews") == "[]"
+        assert await conn.fetchval("SELECT count(*) FROM reviews") == 1
+        assert await conn.fetchval("SELECT to_regclass('code_graphs') IS NOT NULL")
+        await check_embedding_dimensions(conn, 256)  # the dormant RAG table is untouched
+    finally:
+        await conn.close()
+
+
+@pytest.mark.asyncio
 async def test_embedding_dimension_mismatch_is_refused(db_url: str) -> None:
     conn = await asyncpg.connect(db_url)
     try:
