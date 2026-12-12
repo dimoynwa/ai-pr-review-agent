@@ -13,6 +13,8 @@ from urllib.parse import urlsplit
 import asyncpg
 import pytest
 from langchain_anthropic import ChatAnthropic
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 
 from app.budget import BudgetExceeded
@@ -26,6 +28,7 @@ from app.models import (
     build_embeddings,
     cost_usd,
     main,
+    mask_messages,
 )
 from tests.conftest import REQUIRED_SETTINGS
 from tests.fake_openai import FakeOpenAI
@@ -240,3 +243,56 @@ async def test_provider_error_is_recorded_without_the_key(db_url: str) -> None:
     assert event["outcome"].startswith("error:")
     assert "sk-secret-123456789" not in event["outcome"]
     assert float(event["cost_usd"]) == 0
+
+
+# --- central masking (FR-9, NFR-4, AC-11) ----------------------------------
+
+AWS_KEY = "AKIAIOSFODNN7EXAMPLE"
+PEM = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0B\n-----END PRIVATE KEY-----"
+SECRETS = (AWS_KEY, "MIIEvQIBADANBgkqhkiG9w0B")
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [
+        f"Review this: {AWS_KEY}",
+        [("system", "You review code."), ("human", f"diff:\n{PEM}")],
+        [SystemMessage("You review code."), HumanMessage(f"key {AWS_KEY}")],
+        [{"role": "user", "content": f"key {AWS_KEY}"}],
+        [HumanMessage(content=[{"type": "text", "text": f"key {AWS_KEY}"}, f"and {PEM}"])],
+        ChatPromptTemplate.from_messages([("human", "{diff}")]).invoke({"diff": PEM}),
+    ],
+    ids=["str", "tuples", "messages", "dicts", "content-blocks", "prompt-value"],
+)
+def test_every_chat_input_form_is_masked(messages: object) -> None:
+    masked = mask_messages(messages)
+    text = repr([m.content for m in masked])
+    assert "[MASKED:" in text
+    assert not any(secret in text for secret in SECRETS)
+
+
+def test_mask_messages_keeps_roles_and_ordinary_text() -> None:
+    system, human = mask_messages([("system", "Be brief."), ("human", "def foo(): pass")])
+    assert (system.type, system.content) == ("system", "Be brief.")
+    assert (human.type, human.content) == ("human", "def foo(): pass")
+
+
+@pytest.mark.asyncio
+async def test_provider_receives_only_masked_text(db_url: str, fake: FakeOpenAI) -> None:
+    conn = await _connect(db_url)
+    try:
+        models = Models(make_settings(fake), conn)
+        await models.chat(
+            [("system", "You review code."), ("human", f"{AWS_KEY}\n{PEM}")], project="group/p"
+        )
+        await models.embed([f"password = 'x7Kq9mPz2Lw'\n{PEM}"], project="group/p")
+        events = await _events(conn)
+    finally:
+        await conn.close()
+
+    sent = repr([body for _, _, body in fake.requests])
+    assert not any(secret in sent for secret in (*SECRETS, "x7Kq9mPz2Lw"))
+    assert "[MASKED:aws_access_key]" in sent and "[MASKED:private_key]" in sent
+    assert "[MASKED:secret]" in sent
+    assert "You review code." in sent
+    assert [e["event_type"] for e in events] == ["llm.call", "embedding.call"]

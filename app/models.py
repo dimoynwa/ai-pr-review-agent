@@ -1,9 +1,12 @@
-"""Chat and embedding models: built from config, priced, budget-guarded, recorded.
+"""Chat and embedding models: built from config, masked, priced, budget-guarded, recorded.
 
 Both models come from ``provider:model`` strings through LangChain's
 ``init_chat_model`` / ``init_embeddings`` (FR-23). Installed providers are
 ``openai``, ``anthropic`` (chat only) and ``google_genai``. Set a ``*_BASE_URL``
 with an ``openai:`` model to use any OpenAI-compatible server.
+
+Every outgoing text (prompts, message contents, embedding inputs) goes through
+:func:`app.masking.mask_secrets` here, so callers never mask (FR-9, NFR-4).
 
 Every call checks the daily budget first (FR-22), and is then appended to
 ``agent_events`` as ``llm.call`` / ``embedding.call`` with tokens and a cost
@@ -69,12 +72,14 @@ from langchain.chat_models import init_chat_model
 from langchain.embeddings import init_embeddings
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel, LanguageModelInput
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, convert_to_messages
+from langchain_core.prompt_values import PromptValue
 
 from app.budget import BudgetExceeded, require_budget
 from app.config import ConfigError, Settings, load_settings
 from app.db import apply_schema, connect
 from app.events import record_event, redact
+from app.masking import mask_secrets
 
 # Name of the "return this many dimensions" parameter per embedding provider.
 _DIMENSIONS_PARAM = {"google_genai": "output_dimensionality"}
@@ -117,6 +122,34 @@ def build_embeddings(settings: Settings) -> Embeddings:
     return init_embeddings(settings.embedding_model, **kwargs)
 
 
+def _mask_content(content: str | list[Any]) -> str | list[Any]:
+    if isinstance(content, str):
+        return mask_secrets(content)
+    return [
+        mask_secrets(block) if isinstance(block, str)
+        else {**block, "text": mask_secrets(block["text"])}
+        if isinstance(block, dict) and isinstance(block.get("text"), str)
+        else block
+        for block in content
+    ]
+
+
+def mask_messages(messages: LanguageModelInput) -> list[BaseMessage]:
+    """Any chat input as messages whose text content is masked (FR-9).
+
+    ponytail: tool-call arguments are not masked; they come from model output,
+    which was produced from masked input.
+    """
+    if isinstance(messages, str):
+        messages = [HumanMessage(messages)]
+    elif isinstance(messages, PromptValue):
+        messages = messages.to_messages()
+    return [
+        message.model_copy(update={"content": _mask_content(message.content)})
+        for message in convert_to_messages(messages)
+    ]
+
+
 def cost_usd(settings: Settings, model: str, tokens_in: int, tokens_out: int) -> float:
     price_in, price_out = settings.model_prices[model]
     return (tokens_in * price_in + tokens_out * price_out) / 1_000_000
@@ -149,7 +182,7 @@ class Models:
         model = self.settings.chat_model
         started = time.monotonic()
         try:
-            reply = await self.chat_model.ainvoke(messages)
+            reply = await self.chat_model.ainvoke(mask_messages(messages))
         except Exception as exc:
             await self._record("llm.call", model, project, review_id, agent, started,
                                outcome=f"error: {exc}")
@@ -169,13 +202,14 @@ class Models:
         agent: str | None = None,
     ) -> list[list[float]]:
         await require_budget(self.conn, self.settings.daily_budget_usd)
+        texts = [mask_secrets(text) for text in texts]
         model = self.settings.embedding_model
         # ponytail: LangChain embeddings do not report usage, so tokens are
         # estimated at 4 characters each; read provider usage if costs drift.
         tokens_in = sum(len(text) for text in texts) // 4 + len(texts)
         started = time.monotonic()
         try:
-            vectors = await self.embeddings.aembed_documents(list(texts))
+            vectors = await self.embeddings.aembed_documents(texts)
         except Exception as exc:
             await self._record("embedding.call", model, project, review_id, agent, started,
                                outcome=f"error: {exc}")
