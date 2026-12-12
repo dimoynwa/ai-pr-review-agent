@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Secrets (NFR-3): only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Dashboard (Next.js)
+node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/test-results/
+dashboard/playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# Genesis: project state is committed; the code index is a regenerable cache
+# (run `genesis index .`), and .genesis/local/ ignores itself (raw local traces).
+.genesis/index/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Tool-local settings
+.claude/settings.local.json
+graphify-out/
