@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T07:29:43.873Z"
+    "updated_at": "2026-12-12T07:35:47.945Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "planning",
+    "phase": "build",
     "status": "active",
-    "active_task": null,
+    "active_task": "T-01",
     "blocker": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "next_action": "Run the task pre-flight."
   },
   "commands": {},
   "workflow": {
@@ -116,7 +116,12 @@
       "at": "2026-12-12T07:28:17.311Z",
       "source_hash": "d45b2cad2ef4bc8931bb8a52e1f474781b95c0f584688d4096419cacd1fd42ca"
     },
-    "plan_approval": null
+    "plan_approval": {
+      "human": "Димо Дрънгов",
+      "reason": "Plan reviewed: 29 tasks across milestones M1-M9, each with requirements, scope, risk, dependencies, executable gates, outcome scenarios and a manual check",
+      "at": "2026-12-12T07:35:47.691Z",
+      "source_hash": "d45b2cad2ef4bc8931bb8a52e1f474781b95c0f584688d4096419cacd1fd42ca"
+    }
   },
   "artifacts": [
     {
@@ -488,7 +493,7 @@
     {
       "id": "T-01",
       "outcome": "[M1] uv project with pinned deps installable on Python 3.14; typed Settings from env/.env; .env.example documents every variable; .env gitignored; offline pytest harness with fake LLM and fake GitLab. MANUAL CHECK: uv sync && uv run python -m app.config => Python 3.14; all settings in a table with secrets shown as ***; a missing required variable gives a clear error naming it",
-      "state": "queued",
+      "state": "active",
       "risk": "low",
       "owner": null,
       "scope": [
@@ -538,7 +543,20 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:14.506Z",
-      "updated_at": "2026-12-12T07:28:14.510Z"
+      "updated_at": "2026-12-12T07:28:14.510Z",
+      "base_manifest": {
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "ba41cd61e95ba8340f2583cae98cd33eedafab00c5329a8b4ab4f9eba031afe6",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "e99bc4fd9200500c522869d271fc7e13668f6258c75f467e9baf1913caeb7ff8",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "pyproject.toml": "e77d96f04159ee233d0b346d60beec82fea3403a4adcfb808495b1229fad31e7"
+      }
     },
     {
       "id": "T-02",
@@ -2542,14 +2560,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T07:29:43.850Z",
+    "at": "2026-12-12T07:35:47.922Z",
     "revision": {
-      "commit": "5ed732860c3493910c0d9fd005080f6b627379b5",
+      "commit": "82660293d86d6180dea84f61c06e5b57345a076b",
       "dirty": true,
       "source_hash": "62b7344ec47dac6877c5cedac2585b98683bb9927f5cfe623701e60dc7c08f7f"
     },
-    "active_task": null,
-    "next_action": "Finish defining requirement-linked tasks, then run genesis plan check."
+    "active_task": "T-01",
+    "next_action": "Run the task pre-flight."
   },
   "legacy": null
 }
