@@ -1,6 +1,6 @@
 # Milestones - ai-pr-review-agent
 
-> Generated from the Genesis plan (`.genesis/PLAN.md`) on 2026-12-12, before plan approval; amended on 2026-12-12 for codeatlas graph context instead of vector retrieval in reviews, with the embedding stack kept dormant for a later RAG phase (DECISION-e2c20be7, superseding DECISION-5fc74644). Genesis is the source of truth; this file is updated whenever the tasks change.
+> Generated from the Genesis plan (`.genesis/PLAN.md`) on 2026-12-12, before plan approval; amended on 2026-12-12 for codeatlas graph context instead of vector retrieval in reviews, with the embedding stack kept dormant for a later RAG phase (DECISION-e2c20be7, superseding DECISION-5fc74644); amended on 2026-12-26 for Grode, used as a locked Python library, instead of codeatlas (DECISION-1f1dad99). Genesis is the source of truth; this file is updated whenever the tasks change.
 
 ## Principle
 
@@ -14,7 +14,7 @@ Every module a task touches gets a `python -m app.<module>` entry point for its 
 - `.env` filled in from `.env.example`.
 - From M2: an API key for the chat model, or a local OpenAI-compatible server (`base_url`). Manual checks spend a small amount of real money, capped by `DAILY_BUDGET_USD`.
 - From M3: a test project on GitLab 19.2 in the allowlist, a bot PAT (`api` scope) and a test MR. For a real webhook, GitLab must be able to reach the URL.
-- From M4: codeatlas installed locally at `CODEATLAS_VERSION` (from the internal GitLab).
+- From M4: read access to the Grode repository for `uv sync` (it is a git dependency locked in `uv.lock`); no separate install.
 - From M6: notes and comments are posted **only on the test MR**.
 
 ## Overview
@@ -24,7 +24,7 @@ Every module a task touches gets a `python -m app.<module>` entry point for its 
 | **M1** Foundation and data | T-01-T-04 | The local stack runs: configuration, database with the full schema, audit log and daily budget. |
 | **M2** Model access and secret safety | T-05-T-06 | The configured chat and embedding models answer (reviews use chat only; embeddings stay dormant for the RAG phase); every call is masked, priced and guarded by the budget. |
 | **M3** GitLab ingress | T-07-T-08 | A signed webhook enqueues a job; the agent reads a real MR from GitLab. |
-| **M4** Code graph context (codeatlas) | T-31, T-33-T-36 | Push events are ignored; a real MR gets graph context from its head and base commits. The dormant vector stack stays. |
+| **M4** Code graph context (Grode) | T-31, T-33-T-36 | Push events are ignored; a real MR gets graph context from its head and base commits. The dormant vector stack stays. |
 | **M5** Specialists and aggregator | T-11-T-17 | Each of the four agents reviews a diff and finds its planted issue; the aggregator merges and filters. |
 | **M6** Automatic end-to-end review | T-18-T-21 | Opening an MR in GitLab automatically produces a review in `pending_approval`; a restart loses no work; size and budget limits hold. |
 | **M7** Approval and publication (MVP) | T-22-T-24 | An approver approves through the REST API and the comments appear on the GitLab MR. |
@@ -126,18 +126,18 @@ Milestone order: M1 -> M2 -> M3 -> M4 -> M5 -> M6 -> M7 -> M8 -> M9. T-07 (M3) a
   - `uv run python -m app.gitlab access <project> <username>` -> access level, e.g. Maintainer (40)
   - `uv run python -m app.events tail` -> gitlab.call events with latency
 
-## M4 - Code graph context (codeatlas)
+## M4 - Code graph context (Grode)
 
-**Outcome:** Push events are ignored, and a real MR gets a small, relevant review context from codeatlas graphs of its head and base commits. The embedding model, `code_chunks` and the dimension check stay, unused by reviews, for the later RAG phase.
+**Outcome:** Push events are ignored, and a real MR gets a small, relevant review context from Grode graphs of its head and base commits. The embedding model, `code_chunks` and the dimension check stay, unused by reviews, for the later RAG phase.
 
 **Milestone demo:** `app.codegraph build <p> <sha>` (second run is a cache hit), then `app.context <p> <iid>` on a real MR.
 
-T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and T-35 (DECISION-5fc74644, `docs/spikes/codeatlas-graph-context.md`); ingest and retrieval return in the later RAG phase. T-32 (remove embeddings) was rejected: the embedding stack stays dormant (DECISION-e2c20be7). T-31..T-35 enter Genesis after the amended SPEC.md is approved, through `docs/spikes/codeatlas-plan-tasks.sh`.
+T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and T-35 (DECISION-5fc74644, `docs/spikes/codeatlas-graph-context.md`); ingest and retrieval return in the later RAG phase. T-32 (remove embeddings) was rejected: the embedding stack stays dormant (DECISION-e2c20be7). T-36 holds the retriever-neutral `ReviewContext` (DECISION-7f376d09). On 2026-12-26 Grode replaced codeatlas (DECISION-1f1dad99): T-34 builds the graph with the locked Grode library and renames the T-31 column `codeatlas_version` to `grode_version`; T-35 is `GrodeRetriever`. Grode must first provide an index entry point that includes tests, a public query API and a tag to lock. The codeatlas spike stays in `docs/spikes/` as history.
 
 ### T-31 - Add the code graph cache to the schema
 
 - Risk: **medium** | Depends on: T-02 | Requirements: FR-25, FR-27, FR-35, AC-1
-- Outcome: add the code graph cache and the review context column to the schema (follow-up to T-02): schema.sql gets a new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21) and a nullable reviews.context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context; app.db lists code_graphs among the expected tables. code_chunks, the vector and vectorscale extensions, apply_schema(conn, dimensions) and the embedding-dimension startup check stay unchanged (dormant for the RAG phase, DECISION-e2c20be7).
+- Outcome: add the code graph cache and the review context column to the schema (follow-up to T-02): schema.sql gets a new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21) and a nullable reviews.context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context; app.db lists code_graphs among the expected tables. code_chunks, the vector and vectorscale extensions, apply_schema(conn, dimensions) and the embedding-dimension startup check stay unchanged (dormant for the RAG phase, DECISION-e2c20be7)
 - Automated gate `schema`: `docker compose up -d --wait db redis && uv run pytest tests/test_schema.py -q`
 - Manual check:
   - `docker compose up -d db redis && uv run python -m app.db (run twice)` -> extensions timescaledb, vector, vectorscale; tables agent_events, code_chunks, code_graphs, findings, hitl_decisions, reviews; hypertable and retention policy; the dimension check passes; the second run passes
@@ -151,7 +151,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-33 - Remove push handling from the webhook
 
 - Risk: **medium** | Depends on: T-07 | Requirements: FR-1, FR-4, FR-19, AC-17
-- Outcome: remove push handling from the webhook (follow-up to T-07): route() handles merge_request only; a Push Hook to any branch is acknowledged with 200 and enqueues nothing; the index job, tests/fixtures/push.json and the Push Hook header logic of the dev helper go; a test sends an inline signed push payload and sees it ignored; docs/gitlab-setup.md asks only for Merge request events; the Postman push request is removed or turned into an 'ignored' check; signature verification is untouched.
+- Outcome: remove push handling from the webhook (follow-up to T-07): route() handles merge_request only; a Push Hook to any branch is acknowledged with 200 and enqueues nothing; the index job, tests/fixtures/push.json and the Push Hook header logic of the dev helper go; a test sends an inline signed push payload and sees it ignored; docs/gitlab-setup.md asks only for Merge request events; the Postman push request is removed or turned into an 'ignored' check; signature verification is untouched
 - Automated gate `webhook`: `uv run pytest tests/test_webhook.py -q`
 - Manual check:
   - `uv run fastapi dev app/api.py, then uv run python -m app.webhook send tests/fixtures/mr_open.json` -> HTTP 200 and one review job in Redis
@@ -160,24 +160,33 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-34 - Graph of a commit
 
 - Risk: **high** | Depends on: T-08, T-31 | Requirements: FR-18, FR-20, FR-35, FR-36, FR-37, NFR-6, AC-35, AC-37
-- Outcome: graph of a commit: GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; codeatlas index --include-tests with CODEATLAS_TIMEOUT_SECONDS (killed on expiry) and a codeatlas.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the codeatlas version; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers codeatlas_version() and a capability probe for batch queries (codeatlas spec 132) used by T-35 and the worker startup check, and delete_graphs_older_than(days) for the T-21 cleanup; settings CODEATLAS_VERSION, CODEATLAS_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests use the locally installed codeatlas, no network.
-- Automated gate `codegraph`: `docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py -q`
+- Outcome: graph of a commit with Grode (DECISION-1f1dad99): Grode added to pyproject.toml as a git dependency on its GitLab/GitHub repository, locked to one commit in uv.lock; GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; grode.index(root, out, include_tests=True, workers=1) runs in a spawned child process with GRODE_TIMEOUT_SECONDS (the child is killed on expiry) and its run report gives nodes, edges and file errors; a grode.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the Grode version (locked commit + GRAPH_SCHEMA_VERSION); the T-31 column codeatlas_version is renamed grode_version idempotently in schema.sql; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers grode_version() (also printed by the CLI and used by T-25) and delete_graphs_older_than(days) for the T-21 cleanup; settings GRODE_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests index it with the locked Grode, no network
+- Automated gate `codegraph`: `docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py tests/test_schema.py -q`
 - Manual check:
-  - `uv run python -m app.codegraph build <project> <sha> against a real project` -> archive size and download time, index time, nodes and edges, codeatlas version, stored gzip size
+  - `uv run python -m app.codegraph build <project> <sha> against a real project` -> archive size and download time, index time, nodes and edges, Grode version, stored gzip size
   - `the same command again` -> 'cache hit', no download
-  - `CODEATLAS_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha>` -> timeout reported, nothing stored, temporary directory gone
-  - `uv run python -m app.events tail` -> gitlab.call (archive) and codeatlas.index events with latency
+  - `GRODE_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha>` -> timeout reported, nothing stored, temporary directory gone
+  - `uv run python -m app.events tail` -> gitlab.call (archive) and grode.index events with latency
 
 ### T-35 - Review context from the graph
 
-- Risk: **medium** | Depends on: T-34 | Requirements: FR-17, FR-33, FR-34, FR-37, AC-12, AC-33, AC-34
-- Outcome: review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members; non-Java files map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; build_review_context(project, diff_refs, diff) gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording (entry-point tags when codeatlas provides them); all queries in one codeatlas batch call per graph when supported, otherwise one process per graph that loads it once; MAX_CONTEXT_TOKENS cap (full context in diff order, the rest by signature only, a capped note); a graph build or query failure gives diff-only context with a 'graph context unavailable' note; one codeatlas.query event per batch; JSON-serialisable sections for the review state; settings in config and .env.example; '--json' writes the context for the specialist CLIs.
+- Risk: **medium** | Depends on: T-34, T-36 | Requirements: FR-17, FR-33, FR-34, FR-37, AC-12, AC-33, AC-34
+- Outcome: review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members (Grode synthetic); files Grode does not index (YAML, properties, Gradle, SQL) map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; GrodeRetriever.retrieve(project_id, diff_refs, diffs), the first ContextRetriever (T-36), returns a ReviewContext that gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording naming the Grode role tag (controller, scheduled, bean, middleware, aspect) when there is one, and a 'callers may be incomplete' note when Grode has unresolved call sites that may reach the method; queries in-process through Grode's public query API, each graph loaded once per review, one grode.query event per graph; the MAX_CONTEXT_TOKENS cap through ReviewContext.cap() (T-36); storage form ReviewContext.to_json(); T-35 alone owns the fallback: a graph build or query failure gives diff-only context with a 'graph context unavailable' note; the codeatlas wording in app/review_context.py docstrings becomes retriever-neutral; settings in config and .env.example; '--json' writes the context for the specialist CLIs
 - Automated gate `context`: `docker compose up -d --wait db redis && uv run pytest tests/test_context.py tests/test_config.py -q`
 - Manual check:
   - `uv run python -m app.context <project> <iid> against a real MR` -> changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap
-  - `MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid>` -> capped, remaining methods by signature only
+  - `MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid>` -> capped, remaining methods by title only
   - `the same command again` -> graphs from the cache, no download
-  - `uv run python -m app.events tail` -> at most one codeatlas.query event per graph
+  - `uv run python -m app.events tail` -> at most one grode.query event per graph
+
+### T-36 - Retriever-neutral review context
+
+- Risk: **low** | Depends on: T-01 | Requirements: FR-10, FR-34, AC-34
+- Outcome: context retriever contract (DECISION-7f376d09): ContextItem(kind, title, text) and ReviewContext(items, capped, source) dataclasses; ReviewContext.render() gives the delimited untrusted-data text the specialists receive, one section per item with its kind and title; ReviewContext.cap(max_tokens) keeps items in order up to the limit, lists the rest by title only and sets capped; to_json()/from_json() for storage in reviews.context; ContextRetriever Protocol with async retrieve(project_id, diff_refs, diffs) -> ReviewContext. No registry, factory or setting to choose a retriever until a second implementation exists
+- Automated gate `review_context`: `uv run pytest tests/test_review_context.py -q`
+- Manual check:
+  - `uv run python -m app.review_context demo` -> a sample ReviewContext rendered as the specialists see it
+  - `uv run python -m app.review_context demo --max-tokens 50` -> capped=true and the remaining items listed by title
 
 ## M5 - Specialists and aggregator
 
@@ -187,8 +196,8 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 
 ### T-11 - Finding schema and shared runner
 
-- Risk: **medium** | Depends on: T-05, T-06 | Requirements: FR-10, FR-11, NFR-5, AC-27
-- Outcome: shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, context) masks input (through Models), wraps the diff and the review context (graph sections, FR-34) as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt.
+- Risk: **medium** | Depends on: T-05, T-06, T-36 | Requirements: FR-10, FR-11, NFR-5, AC-27
+- Outcome: shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, context: ReviewContext (T-36)) masks input (through Models), wraps the diff and context.render() as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt
 - Automated gate `runner`: `docker compose up -d --wait db redis && uv run pytest tests/test_specialist_runner.py -q`
 - Manual check:
   - `uv run python -m app.specialists.runner tests/fixtures/sample.diff` -> validated findings as JSON from the real model
@@ -196,8 +205,8 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 
 ### T-12 - Graph state
 
-- Risk: **medium** | Depends on: T-01 | Requirements: FR-6, FR-11
-- Outcome: graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (graph sections, FR-34), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph.
+- Risk: **medium** | Depends on: T-01, T-36 | Requirements: FR-6, FR-11
+- Outcome: graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (ReviewContext, T-36), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph
 - Automated gate `state`: `uv run pytest tests/test_state.py -q`
 - Manual check:
   - `uv run python -m app.state` -> stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true
@@ -205,7 +214,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-13 - Security specialist and prompt
 
 - Risk: **medium** | Depends on: T-11, T-12 | Requirements: FR-10, FR-11, NFR-5
-- Outcome: security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json').
+- Outcome: security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json')
 - Automated gate `security`: `docker compose up -d --wait db redis && uv run pytest tests/test_specialist_security.py -q`
 - Manual check:
   - `uv run python -m app.specialists.security eval/golden/security-sql-injection.diff [--context <file>]` -> findings table (severity, category, file:lines, summary, confidence); the planted issue is found
@@ -213,7 +222,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-14 - Quality specialist and prompt
 
 - Risk: **medium** | Depends on: T-11, T-12 | Requirements: FR-10, FR-11, NFR-5
-- Outcome: quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json').
+- Outcome: quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json')
 - Automated gate `quality`: `docker compose up -d --wait db redis && uv run pytest tests/test_specialist_quality.py -q`
 - Manual check:
   - `uv run python -m app.specialists.quality eval/golden/quality-off-by-one.diff [--context <file>]` -> findings table (severity, category, file:lines, summary, confidence); the planted issue is found
@@ -221,7 +230,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-15 - Tests specialist and prompt
 
 - Risk: **medium** | Depends on: T-11, T-12 | Requirements: FR-10, FR-11, NFR-5
-- Outcome: tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code; uses the covering tests in the context as evidence for missing-test and weak-test) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json').
+- Outcome: tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code; uses the covering tests in the context as evidence for missing-test and weak-test) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json')
 - Automated gate `tests`: `docker compose up -d --wait db redis && uv run pytest tests/test_specialist_tests.py -q`
 - Manual check:
   - `uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff [--context <file>]` -> findings table (severity, category, file:lines, summary, confidence); the planted issue is found
@@ -229,7 +238,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-16 - Docs specialist and prompt
 
 - Risk: **medium** | Depends on: T-11, T-12 | Requirements: FR-10, FR-11, NFR-5
-- Outcome: docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json').
+- Outcome: docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json')
 - Automated gate `docs`: `docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q`
 - Manual check:
   - `uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff [--context <file>]` -> findings table (severity, category, file:lines, summary, confidence); the planted issue is found
@@ -261,7 +270,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-19 - Review graph wiring
 
 - Risk: **medium** | Depends on: T-08, T-35, T-13, T-14, T-15, T-16, T-17, T-18 | Requirements: FR-6, FR-11, AC-4, AC-5, AC-6, FR-17, FR-34, FR-37, AC-34, AC-37
-- Outcome: review graph wiring: fetch_mr -> build_context (graph review context from T-35 for head_sha and base_sha, stored in reviews.context; diff-only context when the graph is unavailable) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'.
+- Outcome: review graph wiring: fetch_mr -> build_context (GrodeRetriever from T-35 for head_sha and base_sha, its ReviewContext stored in reviews.context via to_json(); the diff-only fallback is T-35's) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'
 - Automated gate `graph`: `docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q`
 - Manual check:
   - `uv run python -m app.graph <project> <iid> against a real test MR` -> per-node progress, final findings and state pending_approval
@@ -271,23 +280,22 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-20 - Review gates (size, budget, HITL, supersede)
 
 - Risk: **high** | Depends on: T-19 | Requirements: FR-8, FR-13, FR-14, FR-22, FR-28, AC-7, AC-9, AC-10, AC-14, AC-20
-- Outcome: review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no codeatlas run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews.
+- Outcome: review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews
 - Automated gate `gates`: `docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py -q`
 - Manual check:
-  - `MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid>` -> skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or codeatlas events
+  - `MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid>` -> skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events
   - `DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid>` -> budget_exceeded and one note on the MR
   - `AUTO_PUBLISH=true on a clean MR` -> state approved; with a CRITICAL finding it stays pending_approval
   - `new commit on the MR, then app.graph again` -> reviews list shows the older review as superseded
 
 ### T-21 - ARQ worker
 
-- Risk: **medium** | Depends on: T-07, T-20 | Requirements: FR-4, FR-27, FR-29, NFR-6, AC-18, AC-23, AC-24, FR-35, FR-36, AC-36
-- Outcome: ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models, codeatlas on PATH reporting CODEATLAS_VERSION via the T-34 helper, refusing to start with both versions named), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days.
+- Risk: **medium** | Depends on: T-07, T-20 | Requirements: FR-4, FR-27, FR-29, NFR-6, AC-18, AC-23, AC-24, FR-35, FR-36
+- Outcome: ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days
 - Automated gate `worker`: `docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q`
 - Manual check:
   - `uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send)` -> the worker picks up the job; reviews list shows a new review in pending_approval with no manual step
   - `restart the worker during a review` -> the review completes after the restart
-  - `CODEATLAS_VERSION=0.0.0 uv run arq app.worker.WorkerSettings` -> refuses to start, naming the expected and the installed version
 
 ## M7 - Approval and publication (MVP)
 
@@ -298,7 +306,7 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-22 - REST API: auth and reads
 
 - Risk: **high** | Depends on: T-21 | Requirements: FR-15, FR-21, FR-24, FR-31, NFR-3, AC-13, AC-19, AC-22
-- Outcome: REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker except the codeatlas check (the API never runs codeatlas).
+- Outcome: REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker
 - Automated gate `api-read`: `docker compose up -d --wait db redis && uv run pytest tests/test_api_read.py -q`
 - Manual check:
   - `http://localhost:8000/docs` -> Swagger UI with all read endpoints
@@ -337,18 +345,18 @@ T-09 (ingest) and T-10 (hybrid retrieval) were rejected and replaced by T-34 and
 ### T-25 - api and worker in compose
 
 - Risk: **medium** | Depends on: T-24 | Requirements: FR-25, AC-1, FR-36, AC-36
-- Outcome: Dockerfile and compose api + worker services; the image installs codeatlas at CODEATLAS_VERSION from the internal GitLab, reading it with a read token passed as a BuildKit build secret (never stored in an image layer; .env.example documents the variable name); schema re-applied on every start; stack healthy and survives restart.
+- Outcome: Dockerfile and compose api + worker services; the image installs dependencies with uv sync --locked, so Grode comes at the commit locked in uv.lock; if the Grode repository is private it is read with a token passed as a BuildKit build secret (never stored in an image layer; .env.example documents the variable name); schema re-applied on every start; stack healthy and survives restart
 - Automated gate `compose`: `docker compose up -d --build --wait db redis api worker && uv run pytest tests/test_compose.py -q`
 - Manual check:
   - `docker compose up -d --build && docker compose ps` -> all services healthy
-  - `docker compose exec worker codeatlas --version` -> the pinned version
+  - `docker compose exec worker uv run python -m app.codegraph version` -> the Grode commit locked in uv.lock
   - `curl localhost:8000/health; docker compose restart api worker` -> healthy again after the restart
   - `real MR with the whole stack running in compose` -> the review reaches pending_approval with graph context
 
 ### T-26 - Offline end-to-end and full suite
 
 - Risk: **medium** | Depends on: T-24 | Requirements: AC-3, AC-16, AC-25, NFR-8, NFR-2
-- Outcome: offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the local codeatlas, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys.
+- Outcome: offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the locked Grode, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys
 - Automated gate `e2e`: `docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q`
 - Manual check:
   - `network off; env -u OPENAI_API_KEY uv run pytest -q` -> the whole suite is green

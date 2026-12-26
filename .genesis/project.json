@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T20:46:21.922Z"
+    "updated_at": "2026-12-26T20:02:17.729Z"
   },
   "policy": {
     "ponytail": "full",
@@ -24,8 +24,8 @@
   },
   "lifecycle": {
     "phase": "build",
-    "status": "queued",
-    "active_task": null,
+    "status": "paused",
+    "active_task": "T-12",
     "blocker": null,
     "next_action": "Run the task pre-flight."
   },
@@ -34,8 +34,8 @@
     "type": "new-product",
     "started_at": "2026-12-11T20:56:15.108Z",
     "spec_check": {
-      "at": "2026-12-12T20:13:52.812Z",
-      "source_hash": "07be3b0d02adc6efb753d4cbc6cd94636a48b14358bebe0c4b77e45c15ab8856",
+      "at": "2026-12-26T20:00:27.724Z",
+      "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -123,14 +123,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-12T20:16:41.061Z",
-      "source_hash": "bcb96a2ba0140e9bc210d38c24f10e540d0123dfb406093fcea16ad472753bfa"
+      "at": "2026-12-26T20:01:23.676Z",
+      "source_hash": "e4682dd3f89dc312833ca2efd28ca065f46a90eedb63af59930481ae4348f7a1"
     },
     "plan_approval": {
       "human": "dimo.drangov",
-      "reason": "Codeatlas graph context; embeddings dormant for a later RAG phase; push ignored; T-36 ContextRetriever (approved by the human 2026-12-12)",
-      "at": "2026-12-12T20:20:20.080Z",
-      "source_hash": "bcb96a2ba0140e9bc210d38c24f10e540d0123dfb406093fcea16ad472753bfa"
+      "reason": "Grode library replaces codeatlas (DECISION-1f1dad99); T-34 waits for Grode T-126, a tag and the synthetic flag",
+      "at": "2026-12-26T20:02:06.515Z",
+      "source_hash": "e4682dd3f89dc312833ca2efd28ca065f46a90eedb63af59930481ae4348f7a1"
     }
   },
   "artifacts": [
@@ -224,12 +224,12 @@
         "NFR-8",
         "NFR-9"
       ],
-      "source_hash": "07be3b0d02adc6efb753d4cbc6cd94636a48b14358bebe0c4b77e45c15ab8856",
+      "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf",
       "approval": {
         "human": "dimo.drangov",
-        "reason": "Reviewed SPEC changes: embedding stack kept dormant for a later RAG phase, ingest/retrieval/push reindex deferred, push ignored now (DECISION-e2c20be7)",
-        "at": "2026-12-12T20:16:40.224Z",
-        "source_hash": "07be3b0d02adc6efb753d4cbc6cd94636a48b14358bebe0c4b77e45c15ab8856"
+        "reason": "Grode library replaces codeatlas for the code graph (DECISION-1f1dad99); Grode prerequisites T-125/T-126 plus synthetic flag",
+        "at": "2026-12-26T20:01:05.185Z",
+        "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf"
       }
     }
   ],
@@ -570,6 +570,16 @@
       "recorded_at": "2026-12-12T20:13:52.130Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-1f1dad99",
+      "title": "Grode library replaces codeatlas for the code graph",
+      "text": "Supersedes the codeatlas part of DECISION-e2c20be7; its embedding part stands (stack dormant until the RAG phase, push ignored). Review context comes from Grode graphs of the MR head_sha and base_sha instead of codeatlas. Grode is our own Python 3.14 library, declared in pyproject.toml as a git dependency on its GitLab/GitHub repository and locked to one commit by uv.lock: no CODEATLAS_VERSION, no external binary, no startup version check, no separate install step in the image (a read token as a BuildKit build secret only if the repository is private). Graph build: the archive is extracted as before and the Grode indexer (test sources included) runs in a separate process with GRODE_TIMEOUT_SECONDS and is killed on expiry; queries run in-process through Grode's public Python query API, each graph loaded at most once per review, one grode.query event per graph, so the codeatlas batch-query probe (spec 132) and the one-process-per-graph fallback are dropped. Cache key version in code_graphs = locked Grode commit + GRAPH_SCHEMA_VERSION (the package version 0.1.0 does not change during development); the T-31 column codeatlas_version is renamed grode_version in T-34. Framework-invoked wording uses Grode role tags (controller, scheduled, bean, middleware, aspect); unresolved call sites give a 'callers may be incomplete' note. ContextRetriever (DECISION-7f376d09) is unchanged; GrodeRetriever replaces CodeatlasRetriever in T-35, which also uses ReviewContext.cap()/to_json() and alone owns the diff-only fallback. Grode-side prerequisites before T-34: index entry point with include_tests (irindex/run.py calls discover(root) without it), a public query API, a git remote with a tag. Plan edits are direct project.json edits to queued tasks only (precedent DECISION-68affb21).",
+      "status": "accepted",
+      "source": "human decision 2026-12-26",
+      "recorded_at": "2026-12-26T19:34:23.881Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -659,9 +669,9 @@
           "status": "pass",
           "evidence": {
             "human": "dimo.drangov",
-            "reason": "Reviewed SPEC changes: embedding stack kept dormant for a later RAG phase, ingest/retrieval/push reindex deferred, push ignored now (DECISION-e2c20be7)",
-            "source_hash": "c03c5ee46ef0622a2abd7b576c5836aac347ae582f17c6b2354924744b8b3ba1",
-            "observed_at": "2026-12-12T20:16:40.224Z"
+            "reason": "Grode library replaces codeatlas for the code graph (DECISION-1f1dad99); Grode prerequisites T-125/T-126 plus synthetic flag",
+            "source_hash": "f00ed0361d9979af4f986a7ad7ad6f2acfa73b357c5b76b1330fbe32f7e71613",
+            "observed_at": "2026-12-26T20:01:05.185Z"
           },
           "kind": "review"
         }
@@ -672,7 +682,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-12T20:16:40.224Z"
+      "updated_at": "2026-12-26T20:01:05.185Z"
     },
     {
       "id": "T-01",
@@ -1847,7 +1857,7 @@
     {
       "id": "T-12",
       "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (ReviewContext, T-36), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true",
-      "state": "queued",
+      "state": "paused",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1893,13 +1903,60 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Start after PR for plan-grode is merged: genesis control resume . T-12",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:15.621Z",
-      "updated_at": "2026-12-12T12:00:00.000Z"
+      "updated_at": "2026-12-12T12:00:00.000Z",
+      "base_manifest": {
+        ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "cf4ea3a1522d9144174d35d9d063e3c636c60cb2cea1ea8b5e9cb58ebb2a0b85",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/api.py": "eff1f8eb0ffebe2573b574adda1faf3ae13dbdbfe75c30da2e7d6987dce99688",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/config.py": "d87e6e5c6a66315fbc80dc148e71627cc88a269da0ccbad81998c993538ed7e6",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/events.py": "5c0529a6ee9429792f4c7ce43a0374e2f291b5783a06a8c422fabfe46a5cc909",
+        "app/gitlab.py": "becaf7f831cf7e3246dd89f194ee4497657241deca0277cdeb6369f9c78c07a9",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "ffbe15ef3b34e6a3762d6e25b36478e229a8b249d8ff1a0ed7d6b5988ae6df75",
+        "app/review_context.py": "d3468b4ca9e9f7cec1006f81296c610bddfca7951196c730e9d82809a372bff7",
+        "app/schema.sql": "04ad11940c015bafea76aba3691e2f1f87ae051192103e8f38b400aa7deec9f7",
+        "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
+        "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
+        "docs/spikes/codeatlas-plan-tasks.sh": "d2007ab23a48d90d8aa817c71328fcbb306ac54ea8a17d18fab600b3b047bfe8",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "c7b1f5aa6f1fea23b15d7b09c1aadc85451186c506ebcc214747162add3dc641",
+        "pyproject.toml": "d68ac676347e06e8a5a04c37c5b292b32eb399649ceff08b0d6d59a61c2a7481",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_events.py": "5d2efafba152d977f7f42192c00dabec6c6df1707d971547f7a6bd157bca9640",
+        "tests/test_gitlab.py": "051e8a74cd0e839f76d5b1c9b8126b74768155527ab909f7c6bfbc99910b6955",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "c4f0fad9d791fa861b6660cee74212ec21d07b5789d132651717f45bf62220fe",
+        "tests/test_review_context.py": "a2dd97db174b77fd45bee864a241094f73dc803c8ef1b0460fcbd4c5a88b53aa",
+        "tests/test_schema.py": "0a1f01f376705724dc2c5c5a1975a80d940b41bfc2e926d9d775d61918d8b384",
+        "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "uv.lock": "f20456d265a7c884531ef6fa9f72368d2efa2c6e3afe3c34d0859b4249723837"
+      }
     },
     {
       "id": "T-13",
@@ -2314,7 +2371,7 @@
     },
     {
       "id": "T-19",
-      "outcome": "[M6] review graph wiring: fetch_mr -> build_context (graph review context from T-35 for head_sha and base_sha, stored in reviews.context; diff-only context when the graph is unavailable) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row, its findings and a summary of its review context (changed methods, callers) | uv run python -m app.events tail => spans and the four llm.call events with cost",
+      "outcome": "[M6] review graph wiring: fetch_mr -> build_context (GrodeRetriever from T-35 for head_sha and base_sha, its ReviewContext stored in reviews.context via to_json(); the diff-only fallback is T-35's) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row, its findings and a summary of its review context (changed methods, callers) | uv run python -m app.events tail => spans and the four llm.call events with cost",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2378,10 +2435,10 @@
         {
           "id": "graph-unavailable",
           "actor": "worker",
-          "scope": "fake codeatlas that fails",
+          "scope": "Grode build that fails",
           "environment": "compose-db + fakes",
           "duration": "one review",
-          "observable": "review completes with diff-only context; codeatlas event with error outcome",
+          "observable": "review completes with diff-only context; grode event with error outcome",
           "gate": "graph"
         },
         {
@@ -2422,7 +2479,7 @@
     },
     {
       "id": "T-20",
-      "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no codeatlas run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or codeatlas events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded",
+      "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2455,7 +2512,7 @@
           "scope": "diff of MAX_DIFF_LINES+1 lines",
           "environment": "compose-db",
           "duration": "one review",
-          "observable": "zero llm.call, archive download and codeatlas events, skipped_too_large, one note",
+          "observable": "zero llm.call, archive download and grode events, skipped_too_large, one note",
           "gate": "gates"
         },
         {
@@ -2514,7 +2571,7 @@
     },
     {
       "id": "T-21",
-      "outcome": "[M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models, codeatlas on PATH reporting CODEATLAS_VERSION via the T-34 helper, refusing to start with both versions named), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart | CODEATLAS_VERSION=0.0.0 uv run arq app.worker.WorkerSettings => refuses to start, naming the expected and the installed version",
+      "outcome": "[M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2535,8 +2592,7 @@
         "AC-23",
         "AC-24",
         "FR-35",
-        "FR-36",
-        "AC-36"
+        "FR-36"
       ],
       "inputs": [],
       "environment": [],
@@ -2557,15 +2613,6 @@
           "environment": "compose-db",
           "duration": "one cleanup",
           "observable": "old reviews/findings/decisions/checkpoints/events/cached graphs gone; new remain",
-          "gate": "worker"
-        },
-        {
-          "id": "codeatlas-version",
-          "actor": "operator",
-          "scope": "codeatlas missing or at another version",
-          "environment": "compose-db",
-          "duration": "one startup",
-          "observable": "worker refuses to start naming expected and found version",
           "gate": "worker"
         }
       ],
@@ -2597,7 +2644,7 @@
     },
     {
       "id": "T-22",
-      "outcome": "[M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker except the codeatlas check (the API never runs codeatlas). MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H \"Authorization: Bearer $MY_TOKEN\" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403",
+      "outcome": "[M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H \"Authorization: Bearer $MY_TOKEN\" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -2856,7 +2903,7 @@
     },
     {
       "id": "T-25",
-      "outcome": "[M8] Dockerfile and compose api + worker services; the image installs codeatlas at CODEATLAS_VERSION from the internal GitLab, reading it with a read token passed as a BuildKit build secret (never stored in an image layer; .env.example documents the variable name); schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | docker compose exec worker codeatlas --version => the pinned version | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval with graph context",
+      "outcome": "[M8] Dockerfile and compose api + worker services; the image installs dependencies with uv sync --locked, so Grode comes at the commit locked in uv.lock; if the Grode repository is private it is read with a token passed as a BuildKit build secret (never stored in an image layer; .env.example documents the variable name); schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | docker compose exec worker uv run python -m app.codegraph version => the Grode commit locked in uv.lock | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval with graph context",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -2889,12 +2936,12 @@
           "gate": "compose"
         },
         {
-          "id": "codeatlas-in-image",
+          "id": "grode-in-image",
           "actor": "operator",
           "scope": "built worker image",
           "environment": "compose",
           "duration": "one build",
-          "observable": "codeatlas --version in the worker container reports CODEATLAS_VERSION; no token in image history",
+          "observable": "Grode imports in the worker container and reports the locked commit; no token in image history or filesystem",
           "gate": "compose"
         }
       ],
@@ -2926,7 +2973,7 @@
     },
     {
       "id": "T-26",
-      "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the local codeatlas, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point the chat base_url at it and run app.graph => the fake server log shows every request",
+      "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the locked Grode, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point the chat base_url at it and run app.graph => the fake server log shows every request",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -3498,18 +3545,23 @@
     },
     {
       "id": "T-34",
-      "outcome": "[M4] graph of a commit: GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; codeatlas index --include-tests with CODEATLAS_TIMEOUT_SECONDS (killed on expiry) and a codeatlas.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the codeatlas version; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers codeatlas_version() and a capability probe for batch queries (codeatlas spec 132) used by T-35 and the worker startup check, and delete_graphs_older_than(days) for the T-21 cleanup; settings CODEATLAS_VERSION, CODEATLAS_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests use the locally installed codeatlas, no network. MANUAL CHECK: uv run python -m app.codegraph build <project> <sha> against a real project => archive size and download time, index time, nodes and edges, codeatlas version, stored gzip size | the same command again => 'cache hit', no download | CODEATLAS_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha> => timeout reported, nothing stored, temporary directory gone | uv run python -m app.events tail => gitlab.call (archive) and codeatlas.index events with latency",
+      "outcome": "[M4] graph of a commit with Grode (DECISION-1f1dad99): Grode added to pyproject.toml as a git dependency on its GitLab/GitHub repository, locked to one commit in uv.lock; GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; grode.index(root, out, include_tests=True, workers=1) runs in a spawned child process with GRODE_TIMEOUT_SECONDS (the child is killed on expiry) and its run report gives nodes, edges and file errors; a grode.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the Grode version (locked commit + GRAPH_SCHEMA_VERSION); the T-31 column codeatlas_version is renamed grode_version idempotently in schema.sql; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers grode_version() (also printed by the CLI and used by T-25) and delete_graphs_older_than(days) for the T-21 cleanup; settings GRODE_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests index it with the locked Grode, no network. MANUAL CHECK: uv run python -m app.codegraph build <project> <sha> against a real project => archive size and download time, index time, nodes and edges, Grode version, stored gzip size | the same command again => 'cache hit', no download | GRODE_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha> => timeout reported, nothing stored, temporary directory gone | uv run python -m app.events tail => gitlab.call (archive) and grode.index events with latency",
       "state": "queued",
       "risk": "high",
       "owner": null,
       "scope": [
+        "pyproject.toml",
+        "uv.lock",
         "app/codegraph.py",
         "app/gitlab.py",
         "app/config.py",
+        "app/schema.sql",
+        "app/db.py",
         ".env.example",
         "tests/test_codegraph.py",
         "tests/test_gitlab.py",
         "tests/test_config.py",
+        "tests/test_schema.py",
         "tests/fakes.py",
         "tests/fixtures/java_repo"
       ],
@@ -3534,9 +3586,9 @@
           "id": "cache-hit",
           "actor": "worker",
           "scope": "same project and sha built twice",
-          "environment": "compose-db + fake GitLab + local codeatlas",
+          "environment": "compose-db + fake GitLab + locked Grode",
           "duration": "two builds",
-          "observable": "one archive download and one codeatlas.index event; one code_graphs row with the version",
+          "observable": "one archive download and one grode.index event; one code_graphs row with the Grode version",
           "gate": "codegraph"
         },
         {
@@ -3549,12 +3601,12 @@
           "gate": "codegraph"
         },
         {
-          "id": "codeatlas-timeout",
+          "id": "grode-timeout",
           "actor": "worker",
-          "scope": "fake codeatlas that sleeps past CODEATLAS_TIMEOUT_SECONDS",
+          "scope": "Grode build that runs past GRODE_TIMEOUT_SECONDS (a stub indexer that sleeps)",
           "environment": "compose-db",
           "duration": "one build",
-          "observable": "process killed; codeatlas.index event with outcome timeout; nothing stored",
+          "observable": "process killed; grode.index event with outcome timeout; nothing stored",
           "gate": "codegraph"
         }
       ],
@@ -3562,7 +3614,7 @@
         {
           "id": "codegraph",
           "kind": "command",
-          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py -q",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py tests/test_schema.py -q",
           "mandatory": true,
           "status": "pending",
           "evidence": null
@@ -3632,7 +3684,7 @@
     },
     {
       "id": "T-35",
-      "outcome": "[M4] review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members; non-Java files map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; CodeatlasRetriever.retrieve(project_id, diff_refs, diffs), the first ContextRetriever (T-36), returns a ReviewContext that gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording (entry-point tags when codeatlas provides them); all queries in one codeatlas batch call per graph when supported, otherwise one process per graph that loads it once; MAX_CONTEXT_TOKENS cap (full context in diff order, the rest by signature only, a capped note); a graph build or query failure gives diff-only context with a 'graph context unavailable' note; one codeatlas.query event per batch; JSON-serialisable sections for the review state; settings in config and .env.example; '--json' writes the context for the specialist CLIs. MANUAL CHECK: uv run python -m app.context <project> <iid> against a real MR => changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap | MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid> => capped, remaining methods by signature only | the same command again => graphs from the cache, no download | uv run python -m app.events tail => at most one codeatlas.query event per graph",
+      "outcome": "[M4] review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members (Grode synthetic); files Grode does not index (YAML, properties, Gradle, SQL) map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; GrodeRetriever.retrieve(project_id, diff_refs, diffs), the first ContextRetriever (T-36), returns a ReviewContext that gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording naming the Grode role tag (controller, scheduled, bean, middleware, aspect) when there is one, and a 'callers may be incomplete' note when Grode has unresolved call sites that may reach the method; queries in-process through Grode's public query API, each graph loaded once per review, one grode.query event per graph; the MAX_CONTEXT_TOKENS cap through ReviewContext.cap() (T-36); storage form ReviewContext.to_json(); T-35 alone owns the fallback: a graph build or query failure gives diff-only context with a 'graph context unavailable' note; the codeatlas wording in app/review_context.py docstrings becomes retriever-neutral; settings in config and .env.example; '--json' writes the context for the specialist CLIs. MANUAL CHECK: uv run python -m app.context <project> <iid> against a real MR => changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap | MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid> => capped, remaining methods by title only | the same command again => graphs from the cache, no download | uv run python -m app.events tail => at most one grode.query event per graph",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -3642,7 +3694,8 @@
         ".env.example",
         "tests/test_context.py",
         "tests/test_config.py",
-        "tests/fixtures/java_repo"
+        "tests/fixtures/java_repo",
+        "app/review_context.py"
       ],
       "dependencies": [
         "T-34",
@@ -3664,7 +3717,7 @@
           "id": "diff-to-methods",
           "actor": "worker",
           "scope": "fixture MR touching Java methods, a Lombok class and a YAML file",
-          "environment": "compose-db + fake GitLab + local codeatlas",
+          "environment": "compose-db + fake GitLab + locked Grode",
           "duration": "one context build",
           "observable": "modified/added/deleted classified by span; no implicit constructor; YAML maps to no method",
           "gate": "context"
@@ -3673,7 +3726,7 @@
           "id": "deleted-callers",
           "actor": "worker",
           "scope": "fixture deleting dead code and a negative-control deletion with live callers",
-          "environment": "compose-db + local codeatlas",
+          "environment": "compose-db + locked Grode",
           "duration": "one context build each",
           "observable": "no surviving callers for dead code; at least one for the control; covering test listed for a modified method",
           "gate": "context"
@@ -3682,9 +3735,9 @@
           "id": "context-cap",
           "actor": "worker",
           "scope": "small MAX_CONTEXT_TOKENS",
-          "environment": "compose-db + local codeatlas",
+          "environment": "compose-db + locked Grode",
           "duration": "one context build",
-          "observable": "context under the cap, rest by signature, capped note; at most one codeatlas query process per graph",
+          "observable": "context under the cap, rest by title, capped note; one grode.query event per graph",
           "gate": "context"
         }
       ],
@@ -4066,6 +4119,15 @@
       "at": "2026-12-12T20:46:21.147Z",
       "action": "requeue",
       "task": "T-11",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "4416f71d-a67b-43a4-88ff-a0c86926e06e",
+      "at": "2026-12-26T20:02:16.791Z",
+      "action": "pause",
+      "task": "T-12",
       "human": null,
       "reason": null,
       "revision": null
@@ -4486,13 +4548,13 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T20:46:21.836Z",
+    "at": "2026-12-26T20:02:17.645Z",
     "revision": {
-      "commit": "afe14b7517037a7e5d7f69c9a31c08ec16844b8b",
+      "commit": "7a871dae2fc082f6a44377fe133463e1facc6c2c",
       "dirty": true,
-      "source_hash": "e31018eb4820326596d002e18f5983bc3ef2aad4c91edd59ce7af8ec5aea0508"
+      "source_hash": "22ca078fd23ab6466340c91155afe53c47a0042b6a34eff22193896a05c488cd"
     },
-    "active_task": null,
+    "active_task": "T-12",
     "next_action": "Run the task pre-flight."
   },
   "legacy": null
