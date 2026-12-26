@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-26T20:00:28.587Z"
+    "updated_at": "2026-12-26T20:01:24.534Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "specification",
+    "phase": "planning",
     "status": "active",
-    "active_task": "SPEC-1",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "next_action": "Create requirement-linked implementation tasks with executable gates, then run genesis plan check."
   },
   "commands": {},
   "workflow": {
@@ -123,8 +123,8 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-12T20:16:41.061Z",
-      "source_hash": "bcb96a2ba0140e9bc210d38c24f10e540d0123dfb406093fcea16ad472753bfa"
+      "at": "2026-12-26T20:01:23.676Z",
+      "source_hash": "e4682dd3f89dc312833ca2efd28ca065f46a90eedb63af59930481ae4348f7a1"
     },
     "plan_approval": null
   },
@@ -133,7 +133,7 @@
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "checked",
+      "status": "approved",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -220,7 +220,12 @@
         "NFR-9"
       ],
       "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf",
-      "approval": null
+      "approval": {
+        "human": "dimo.drangov",
+        "reason": "Grode library replaces codeatlas for the code graph (DECISION-1f1dad99); Grode prerequisites T-125/T-126 plus synthetic flag",
+        "at": "2026-12-26T20:01:05.185Z",
+        "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf"
+      }
     }
   ],
   "assumptions": [
@@ -643,7 +648,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -656,8 +661,13 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null,
+          "status": "pass",
+          "evidence": {
+            "human": "dimo.drangov",
+            "reason": "Grode library replaces codeatlas for the code graph (DECISION-1f1dad99); Grode prerequisites T-125/T-126 plus synthetic flag",
+            "source_hash": "f00ed0361d9979af4f986a7ad7ad6f2acfa73b357c5b76b1330fbe32f7e71613",
+            "observed_at": "2026-12-26T20:01:05.185Z"
+          },
           "kind": "review"
         }
       ],
@@ -667,7 +677,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-26T20:00:27.728Z"
+      "updated_at": "2026-12-26T20:01:05.185Z"
     },
     {
       "id": "T-01",
@@ -3483,7 +3493,7 @@
     },
     {
       "id": "T-34",
-      "outcome": "[M4] graph of a commit with Grode (DECISION-1f1dad99): Grode added to pyproject.toml as a git dependency on its GitLab/GitHub repository, locked to one commit in uv.lock; GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; grode.index(root, out, include_tests=True, workers=1) runs in a spawned child process with GRODE_TIMEOUT_SECONDS (the child is killed on expiry) and its run report gives nodes, edges and file errors and a grode.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the Grode version (locked commit + GRAPH_SCHEMA_VERSION); the T-31 column codeatlas_version is renamed grode_version idempotently in schema.sql; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers grode_version() (also printed by the CLI and used by T-25) and delete_graphs_older_than(days) for the T-21 cleanup; settings GRODE_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests index it with the locked Grode, no network. MANUAL CHECK: uv run python -m app.codegraph build <project> <sha> against a real project => archive size and download time, index time, nodes and edges, Grode version, stored gzip size | the same command again => 'cache hit', no download | GRODE_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha> => timeout reported, nothing stored, temporary directory gone | uv run python -m app.events tail => gitlab.call (archive) and grode.index events with latency",
+      "outcome": "[M4] graph of a commit with Grode (DECISION-1f1dad99): Grode added to pyproject.toml as a git dependency on its GitLab/GitHub repository, locked to one commit in uv.lock; GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; grode.index(root, out, include_tests=True, workers=1) runs in a spawned child process with GRODE_TIMEOUT_SECONDS (the child is killed on expiry) and its run report gives nodes, edges and file errors; a grode.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the Grode version (locked commit + GRAPH_SCHEMA_VERSION); the T-31 column codeatlas_version is renamed grode_version idempotently in schema.sql; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers grode_version() (also printed by the CLI and used by T-25) and delete_graphs_older_than(days) for the T-21 cleanup; settings GRODE_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests index it with the locked Grode, no network. MANUAL CHECK: uv run python -m app.codegraph build <project> <sha> against a real project => archive size and download time, index time, nodes and edges, Grode version, stored gzip size | the same command again => 'cache hit', no download | GRODE_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha> => timeout reported, nothing stored, temporary directory gone | uv run python -m app.events tail => gitlab.call (archive) and grode.index events with latency",
       "state": "queued",
       "risk": "high",
       "owner": null,
@@ -3622,7 +3632,7 @@
     },
     {
       "id": "T-35",
-      "outcome": "[M4] review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members (Grode synthetic); non-Java files map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; GrodeRetriever.retrieve(project_id, diff_refs, diffs), the first ContextRetriever (T-36), returns a ReviewContext that gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording naming the Grode role tag (controller, scheduled, bean, middleware, aspect) when there is one, and a 'callers may be incomplete' note when Grode has unresolved call sites that may reach the method; queries in-process through Grode's public query API, each graph loaded once per review, one grode.query event per graph; the MAX_CONTEXT_TOKENS cap through ReviewContext.cap() (T-36); storage form ReviewContext.to_json(); T-35 alone owns the fallback: a graph build or query failure gives diff-only context with a 'graph context unavailable' note; the codeatlas wording in app/review_context.py docstrings becomes retriever-neutral; settings in config and .env.example; '--json' writes the context for the specialist CLIs. MANUAL CHECK: uv run python -m app.context <project> <iid> against a real MR => changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap | MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid> => capped, remaining methods by title only | the same command again => graphs from the cache, no download | uv run python -m app.events tail => at most one grode.query event per graph",
+      "outcome": "[M4] review context: map_diff(diff, head graph, base graph) turns hunks into touched new-side and removed old-side lines and classifies methods by span as modified, added or deleted, excluding implicit and Lombok-generated members (Grode synthetic); files Grode does not index (YAML, properties, Gradle, SQL) map to no method, small ones (CONTEXT_FILE_MAX_BYTES) are read from the head snapshot; GrodeRetriever.retrieve(project_id, diff_refs, diffs), the first ContextRetriever (T-36), returns a ReviewContext that gives per changed method its source sliced by span, up to CONTEXT_MAX_CALLERS direct callers with source (callers in the diff not repeated), endpoints reaching it, I/O it reaches, covering tests, and for a deleted method the base callers that survive into head; 'no static callers; may be framework-invoked' wording naming the Grode role tag (controller, scheduled, bean, middleware, aspect) when there is one, and a 'callers may be incomplete' note when Grode has unresolved call sites that may reach the method; queries in-process through Grode's public query API, each graph loaded once per review, one grode.query event per graph; the MAX_CONTEXT_TOKENS cap through ReviewContext.cap() (T-36); storage form ReviewContext.to_json(); T-35 alone owns the fallback: a graph build or query failure gives diff-only context with a 'graph context unavailable' note; the codeatlas wording in app/review_context.py docstrings becomes retriever-neutral; settings in config and .env.example; '--json' writes the context for the specialist CLIs. MANUAL CHECK: uv run python -m app.context <project> <iid> against a real MR => changed methods (kind, file:lines) and per method callers, endpoints, I/O, covering tests and surviving base callers; framework-invoked methods labelled; token estimate against the cap | MAX_CONTEXT_TOKENS=500 uv run python -m app.context <project> <iid> => capped, remaining methods by title only | the same command again => graphs from the cache, no download | uv run python -m app.events tail => at most one grode.query event per graph",
       "state": "queued",
       "risk": "medium",
       "owner": null,
@@ -4477,14 +4487,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-26T20:00:28.503Z",
+    "at": "2026-12-26T20:01:24.456Z",
     "revision": {
-      "commit": "664f9500400bba6bfc96169e8e200dc1304e7b4e",
+      "commit": "8574ca73927c0c782cfc7193a00ea4f73476a74f",
       "dirty": true,
-      "source_hash": "f00ed0361d9979af4f986a7ad7ad6f2acfa73b357c5b76b1330fbe32f7e71613"
+      "source_hash": "22ca078fd23ab6466340c91155afe53c47a0042b6a34eff22193896a05c488cd"
     },
-    "active_task": "SPEC-1",
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "active_task": null,
+    "next_action": "Create requirement-linked implementation tasks with executable gates, then run genesis plan check."
   },
   "legacy": null
 }
