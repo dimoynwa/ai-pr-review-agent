@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-26T20:01:24.534Z"
+    "updated_at": "2026-12-26T20:02:17.729Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "planning",
-    "status": "active",
-    "active_task": null,
+    "phase": "build",
+    "status": "paused",
+    "active_task": "T-12",
     "blocker": null,
-    "next_action": "Create requirement-linked implementation tasks with executable gates, then run genesis plan check."
+    "next_action": "Run the task pre-flight."
   },
   "commands": {},
   "workflow": {
@@ -126,7 +126,12 @@
       "at": "2026-12-26T20:01:23.676Z",
       "source_hash": "e4682dd3f89dc312833ca2efd28ca065f46a90eedb63af59930481ae4348f7a1"
     },
-    "plan_approval": null
+    "plan_approval": {
+      "human": "dimo.drangov",
+      "reason": "Grode library replaces codeatlas (DECISION-1f1dad99); T-34 waits for Grode T-126, a tag and the synthetic flag",
+      "at": "2026-12-26T20:02:06.515Z",
+      "source_hash": "e4682dd3f89dc312833ca2efd28ca065f46a90eedb63af59930481ae4348f7a1"
+    }
   },
   "artifacts": [
     {
@@ -1852,7 +1857,7 @@
     {
       "id": "T-12",
       "outcome": "[M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (ReviewContext, T-36), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true",
-      "state": "queued",
+      "state": "paused",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1898,13 +1903,60 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Start after PR for plan-grode is merged: genesis control resume . T-12",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:15.621Z",
-      "updated_at": "2026-12-12T12:00:00.000Z"
+      "updated_at": "2026-12-12T12:00:00.000Z",
+      "base_manifest": {
+        ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "cf4ea3a1522d9144174d35d9d063e3c636c60cb2cea1ea8b5e9cb58ebb2a0b85",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/api.py": "eff1f8eb0ffebe2573b574adda1faf3ae13dbdbfe75c30da2e7d6987dce99688",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/config.py": "d87e6e5c6a66315fbc80dc148e71627cc88a269da0ccbad81998c993538ed7e6",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/events.py": "5c0529a6ee9429792f4c7ce43a0374e2f291b5783a06a8c422fabfe46a5cc909",
+        "app/gitlab.py": "becaf7f831cf7e3246dd89f194ee4497657241deca0277cdeb6369f9c78c07a9",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "ffbe15ef3b34e6a3762d6e25b36478e229a8b249d8ff1a0ed7d6b5988ae6df75",
+        "app/review_context.py": "d3468b4ca9e9f7cec1006f81296c610bddfca7951196c730e9d82809a372bff7",
+        "app/schema.sql": "04ad11940c015bafea76aba3691e2f1f87ae051192103e8f38b400aa7deec9f7",
+        "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
+        "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
+        "docs/spikes/codeatlas-plan-tasks.sh": "d2007ab23a48d90d8aa817c71328fcbb306ac54ea8a17d18fab600b3b047bfe8",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "c7b1f5aa6f1fea23b15d7b09c1aadc85451186c506ebcc214747162add3dc641",
+        "pyproject.toml": "d68ac676347e06e8a5a04c37c5b292b32eb399649ceff08b0d6d59a61c2a7481",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_events.py": "5d2efafba152d977f7f42192c00dabec6c6df1707d971547f7a6bd157bca9640",
+        "tests/test_gitlab.py": "051e8a74cd0e839f76d5b1c9b8126b74768155527ab909f7c6bfbc99910b6955",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "c4f0fad9d791fa861b6660cee74212ec21d07b5789d132651717f45bf62220fe",
+        "tests/test_review_context.py": "a2dd97db174b77fd45bee864a241094f73dc803c8ef1b0460fcbd4c5a88b53aa",
+        "tests/test_schema.py": "0a1f01f376705724dc2c5c5a1975a80d940b41bfc2e926d9d775d61918d8b384",
+        "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "uv.lock": "f20456d265a7c884531ef6fa9f72368d2efa2c6e3afe3c34d0859b4249723837"
+      }
     },
     {
       "id": "T-13",
@@ -4070,6 +4122,15 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "4416f71d-a67b-43a4-88ff-a0c86926e06e",
+      "at": "2026-12-26T20:02:16.791Z",
+      "action": "pause",
+      "task": "T-12",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -4487,14 +4548,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-26T20:01:24.456Z",
+    "at": "2026-12-26T20:02:17.645Z",
     "revision": {
-      "commit": "8574ca73927c0c782cfc7193a00ea4f73476a74f",
+      "commit": "7a871dae2fc082f6a44377fe133463e1facc6c2c",
       "dirty": true,
       "source_hash": "22ca078fd23ab6466340c91155afe53c47a0042b6a34eff22193896a05c488cd"
     },
-    "active_task": null,
-    "next_action": "Create requirement-linked implementation tasks with executable gates, then run genesis plan check."
+    "active_task": "T-12",
+    "next_action": "Run the task pre-flight."
   },
   "legacy": null
 }
