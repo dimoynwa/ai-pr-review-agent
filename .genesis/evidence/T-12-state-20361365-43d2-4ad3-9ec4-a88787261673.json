@@ -1,0 +1,30 @@
+{
+  "task": "T-12",
+  "gate": "state",
+  "kind": "command",
+  "attempt": "20361365-43d2-4ad3-9ec4-a88787261673",
+  "command": "uv run pytest tests/test_state.py -q",
+  "started_at": "2026-12-26T21:02:07.099Z",
+  "observed_at": "2026-12-26T21:02:09.703Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "...                                                                      [100%]\n3 passed in 0.33s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "17be6ffda7424881d7d251d1c45f45a322472138",
+    "dirty": true
+  },
+  "source_hash": "b0aa87625696f7cf319576f2b9dd8f416b848210903e115c55f034151ac3c598",
+  "before_hash": "b0aa87625696f7cf319576f2b9dd8f416b848210903e115c55f034151ac3c598",
+  "config_hash": "4d4e2d59195696338709cbda16504cc0330ba4395cbd79fa70841180d345f559",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "e6e794221f9166267ac8ff8a5e4b34b32099a1e98bea386e8b823887000bce71"
+}
