@@ -1,0 +1,30 @@
+{
+  "task": "T-36",
+  "gate": "review_context",
+  "kind": "command",
+  "attempt": "bd2844c6-378c-41c7-91be-3d2503914865",
+  "command": "uv run pytest tests/test_review_context.py -q",
+  "started_at": "2026-12-12T20:41:14.250Z",
+  "observed_at": "2026-12-12T20:41:16.359Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": ".......                                                                  [100%]\n7 passed in 0.01s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "afe14b7517037a7e5d7f69c9a31c08ec16844b8b",
+    "dirty": true
+  },
+  "source_hash": "e31018eb4820326596d002e18f5983bc3ef2aad4c91edd59ce7af8ec5aea0508",
+  "before_hash": "e31018eb4820326596d002e18f5983bc3ef2aad4c91edd59ce7af8ec5aea0508",
+  "config_hash": "4a565346b6965e238233cbcb8b1295d195e597d5f484b09a7a70a8201a5e73fc",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "3f0390c94755af034a6672bbb025250eb3cb41f8e65596c16fd36caf5bd955bc"
+}

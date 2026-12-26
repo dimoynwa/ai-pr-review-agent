@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-12T20:35:40.651Z"
+    "updated_at": "2026-12-12T20:46:21.922Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "verify",
-    "status": "ready",
+    "phase": "build",
+    "status": "queued",
     "active_task": null,
     "blocker": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-34, T-36."
+    "next_action": "Run the task pre-flight."
   },
   "commands": {},
   "workflow": {
@@ -3717,7 +3717,7 @@
     {
       "id": "T-36",
       "outcome": "[M4] context retriever contract (DECISION-7f376d09): ContextItem(kind, title, text) and ReviewContext(items, capped, source) dataclasses; ReviewContext.render() gives the delimited untrusted-data text the specialists receive, one section per item with its kind and title; ReviewContext.cap(max_tokens) keeps items in order up to the limit, lists the rest by title only and sets capped; to_json()/from_json() for storage in reviews.context; ContextRetriever Protocol with async retrieve(project_id, diff_refs, diffs) -> ReviewContext. No registry, factory or setting to choose a retriever until a second implementation exists. MANUAL CHECK: uv run python -m app.review_context demo => a sample ReviewContext rendered as the specialists see it | uv run python -m app.review_context demo --max-tokens 50 => capped=true and the remaining items listed by title",
-      "state": "queued",
+      "state": "done",
       "risk": "low",
       "owner": null,
       "scope": [
@@ -3751,8 +3751,14 @@
           "kind": "command",
           "command": "uv run pytest tests/test_review_context.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-36-review_context-bd2844c6-378c-41c7-91be-3d2503914865.json",
+            "hash": "3f0390c94755af034a6672bbb025250eb3cb41f8e65596c16fd36caf5bd955bc",
+            "source_hash": "e31018eb4820326596d002e18f5983bc3ef2aad4c91edd59ce7af8ec5aea0508",
+            "config_hash": "4a565346b6965e238233cbcb8b1295d195e597d5f484b09a7a70a8201a5e73fc",
+            "observed_at": "2026-12-12T20:41:16.359Z"
+          }
         }
       ],
       "next_action": "Run the task pre-flight.",
@@ -3761,7 +3767,52 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T19:37:05.576Z",
-      "updated_at": "2026-12-12T19:37:05.578Z"
+      "updated_at": "2026-12-12T20:46:08.205Z",
+      "base_manifest": {
+        ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "3bf54166f5db96c32fcda2af479d16d721fcbd1150027b97d170b38359e32022",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "ee7a2b2160e5df3158bc6de2d349c2ec10a4c40afe9b8764ac01bce814b683a3",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/api.py": "eff1f8eb0ffebe2573b574adda1faf3ae13dbdbfe75c30da2e7d6987dce99688",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/config.py": "d87e6e5c6a66315fbc80dc148e71627cc88a269da0ccbad81998c993538ed7e6",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/events.py": "5c0529a6ee9429792f4c7ce43a0374e2f291b5783a06a8c422fabfe46a5cc909",
+        "app/gitlab.py": "becaf7f831cf7e3246dd89f194ee4497657241deca0277cdeb6369f9c78c07a9",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "ffbe15ef3b34e6a3762d6e25b36478e229a8b249d8ff1a0ed7d6b5988ae6df75",
+        "app/schema.sql": "04ad11940c015bafea76aba3691e2f1f87ae051192103e8f38b400aa7deec9f7",
+        "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
+        "docs/spikes/codeatlas-graph-context.md": "05f7013f3fa572062389070ffcce0d350338e8d02ef329620c7316379745b067",
+        "docs/spikes/codeatlas-plan-tasks.sh": "2b2ad631ac0f65300ceaa9ade895e5b0dae05b949a315e3f67e6ff77c19d7c91",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "c7b1f5aa6f1fea23b15d7b09c1aadc85451186c506ebcc214747162add3dc641",
+        "pyproject.toml": "d68ac676347e06e8a5a04c37c5b292b32eb399649ceff08b0d6d59a61c2a7481",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_events.py": "5d2efafba152d977f7f42192c00dabec6c6df1707d971547f7a6bd157bca9640",
+        "tests/test_gitlab.py": "051e8a74cd0e839f76d5b1c9b8126b74768155527ab909f7c6bfbc99910b6955",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "c4f0fad9d791fa861b6660cee74212ec21d07b5789d132651717f45bf62220fe",
+        "tests/test_schema.py": "0a1f01f376705724dc2c5c5a1975a80d940b41bfc2e926d9d775d61918d8b384",
+        "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "uv.lock": "f20456d265a7c884531ef6fa9f72368d2efa2c6e3afe3c34d0859b4249723837"
+      }
     }
   ],
   "learning_proposals": [],
@@ -3999,6 +4050,24 @@
       "task": "T-33",
       "human": "dimo.drangov",
       "reason": "Reviewed the T-33 diff (push events ignored, push fixture and index route removed, docs and Postman updated) with its gate and manual check; approved 2026-12-12",
+      "revision": null
+    },
+    {
+      "id": "703192e5-9c3d-47d4-aeff-ef3b1a6ff46c",
+      "at": "2026-12-12T20:40:01.171Z",
+      "action": "resume",
+      "task": "T-36",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "3aba9e1b-563d-4256-8432-b9673a6df01b",
+      "at": "2026-12-12T20:46:21.147Z",
+      "action": "requeue",
+      "task": "T-11",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -4386,6 +4455,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-12T20:30:41.290Z"
+    },
+    {
+      "id": "bd2844c6-378c-41c7-91be-3d2503914865",
+      "task": "T-36",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_review_context.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 20997,
+      "child_pid": 21276,
+      "started_at": "2026-12-12T20:41:14.250Z",
+      "status": "passed",
+      "before_hash": "e31018eb4820326596d002e18f5983bc3ef2aad4c91edd59ce7af8ec5aea0508",
+      "config_hash": "4a565346b6965e238233cbcb8b1295d195e597d5f484b09a7a70a8201a5e73fc",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-12T20:41:16.359Z"
     }
   ],
   "authorizations": [],
@@ -4393,14 +4486,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-12T20:35:40.565Z",
+    "at": "2026-12-12T20:46:21.836Z",
     "revision": {
-      "commit": "0f82ac19cb0beb7ab2a6a3e8242c8ca6941ca646",
+      "commit": "afe14b7517037a7e5d7f69c9a31c08ec16844b8b",
       "dirty": true,
-      "source_hash": "6ae2fe7e60beb2206b46fda2d245e2f41bacc63467d8294aeb93220ff94c5599"
+      "source_hash": "e31018eb4820326596d002e18f5983bc3ef2aad4c91edd59ce7af8ec5aea0508"
     },
     "active_task": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-34, T-36."
+    "next_action": "Run the task pre-flight."
   },
   "legacy": null
 }
