@@ -63,7 +63,7 @@ class ReviewState(TypedDict, total=False):
 # --- Test and demo only: not the review graph (that is T-19). ---------------
 
 
-def stub_graph(fail: str | None = None):
+def __stub_graph(fail: str | None = None):
     """TEST/DEMO ONLY. Four parallel stub specialists, then a join that sets ``partial``.
 
     Used by ``tests/test_state.py`` and ``python -m app.state`` to show the
@@ -98,7 +98,7 @@ def stub_graph(fail: str | None = None):
 
 
 def main() -> int:
-    state = stub_graph(fail="docs").invoke(
+    state = __stub_graph(fail="docs").invoke(
         {"review_id": 1, "project_id": 1, "mr_iid": 1, "head_sha": "abc", "diff": "",
          "diff_refs": {}, "context": sample(), "findings": [], "failed_agents": []}
     )
