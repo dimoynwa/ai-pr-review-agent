@@ -1,5 +1,7 @@
 # Spike: codeatlas code graph instead of vector retrieval
 
+> Superseded on 2026-12-26 by DECISION-1f1dad99: the graph comes from the Grode library instead of codeatlas. The context design here (head and base graphs, method mapping by span, callers, endpoints, I/O, covering tests) still holds; the codeatlas-specific parts (CLI install, version check, batch queries) do not.
+
 Date: 2026-12-12. Status: findings for a human decision. No product code was
 changed; the throwaway spike script lived outside the repository.
 
