@@ -28,26 +28,48 @@ AGENTS = ("security", "quality", "tests", "docs")
 
 
 class ReviewState(TypedDict, total=False):
+    # Id of the row in the reviews table; also the checkpoint thread id (T-18).
     review_id: int
+    # GitLab project id of the MR.
     project_id: int
+    # MR number within the project (the iid GitLab shows, not its global id).
     mr_iid: int
+    # Commit the review is for; a newer head supersedes this review.
     head_sha: str
+    # Unified diff of the MR, as the specialists receive it.
     diff: str
+    # GitLab's base_sha, start_sha and head_sha, used to build the graph
+    # context and to position inline comments when publishing.
     diff_refs: dict[str, str]
+    # Code context around the changed methods (callers, endpoints, I/O,
+    # tests), built once by build_context and read by every specialist.
     context: ReviewContext
+    # Every finding the specialists returned; parallel branches append.
     findings: Annotated[list[dict[str, Any]], operator.add]
+    # Specialists that failed (error, timeout or invalid output); parallel
+    # branches append.
     failed_agents: Annotated[list[str], operator.add]
+    # True when at least one specialist failed; a partial review is never
+    # auto-published.
     partial: bool
+    # Findings left after the aggregator filtered and deduplicated them.
     kept_findings: list[dict[str, Any]]
+    # Mean confidence of kept_findings (1.0 when none); used by the auto-publish gate.
     overall_confidence: float
+    # Review state, for example pending_approval, skipped_too_large, failed.
     status: str
 
 
-def stub_graph(fail: str | None = None):
-    """Four parallel stub specialists, then a join that sets ``partial``.
+# --- Test and demo only: not the review graph (that is T-19). ---------------
 
-    The stub for ``fail`` raises; like a real specialist node it catches its
-    own error and records itself in ``failed_agents``.
+
+def stub_graph(fail: str | None = None):
+    """TEST/DEMO ONLY. Four parallel stub specialists, then a join that sets ``partial``.
+
+    Used by ``tests/test_state.py`` and ``python -m app.state`` to show the
+    reducers merging parallel branches. The stub for ``fail`` raises; like a
+    real specialist node it catches its own error and records itself in
+    ``failed_agents``.
     """
 
     def specialist(agent: str) -> Callable[[ReviewState], dict[str, Any]]:
