@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import re
 import sys
 from collections.abc import Sequence
@@ -75,13 +76,18 @@ async def record_event(
     cost_usd: float = 0,
     latency_ms: int | None = None,
     outcome: str | None = None,
+    detail: dict[str, object] | None = None,
 ) -> None:
-    """Append one event. There is deliberately no update or delete counterpart."""
+    """Append one event. There is deliberately no update or delete counterpart.
+
+    ``detail`` goes to the ``detail`` jsonb column, for structured extras such
+    as ``{"prompt_version": "security@1"}`` on an ``llm.call`` (FR-10).
+    """
     await conn.execute(
         "INSERT INTO agent_events"
         " (review_id, project, agent, event_type, model,"
-        "  tokens_in, tokens_out, cost_usd, latency_ms, outcome)"
-        " VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+        "  tokens_in, tokens_out, cost_usd, latency_ms, outcome, detail)"
+        " VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)",
         review_id,
         project,
         agent,
@@ -92,6 +98,7 @@ async def record_event(
         cost_usd,
         latency_ms,
         redact(outcome),
+        None if detail is None else json.dumps(detail),
     )
 
 

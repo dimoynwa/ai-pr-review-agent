@@ -168,7 +168,9 @@ class Models:
         self.settings = settings
         self.conn = conn
         self.chat_model = chat_model or build_chat_model(settings)
-        self.embeddings = embeddings or build_embeddings(settings)
+        # Built on first embed(): reviews make chat calls only (DECISION-e2c20be7),
+        # so a missing embedding key must not stop them.
+        self.embeddings = embeddings
 
     async def chat(
         self,
@@ -177,7 +179,10 @@ class Models:
         project: str,
         review_id: int | None = None,
         agent: str | None = None,
+        detail: dict[str, object] | None = None,
     ) -> AIMessage:
+        """One masked, budget-checked, recorded chat call; ``detail`` (for
+        example the prompt version) is stored on its ``llm.call`` event."""
         await require_budget(self.conn, self.settings.daily_budget_usd)
         model = self.settings.chat_model
         started = time.monotonic()
@@ -185,12 +190,12 @@ class Models:
             reply = await self.chat_model.ainvoke(mask_messages(messages))
         except Exception as exc:
             await self._record("llm.call", model, project, review_id, agent, started,
-                               outcome=f"error: {exc}")
+                               outcome=f"error: {exc}", detail=detail)
             raise
         usage = reply.usage_metadata or {}
         await self._record("llm.call", model, project, review_id, agent, started,
                            tokens_in=usage.get("input_tokens", 0),
-                           tokens_out=usage.get("output_tokens", 0))
+                           tokens_out=usage.get("output_tokens", 0), detail=detail)
         return reply
 
     async def embed(
@@ -209,6 +214,8 @@ class Models:
         tokens_in = sum(len(text) for text in texts) // 4 + len(texts)
         started = time.monotonic()
         try:
+            if self.embeddings is None:
+                self.embeddings = build_embeddings(self.settings)
             vectors = await self.embeddings.aembed_documents(texts)
         except Exception as exc:
             await self._record("embedding.call", model, project, review_id, agent, started,
@@ -239,6 +246,7 @@ class Models:
         tokens_in: int = 0,
         tokens_out: int = 0,
         outcome: str = "ok",
+        detail: dict[str, object] | None = None,
     ) -> None:
         await record_event(
             self.conn,
@@ -252,6 +260,7 @@ class Models:
             cost_usd=cost_usd(self.settings, model, tokens_in, tokens_out),
             latency_ms=round((time.monotonic() - started) * 1000),
             outcome=outcome,
+            detail=detail,
         )
 
 
