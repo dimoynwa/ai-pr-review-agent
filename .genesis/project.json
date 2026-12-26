@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-26T21:08:30.892Z"
+    "updated_at": "2026-12-26T21:09:47.237Z"
   },
   "policy": {
     "ponytail": "full",
@@ -1902,11 +1902,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T-12-state-537e40f8-fec9-4a54-a4c1-1524dd1e45f4.json",
-            "hash": "4a202cb1dc1bd9530670e7a2fcc6b8826275945d1651ba8f9c0ab6102bc58da7",
-            "source_hash": "14e2565f1bf8c90e56261175bdcfcc2e193871f9ec831d406509a131e127ed76",
+            "path": ".genesis/evidence/T-12-state-5948dfd6-16a9-4962-b6a9-3076637d73a8.json",
+            "hash": "d3ac58d819ce17e661cd4520953de29ec346066c704d3f87df91230b5923fcbd",
+            "source_hash": "327ca44e2b23267a3c0e63dee53d1b914c0707068e002c36ff811ea67f2332d8",
             "config_hash": "4d4e2d59195696338709cbda16504cc0330ba4395cbd79fa70841180d345f559",
-            "observed_at": "2026-12-26T21:08:29.851Z"
+            "observed_at": "2026-12-26T21:09:46.180Z"
           }
         },
         {
@@ -4661,6 +4661,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-26T21:08:29.851Z"
+    },
+    {
+      "id": "5948dfd6-16a9-4962-b6a9-3076637d73a8",
+      "task": "T-12",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_state.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 3317,
+      "child_pid": 3745,
+      "started_at": "2026-12-26T21:09:43.617Z",
+      "status": "passed",
+      "before_hash": "327ca44e2b23267a3c0e63dee53d1b914c0707068e002c36ff811ea67f2332d8",
+      "config_hash": "4d4e2d59195696338709cbda16504cc0330ba4395cbd79fa70841180d345f559",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-26T21:09:46.180Z"
     }
   ],
   "authorizations": [],
@@ -4668,11 +4692,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-26T21:08:30.810Z",
+    "at": "2026-12-26T21:09:47.152Z",
     "revision": {
-      "commit": "5787e9e06c73bd7a78693acc856e6c44b9671ee4",
+      "commit": "feb0d3b7635b077d6edd30b10d5880dc06387c32",
       "dirty": true,
-      "source_hash": "14e2565f1bf8c90e56261175bdcfcc2e193871f9ec831d406509a131e127ed76"
+      "source_hash": "327ca44e2b23267a3c0e63dee53d1b914c0707068e002c36ff811ea67f2332d8"
     },
     "active_task": "T-12",
     "next_action": "Start after PR for plan-grode is merged: genesis control resume . T-12"

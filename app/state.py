@@ -29,34 +29,51 @@ AGENTS = ("security", "quality", "tests", "docs")
 
 class ReviewState(TypedDict, total=False):
     # Id of the row in the reviews table; also the checkpoint thread id (T-18).
+    # Example: 42
     review_id: int
     # GitLab project id of the MR.
+    # Example: 1187
     project_id: int
     # MR number within the project (the iid GitLab shows, not its global id).
+    # Example: 909 (the "!909" in the MR URL)
     mr_iid: int
     # Commit the review is for; a newer head supersedes this review.
+    # Example: "4a441f18c4f7d36a4536fba8eb1dc76b00bf4b34"
     head_sha: str
     # Unified diff of the MR, as the specialists receive it.
+    # Example: "--- a/src/main/java/com/acme/OrderService.java\n+++ b/...\n@@ -21,3 +21,4 @@\n-    repo.save(o);\n+    repo.saveAndFlush(o);"
     diff: str
     # GitLab's base_sha, start_sha and head_sha, used to build the graph
     # context and to position inline comments when publishing.
+    # Example: {"base_sha": "9f1c2e0...", "start_sha": "9f1c2e0...", "head_sha": "4a441f1..."}
     diff_refs: dict[str, str]
     # Code context around the changed methods (callers, endpoints, I/O,
     # tests), built once by build_context and read by every specialist.
+    # Example: ReviewContext(source="grode", items=[ContextItem("caller",
+    #   "caller com.acme.OrderController#create(OrderRequest)", "orders.place(request.toOrder());")])
     context: ReviewContext
     # Every finding the specialists returned; parallel branches append.
+    # Example: [{"agent_type": "security", "category": "injection", "severity": "HIGH",
+    #   "file": "src/main/java/com/acme/OrderRepo.java", "start_line": 31, "end_line": 33,
+    #   "summary": "SQL built by string concatenation", "confidence": 0.9}]
     findings: Annotated[list[dict[str, Any]], operator.add]
     # Specialists that failed (error, timeout or invalid output); parallel
     # branches append.
+    # Example: ["docs"]
     failed_agents: Annotated[list[str], operator.add]
     # True when at least one specialist failed; a partial review is never
     # auto-published.
+    # Example: True (when failed_agents == ["docs"])
     partial: bool
     # Findings left after the aggregator filtered and deduplicated them.
+    # Example: the injection finding above, with "agreed_agents": ["quality"]
+    #   when the quality agent reported the same lines too
     kept_findings: list[dict[str, Any]]
     # Mean confidence of kept_findings (1.0 when none); used by the auto-publish gate.
+    # Example: 0.85
     overall_confidence: float
-    # Review state, for example pending_approval, skipped_too_large, failed.
+    # Review state, one of the reviews.state values in schema.sql.
+    # Example: "pending_approval" (others: "skipped_too_large", "budget_exceeded", "failed")
     status: str
 
 
