@@ -98,7 +98,7 @@
 
 ### T-12 — [M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (ReviewContext, T-36), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true
 
-- state/risk: paused / medium
+- state/risk: active / medium
 - requirements: FR-6, FR-11
 - scope: app/state.py, tests/test_state.py
 - gates: state: uv run pytest tests/test_state.py -q, independent-review: pending
