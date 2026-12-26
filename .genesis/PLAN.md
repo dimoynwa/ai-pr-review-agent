@@ -98,10 +98,10 @@
 
 ### T-12 — [M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (ReviewContext, T-36), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-6, FR-11
 - scope: app/state.py, tests/test_state.py
-- gates: state: uv run pytest tests/test_state.py -q, independent-review: pending
+- gates: state: uv run pytest tests/test_state.py -q, independent-review: pass
 - next: Start after PR for plan-grode is merged: genesis control resume . T-12
 
 ### T-13 — [M5] security specialist + prompt: app/prompts/security.md (versioned; focus on injection, secrets, auth, crypto, unsafe-deserialization, input-validation, data-exposure, vulnerable-dependency; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the security node (sets agent_type=security, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/security-sql-injection.diff, eval/golden/security-hardcoded-secret.diff; CLI 'python -m app.specialists.security <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.security eval/golden/security-sql-injection.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found
@@ -146,7 +146,7 @@
 
 ### T-18 — [M6] checkpointer: LangGraph AsyncPostgresSaver on the compose database, tables set up idempotently, thread_id = review id; interrupted thread resumes from last completed node; delete_checkpoints(review_ids); CLI demo with stop/resume and list. MANUAL CHECK: uv run python -m app.checkpoint demo --stop-after specialists => stops after the parallel nodes | uv run python -m app.checkpoint demo --resume => only aggregate and hitl_gate run | uv run python -m app.checkpoint list => threads and the last completed node of each
 
-- state/risk: queued / medium
+- state/risk: paused / medium
 - requirements: FR-6, FR-27, AC-5
 - scope: app/checkpoint.py, tests/test_checkpoint.py
 - gates: checkpoint: docker compose up -d --wait db redis && uv run pytest tests/test_checkpoint.py -q, independent-review: pending
