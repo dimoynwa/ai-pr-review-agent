@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-26T19:45:10.656Z"
+    "updated_at": "2026-12-26T20:00:28.587Z"
   },
   "policy": {
     "ponytail": "full",
@@ -34,8 +34,8 @@
     "type": "new-product",
     "started_at": "2026-12-11T20:56:15.108Z",
     "spec_check": {
-      "at": "2026-12-26T19:36:02.391Z",
-      "source_hash": "794974f1a80c7e6144e900a04aa9fdca64b6957bb8db1d4b3824cf331dc59439",
+      "at": "2026-12-26T20:00:27.724Z",
+      "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -219,7 +219,7 @@
         "NFR-8",
         "NFR-9"
       ],
-      "source_hash": "794974f1a80c7e6144e900a04aa9fdca64b6957bb8db1d4b3824cf331dc59439",
+      "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf",
       "approval": null
     }
   ],
@@ -667,7 +667,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-26T19:36:02.396Z"
+      "updated_at": "2026-12-26T20:00:27.728Z"
     },
     {
       "id": "T-01",
@@ -4477,11 +4477,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-26T19:45:10.542Z",
+    "at": "2026-12-26T20:00:28.503Z",
     "revision": {
-      "commit": "d8f9b4b9511b54db11565cb34ca66752322497a1",
+      "commit": "664f9500400bba6bfc96169e8e200dc1304e7b4e",
       "dirty": true,
-      "source_hash": "410e08508a9cb59a4ac2f8dcc384e49274c1f339638e90f83575bfe728e596d4"
+      "source_hash": "f00ed0361d9979af4f986a7ad7ad6f2acfa73b357c5b76b1330fbe32f7e71613"
     },
     "active_task": "SPEC-1",
     "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."

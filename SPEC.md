@@ -268,7 +268,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - In this phase the review context comes from the exact MR commits (`head_sha` and `base_sha`), not from a default-branch index; a default-branch `code_chunks` index arrives with the RAG phase.
 - The reviewed projects are mainly Java, which Grode covers; other files are read by the agent from the diff and the head snapshot.
 - The bot PAT (`api` scope) can download repository archives, and a graph build takes seconds for a project of about 1,000 Java files (spike with codeatlas: about 12 s with tests; to be re-measured with Grode in T-34).
-- Grode provides, before T-34 starts: a public Python API - `grode.index(root, out, *, include_tests, workers)` returning the run report (its pipeline currently calls `discover(root)` without `include_tests`), `grode.load(path)` with tags evaluated, read-only `nodes`, and `query(text)` returning structured rows instead of text lines), generated members (Lombok and similar) marked `synthetic` on their graph nodes, and a git remote with a tag to lock.
+- Grode provides, before T-34 starts: Grode T-125 (test detection and `include_tests`) and T-126 (library API: `grode.index(root, out, *, include_tests, workers)` returning a report with `graph counts` and `file errors`, `grode.load(path)` with stored tags, read-only `nodes`, `query(text)` returning `grode.Row`, `grode.Refusal`, safe to run in a spawn child); generated members (Lombok accessors and constructors, record members) marked `synthetic` on their graph nodes, which Grode does not do yet (the flag stays in its IR); any node id usable verbatim as a query element; and a git remote with a tag to lock.
 
 ## Open questions
 
