@@ -139,6 +139,20 @@ async def test_error_text_is_redacted_before_storage(db_url: str) -> None:
 
 
 @pytest.mark.asyncio
+async def test_detail_is_stored_as_jsonb(db_url: str) -> None:
+    conn = await _connect(db_url)
+    try:
+        await record_event(conn, project="p", type="llm.call",
+                           detail={"prompt_version": "security@1"})
+        await record_event(conn, project="p", type="gitlab.call")
+        rows = await conn.fetch(
+            "SELECT detail->>'prompt_version' AS version FROM agent_events ORDER BY ts")
+        assert [r["version"] for r in rows] == ["security@1", None]
+    finally:
+        await conn.close()
+
+
+@pytest.mark.asyncio
 async def test_today_spend_sums_today_only_in_utc(db_url: str) -> None:
     conn = await _connect(db_url)
     try:

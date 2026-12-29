@@ -245,6 +245,24 @@ async def test_provider_error_is_recorded_without_the_key(db_url: str) -> None:
     assert float(event["cost_usd"]) == 0
 
 
+@pytest.mark.asyncio
+async def test_chat_needs_no_embedding_key_because_embeddings_are_built_on_use(
+    db_url: str, fake: FakeOpenAI
+) -> None:
+    """Reviews make chat calls only (DECISION-e2c20be7), so no embedding key at startup."""
+    conn = await _connect(db_url)
+    try:
+        settings = Settings(_env_file=None, **{**REQUIRED_SETTINGS,
+                                               "chat_base_url": fake.base_url,
+                                               "chat_api_key": "sk-chat-key"})
+        models = Models(settings, conn)
+        assert models.embeddings is None  # not built by the constructor
+        reply = await models.chat("hi", project="group/p")
+    finally:
+        await conn.close()
+    assert reply.text == "Hello from fake"
+
+
 # --- central masking (FR-9, NFR-4, AC-11) ----------------------------------
 
 AWS_KEY = "AKIAIOSFODNN7EXAMPLE"

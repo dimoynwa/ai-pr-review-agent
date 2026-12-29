@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2026-12-26T20:02:06.515Z
+- plan approval: dimo.drangov at 2026-12-26T21:21:46.160Z
 
 ## Tasks
 
@@ -90,10 +90,10 @@
 
 ### T-11 — [M5] shared Finding contract and specialist runner: pydantic Finding with closed category enum (model-facing schema excludes agent_type/agreed_agents); run_specialist(agent, prompt, diff, context: ReviewContext (T-36)) masks input (through Models), wraps the diff and context.render() as delimited untrusted data, calls structured output with 120 s timeout and 3 retries, invalid output = failure, prompt version on llm.call; CLI demo with a minimal generic prompt. MANUAL CHECK: uv run python -m app.specialists.runner tests/fixtures/sample.diff => validated findings as JSON from the real model | same with --fake-invalid => "specialist failure: validation" (the fake model returns a category outside the list)
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-10, FR-11, NFR-5, AC-27
-- scope: app/findings.py, app/specialists/__init__.py, app/specialists/runner.py, tests/test_specialist_runner.py, tests/fixtures/sample.diff
-- gates: runner: docker compose up -d --wait db redis && uv run pytest tests/test_specialist_runner.py -q, independent-review: pending
+- scope: app/findings.py, app/specialists/__init__.py, app/specialists/runner.py, tests/test_specialist_runner.py, tests/fixtures/sample.diff, app/events.py, app/models.py, tests/test_events.py, tests/test_models.py
+- gates: runner: docker compose up -d --wait db redis && uv run pytest tests/test_specialist_runner.py tests/test_events.py tests/test_models.py -q, independent-review: pending
 - next: Run the task pre-flight.
 
 ### T-12 — [M5] graph state: ReviewState TypedDict (review id, project, MR iid, head sha, diff, diff_refs, review context (ReviewContext, T-36), findings with append reducer so parallel branches never overwrite, failed_agents, partial, kept findings, overall_confidence, status); demo runs an in-memory stub graph. MANUAL CHECK: uv run python -m app.state => stub graph with 4 parallel branches, one failing; merged state holds the findings of the other three, failed_agents=[...] and partial=true
