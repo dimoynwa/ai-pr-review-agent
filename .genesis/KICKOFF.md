@@ -6,7 +6,7 @@
 - phase/status: verify/ready
 - active task: none
 - blocker: none
-- next action: Choose the next task with genesis control resume <repo> ID. Queued: T-14, T-15, T-16, T-17, T-34.
+- next action: Choose the next task with genesis control resume <repo> ID. Queued: T-15, T-16, T-17, T-34.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
 
 ## Resume
@@ -17,7 +17,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: ab36d305fbb10f4ace9390f075df737f6b89c5642de0d995c46ed941d7a72c45. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: d5af0551065c7ad33bfaf9030201e1a6bc84f75f02d68009340837c34a3af41b. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-bbd0872a: The success-path ledger write is not cancellation-safe
 - DECISION-1cac3ce8: Timed-out LLM attempts are recorded as error: cancelled
 - DECISION-640d472d: T-11 scope extended for the prompt version on llm.call

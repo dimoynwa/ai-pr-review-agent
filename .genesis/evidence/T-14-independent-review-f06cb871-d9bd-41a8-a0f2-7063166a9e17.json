@@ -1,0 +1,13 @@
+{
+  "task": "T-14",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "f06cb871-d9bd-41a8-a0f2-7063166a9e17",
+  "human": "dimo.drangov",
+  "reason": "Authorized by dimo.drangov in the session after reviewing the uncommitted T-14 diff and proof ('Затвори задачата и отвори PR'). Proof: fresh quality gate on current source (branch fast-forwarded to main e3b0aba), full suite 182 passed, and MANUAL CHECK against the real model openai:/models/Qwen3.6: quality-off-by-one golden diff -> CRITICAL logic-error OrderService.java:46-47 (0.99).",
+  "observed_at": "2026-12-29T16:51:46.801Z",
+  "source_hash": "e17141435682ce252ffe5fe9fabda779afcd5a19fd40871e2b225bd7461170cd",
+  "config_hash": "95c38779b3db0907653411f4544957bad077bedf268000205a6e868857c1f3e7",
+  "reviewed_proofs": "0e17cf0da07a4725f8d2f8b5480c481aa78b414a825a4186c23b3f5427ba2136",
+  "hash": "a54d2ec46e9723d5c893c485b2ec99b0f6e7c7dd46ea60af9c34d46079b46064"
+}
