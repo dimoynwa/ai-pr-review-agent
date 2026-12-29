@@ -188,6 +188,18 @@ class Models:
         started = time.monotonic()
         try:
             reply = await self.chat_model.ainvoke(mask_messages(messages))
+        except asyncio.CancelledError:
+            # A caller's timeout cancels with CancelledError, which is not an
+            # Exception, so the branch below would silently drop the attempt
+            # from the ledger (FR-20). The shield lets the write finish; a
+            # second cancellation may cost the row but must not eat the raise.
+            try:
+                await asyncio.shield(self._record("llm.call", model, project, review_id,
+                                                  agent, started, outcome="error: cancelled",
+                                                  detail=detail))
+            except asyncio.CancelledError:
+                pass
+            raise
         except Exception as exc:
             await self._record("llm.call", model, project, review_id, agent, started,
                                outcome=f"error: {exc}", detail=detail)

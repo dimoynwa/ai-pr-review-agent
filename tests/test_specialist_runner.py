@@ -140,9 +140,12 @@ def test_diff_is_delimited_data_never_in_the_instructions(db_url: str) -> None:
 
 def test_timeout_is_retried_three_times_then_fails(db_url: str) -> None:
     model = ScriptedModel("hang")
-    failure, _ = asyncio.run(_run(db_url, model, timeout=0.05))
+    failure, events = asyncio.run(_run(db_url, model, timeout=0.05))
     assert isinstance(failure, SpecialistFailure) and failure.reason == "timeout"
     assert len(model.calls) == 4  # the first attempt and 3 retries
+    # FR-20: a cancelled attempt is still an LLM call, so every one is in the ledger.
+    assert [(e["agent"], e["outcome"], json.loads(e["detail"])) for e in events] == [
+        ("security", "error: cancelled", {"prompt_version": "security@1"})] * 4
 
 
 def test_transient_error_is_retried(db_url: str) -> None:

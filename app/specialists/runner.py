@@ -15,7 +15,9 @@ context and returns validated :class:`~app.findings.Finding` objects:
   checks the budget and records ``llm.call`` with the prompt version.
 
 A failure raises :class:`SpecialistFailure`; the specialist node (T-13..T-16)
-catches it and records the agent in ``failed_agents``.
+catches it and records the agent in ``failed_agents``. A stopped budget
+(``BudgetExceeded``) is deliberately not wrapped: the whole review must stop,
+not just this agent.
 
 Manual check (needs ``docker compose up -d db redis`` and a chat model)::
 
@@ -112,8 +114,6 @@ async def run_specialist(
     sent = messages(prompt, diff, context)
     for attempt in range(retries + 1):
         try:
-            # ponytail: a timed-out attempt is cancelled before Models records
-            # its llm.call; record it here if timeouts show up in the costs.
             reply = await asyncio.wait_for(
                 bound.chat(sent, project=project, review_id=review_id, agent=agent,
                            detail={"prompt_version": prompt_version}),
