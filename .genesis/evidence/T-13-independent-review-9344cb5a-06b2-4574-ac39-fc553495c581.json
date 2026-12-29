@@ -1,0 +1,13 @@
+{
+  "task": "T-13",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "9344cb5a-06b2-4574-ac39-fc553495c581",
+  "human": "dimo.drangov",
+  "reason": "Authorized by dimo.drangov in the session after reviewing the uncommitted T-13 diff and proof ('добре комитни я и затвори'). Proof: fresh security gate on current source, full suite 177 passed, and MANUAL CHECK against the real model openai:/models/Qwen3.6: sql-injection golden diff -> CRITICAL injection OrderRepository.java:21-22 (0.96); hardcoded-secret golden diff -> CRITICAL secrets PaymentClient.java:15 (0.98).",
+  "observed_at": "2026-12-29T15:06:49.003Z",
+  "source_hash": "ddc63c9c2798e6c1304bea5b05ec2a88ab1446a528bf95d6b8145938aac257f5",
+  "config_hash": "6bbe5dbacb0dc469dc8a9cbae01f5f2a4faa4eb62cbea280b1070fc839731aaf",
+  "reviewed_proofs": "8f6224735a273015b136838a2c315ffa89548bdbad75d660853d32f940584335",
+  "hash": "6073acecaf0592491d7556ced3f2237e4350bdcae6bca91294bbb76451d5ee2e"
+}

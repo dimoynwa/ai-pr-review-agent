@@ -1,0 +1,26 @@
+diff --git a/src/main/java/com/acme/orders/OrderRepository.java b/src/main/java/com/acme/orders/OrderRepository.java
+--- a/src/main/java/com/acme/orders/OrderRepository.java
++++ b/src/main/java/com/acme/orders/OrderRepository.java
+@@ -18,7 +18,8 @@ public class OrderRepository {
+     private final JdbcTemplate jdbc;
+ 
+-    public List<Order> findByCustomer(String customerId) {
+-        return jdbc.query("SELECT * FROM orders WHERE customer_id = ?", MAPPER, customerId);
++    public List<Order> findByCustomer(String customerId, String status) {
++        String sql = "SELECT * FROM orders WHERE customer_id = ? AND status = '" + status + "'";
++        return jdbc.query(sql, MAPPER, customerId);
+     }
+ 
+     public int countOpen() {
+diff --git a/src/main/java/com/acme/orders/OrderController.java b/src/main/java/com/acme/orders/OrderController.java
+--- a/src/main/java/com/acme/orders/OrderController.java
++++ b/src/main/java/com/acme/orders/OrderController.java
+@@ -30,5 +30,6 @@ public class OrderController {
+     @GetMapping("/api/v1/customers/{customerId}/orders")
+-    public List<Order> list(@PathVariable String customerId) {
+-        return orders.findByCustomer(customerId);
++    public List<Order> list(@PathVariable String customerId,
++                            @RequestParam(defaultValue = "OPEN") String status) {
++        return orders.findByCustomer(customerId, status);
+     }
+ }
