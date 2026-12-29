@@ -1,0 +1,19 @@
+diff --git a/src/main/java/com/acme/orders/OrderService.java b/src/main/java/com/acme/orders/OrderService.java
+--- a/src/main/java/com/acme/orders/OrderService.java
++++ b/src/main/java/com/acme/orders/OrderService.java
+@@ -40,8 +40,13 @@ public class OrderService {
+         return repo.findByCustomer(customerId);
+     }
+ 
+-    public long countOpen(String customerId) {
+-        return repo.findByCustomer(customerId).stream().filter(Order::isOpen).count();
++    public int countOpen(String customerId) {
++        List<Order> orders = repo.findByCustomer(customerId);
++        int open = 0;
++        for (int i = 0; i <= orders.size(); i++) {
++            if (orders.get(i).isOpen()) open++;
++        }
++        return open;
+     }
+ 
+     public void cancel(long orderId) {

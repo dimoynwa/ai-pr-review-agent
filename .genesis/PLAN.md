@@ -114,10 +114,10 @@
 
 ### T-14 — [M5] quality specialist + prompt: app/prompts/quality.md (versioned; focus on logic-error, error-handling, concurrency, resource-leak, performance, complexity; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the quality node (sets agent_type=quality, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/quality-off-by-one.diff; CLI 'python -m app.specialists.quality <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.quality eval/golden/quality-off-by-one.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found
 
-- state/risk: queued / medium
+- state/risk: done / medium
 - requirements: FR-10, FR-11, NFR-5
 - scope: app/prompts/quality.md, app/specialists/quality.py, tests/test_specialist_quality.py, eval/golden/quality-off-by-one.diff
-- gates: quality: docker compose up -d --wait db redis && uv run pytest tests/test_specialist_quality.py -q, independent-review: pending
+- gates: quality: docker compose up -d --wait db redis && uv run pytest tests/test_specialist_quality.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-15 — [M5] tests specialist + prompt: app/prompts/tests.md (versioned; focus on missing-test, weak-test; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code; uses the covering tests in the context as evidence for missing-test and weak-test) and the tests node (sets agent_type=tests, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/tests-missing-test.diff; CLI 'python -m app.specialists.tests <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found
