@@ -1,0 +1,13 @@
+{
+  "task": "T-11",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "dd745f5a-9819-4f4d-a137-7b2e839845cb",
+  "human": "dimo.drangov",
+  "reason": "Authorized by dimo.drangov from the session after reviewing the T-11 diff and proof (PR #20). Proof: fresh runner receipt 2026-12-29T08:48:41Z on source 706097085307, full suite 171 passed, and both MANUAL CHECK halves run against the real model openai:/models/Qwen3.6 (validated findings as JSON; --fake-invalid prints specialist failure: validation). Independent review of ad98b55 raised one blocking FR-20 defect, timed-out attempts never reached agent_events; it was fixed in the working tree and that delta was independently re-reviewed as APPROVE, which postdates this authorization.",
+  "observed_at": "2026-12-29T08:48:50.566Z",
+  "source_hash": "706097085307b610fe87e374d79d2c8211271b637f7a7f65357d9b71fc0be5c5",
+  "config_hash": "6d90dc379a676388281fd70bd38edf51d2efdf0102fa59c27833c2c9b46e2491",
+  "reviewed_proofs": "15a82590ffb99a40815f167950720f8463ac56d291c77cc1bc48377cf32fe5e3",
+  "hash": "2aa2bbe2081955e676cdc2f948e22accb04ffe858105e2075b2c335ebb6022bb"
+}
