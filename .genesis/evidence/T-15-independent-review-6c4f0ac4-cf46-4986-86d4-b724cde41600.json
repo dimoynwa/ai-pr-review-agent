@@ -1,0 +1,13 @@
+{
+  "task": "T-15",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "6c4f0ac4-cf46-4986-86d4-b724cde41600",
+  "human": "dimo.drangov",
+  "reason": "Authorized by dimo.drangov in the session ('I approve the task. You can complete it'). Proof: fresh tests gate on current source (evidence T-15-tests-36534cf0, 2026-12-29T18:53Z, source hash matches), and MANUAL CHECK 2026-12-30 against the real model: uv run python -m app.specialists.tests eval/golden/tests-missing-test.diff printed the findings table and found the planted issue (HIGH missing-test ShippingFeeCalculator.java:21-29, confidence 0.90, plus two related secondary missing-test findings). A parallel independent code review was in flight at approval time; its findings, if any, will be posted on the PR.",
+  "observed_at": "2026-12-30T09:49:54.758Z",
+  "source_hash": "f7d990437cd50a67b21ef267424e1b78750bec421376682e314e1e8ccfacf0b9",
+  "config_hash": "50b2f22972e577a089123001bf6e7e0709448e65de004f5be961ca21acd83b7f",
+  "reviewed_proofs": "81631c6cc19b8406f4ccc311515e6a86d675007dadd5bdf8d51d909a7c44cf46",
+  "hash": "fbb89bbf57146e1a799b4557be8b0a13cd9eae523f36b9690a3634304ae899de"
+}
