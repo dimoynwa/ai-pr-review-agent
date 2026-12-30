@@ -39,8 +39,9 @@ graph. Each item has a kind and a title:
 "No static callers; may be framework-invoked" means the method is called by the
 framework (a controller, scheduled job, bean, listener or aspect), not that it
 is dead code. It still needs a test: say what entry point to drive it through.
-"Callers may be incomplete" means some call sites could not be resolved, so the
-covering tests shown may not be all of them before you call a change untested.
+"Callers may be incomplete" means some call sites could not be resolved. The
+covering tests shown may not be all of them: rule that out before you call a
+change untested.
 When the context was capped, some methods are listed by signature only.
 
 ## What to report
