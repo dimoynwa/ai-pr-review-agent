@@ -1,0 +1,24 @@
+diff --git a/src/main/java/com/acme/orders/ShippingFeeCalculator.java b/src/main/java/com/acme/orders/ShippingFeeCalculator.java
+--- a/src/main/java/com/acme/orders/ShippingFeeCalculator.java
++++ b/src/main/java/com/acme/orders/ShippingFeeCalculator.java
+@@ -18,8 +18,17 @@ public class ShippingFeeCalculator {
+ 
+     private static final double EU_PER_KG = 0.90;
+ 
+-    public BigDecimal feeFor(BigDecimal subtotal) {
+-        return subtotal.compareTo(FREE_THRESHOLD) >= 0 ? BigDecimal.ZERO : FLAT_FEE;
+-    }
++    public BigDecimal feeFor(BigDecimal subtotal, String region, double weightKg) {
++        if (region == null) {
++            throw new IllegalArgumentException("region is required");
++        }
++        if ("EU".equals(region)) {
++            if (subtotal.compareTo(FREE_THRESHOLD) >= 0) {
++                return BigDecimal.ZERO;
++            }
++            return FLAT_FEE.add(BigDecimal.valueOf(weightKg * EU_PER_KG));
++        }
++        return subtotal.compareTo(FREE_THRESHOLD) >= 0 ? BigDecimal.ZERO : FLAT_FEE;
++    }
+ 
+     public BigDecimal vatAmount(BigDecimal net) {
