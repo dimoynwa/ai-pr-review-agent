@@ -58,7 +58,7 @@ def test_prompt_is_versioned_and_covers_categories_and_context() -> None:
     assert version == "docs@1" and not prompt.startswith("<!--")
     for category in ("missing-doc", "outdated-doc"):
         assert f"- {category}:" in prompt and category in Category.__args__
-    for section in ("caller", "endpoint", "io", "test", "surviving base callers",
+    for section in ("caller", "endpoint", "io", "covering test", "surviving base callers",
                     "may be framework-invoked"):
         assert section in prompt
 

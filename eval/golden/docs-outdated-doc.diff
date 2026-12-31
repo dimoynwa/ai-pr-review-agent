@@ -5,7 +5,7 @@ diff --git a/src/main/java/com/acme/orders/LoyaltyPoints.java b/src/main/java/co
  
      /**
       * Points earned for a paid order: 10 points per whole currency unit, rounded
-      * down. Every order earns points, whatever its subtotal.
+      * down. Every order earns points, whatever its subtotal. A promotion doubles them.
       */
      public int pointsFor(BigDecimal subtotal, boolean promo) {
 -        int base = subtotal.intValue() * POINTS_PER_CURRENCY_UNIT;
