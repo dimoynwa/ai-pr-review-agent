@@ -87,6 +87,9 @@ CREATE TABLE IF NOT EXISTS code_graphs (
     PRIMARY KEY (project_id, sha)
 );
 CREATE INDEX IF NOT EXISTS code_graphs_created_at_idx ON code_graphs (created_at);
+-- The commit's archive (tar.gz), the snapshot method source is read from (FR-34);
+-- added after T-31, hence ALTER. A row without it is a cache miss.
+ALTER TABLE code_graphs ADD COLUMN IF NOT EXISTS archive bytea;
 -- T-31 created the column as codeatlas_version; Grode replaced codeatlas (T-34).
 DO $$
 BEGIN
