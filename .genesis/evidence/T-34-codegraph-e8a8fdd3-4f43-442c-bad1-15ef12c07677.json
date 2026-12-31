@@ -1,0 +1,30 @@
+{
+  "task": "T-34",
+  "gate": "codegraph",
+  "kind": "command",
+  "attempt": "e8a8fdd3-4f43-442c-bad1-15ef12c07677",
+  "command": "docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py tests/test_schema.py -q",
+  "started_at": "2026-12-31T13:24:01.287Z",
+  "observed_at": "2026-12-31T13:24:17.587Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "................................................                         [100%]\n48 passed in 11.90s\n",
+  "stderr": " Container ai-pr-review-agent-db-1  Running\n Container ai-pr-review-agent-redis-1  Running\n Container ai-pr-review-agent-db-1  Waiting\n Container ai-pr-review-agent-redis-1  Waiting\n Container ai-pr-review-agent-redis-1  Healthy\n Container ai-pr-review-agent-db-1  Healthy\n",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "9f411b67967a5c35b25f1890536549c351a2bec8",
+    "dirty": true
+  },
+  "source_hash": "e3a214f0b9f0988a5f6555d8316de911e3e54bdb50c219ddd15ba9de37d9fe37",
+  "before_hash": "e3a214f0b9f0988a5f6555d8316de911e3e54bdb50c219ddd15ba9de37d9fe37",
+  "config_hash": "43dfad198731c369a8774dcb3cdb9f234ca90a9458f678fb3b553c64a112696f",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "b42a91f76ee6a51c1aeff496fff34b744e14f2417ecdea41d721c3ada75aa492"
+}

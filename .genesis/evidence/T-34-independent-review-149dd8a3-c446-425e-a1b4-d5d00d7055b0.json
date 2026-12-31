@@ -1,0 +1,13 @@
+{
+  "task": "T-34",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "149dd8a3-c446-425e-a1b4-d5d00d7055b0",
+  "human": "dimo.drangov",
+  "reason": "PR #29 'Keep the commit snapshot with its code graph (T-34 follow-up)' reviewed and merged into main as 2532097 at 2026-12-31T13:20:54Z, on dimo.drangov's instruction in the session ('PR #29 is merged we can close the T-34 task and activate T-35'). codegraph gate passed on source e3a214f0 (attempt e8a8fdd3); an intermediate gate fail was traced to the agent sandbox blocking uv's cache outside the workspace, not to the code. MANUAL CHECK re-run on a real project: snapshot rebuild, cache hit, every method's source found.",
+  "observed_at": "2026-12-31T13:24:29.748Z",
+  "source_hash": "e3a214f0b9f0988a5f6555d8316de911e3e54bdb50c219ddd15ba9de37d9fe37",
+  "config_hash": "43dfad198731c369a8774dcb3cdb9f234ca90a9458f678fb3b553c64a112696f",
+  "reviewed_proofs": "70030a3fb3db3661dcf6e446c616b221989a3ca626121bc2ed4ef59f1d3b3821",
+  "hash": "ed8865e6ed5b9fc2050d15fbaab0604f8654246549c2a371e80390ebb5cc0ee8"
+}

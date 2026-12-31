@@ -19,7 +19,7 @@ public class OrderService {
     }
 
     public List<Order> history(String customerId) {
-        return repository.findByCustomer(customerId);
+        return repository.findByCustomer(java.util.Objects.requireNonNull(customerId));
     }
 
     public int count(String customerId) {

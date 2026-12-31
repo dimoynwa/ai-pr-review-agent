@@ -9,4 +9,7 @@ public class OrderRepository {
 
     public void save(Order order) {
     }
+
+    public void deleteAll() {
+    }
 }

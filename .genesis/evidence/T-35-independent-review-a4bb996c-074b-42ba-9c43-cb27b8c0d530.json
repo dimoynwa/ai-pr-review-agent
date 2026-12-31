@@ -1,0 +1,13 @@
+{
+  "task": "T-35",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "a4bb996c-074b-42ba-9c43-cb27b8c0d530",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed PR #30 and the rendered real-MR context (project 269 MR 506) and asked to close T-35",
+  "observed_at": "2026-12-31T14:15:08.005Z",
+  "source_hash": "257611ce7fd069048f8e92b365b1522ed971655e743fa688c8947cebae57c7d3",
+  "config_hash": "6ee7190c2f6c2100367c10599260f1e6791cce1ba9b38c567da9d785397f52e7",
+  "reviewed_proofs": "27d7fcf1e5c3799af0ec97273e3c3ea3e6b64f8fd59a6900e5fcb72db33edef6",
+  "hash": "4bbb444597697baa0c62b916cf3d7f9b8372d91ad9719b9fcb17c4ec95b99b2c"
+}

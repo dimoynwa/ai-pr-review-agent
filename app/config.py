@@ -80,6 +80,11 @@ class Settings(BaseSettings):
     grode_timeout_seconds: int = Field(300, gt=0)
     archive_max_bytes: int = Field(200 * 1024 * 1024, gt=0)
 
+    # Review context (FR-17, FR-34)
+    max_context_tokens: int = Field(8000, gt=0)
+    context_max_callers: int = Field(5, ge=0)
+    context_file_max_bytes: int = Field(20000, ge=0)
+
     @field_validator("gitlab_url")
     @classmethod
     def _gitlab_url_has_scheme(cls, value: str) -> str:
