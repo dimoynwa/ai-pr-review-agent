@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T09:43:59.903Z"
+    "updated_at": "2026-12-31T09:58:45.600Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-34",
     "blocker": null,
-    "next_action": "Awaiting independent review of PR (t-34-codegraph). Gate codegraph passed on 4d165f9; full suite 219 passed; MANUAL CHECK 2026-12-31 on project 269 passed (build, cache hit, 1s timeout, events). On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 then starts by dependency) and push Genesis state to t-34-codegraph."
+    "next_action": "Awaiting independent review of PR #28 (merged) and its follow-up PR (t-34-snapshot): the archive is cached as the snapshot (DECISION recorded). Gate codegraph passed on 0293a97; full suite 222 passed; MANUAL CHECK re-run on a real project: rebuild of a snapshot-less row, cache hit with snapshot, every method's source found. On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 starts by dependency)."
   },
   "commands": {},
   "workflow": {
@@ -658,6 +658,16 @@
       "status": "accepted",
       "source": "human decision 2026-12-31; Grode repo check at d26eb9e",
       "recorded_at": "2026-12-31T09:43:04.047Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-da5d5cdf",
+      "title": "The code graph cache keeps the commit's archive as its snapshot",
+      "text": "FR-34 slices each changed method's and caller's source by span 'from the same snapshot', but T-34 (PR #28) deleted the extracted snapshot after indexing and cached only the Grode graph, which holds spans, not code: on a cache hit T-35 had no source. code_graphs gains a nullable archive bytea column (ALTER ... ADD COLUMN IF NOT EXISTS); code_graph() stores the downloaded tar.gz next to the graph and CodeGraph.source(path) reads a regular file from it in memory (no disk writes, link members never followed). A row without an archive is a cache miss and is rebuilt. Rejected: GitLab files API per file in T-35 (network on every review, even on a cache hit) and keeping the extracted directory for the review (no snapshot on a cache hit). Measured on a real project: archive 306 KB next to a 439 KB gzip graph; all 2485 methods' files found from the cache with their spans inside the file. Also recorded: the child process for grode.index costs ~0.6 s per build (spawn + import), paid only on a cache miss, and is kept for FR-18/FR-37: killable timeout, event loop not blocked, native-parser crash isolation, memory returned on exit.",
+      "status": "accepted",
+      "source": "review of PR #28 by the human, 2026-12-31",
+      "recorded_at": "2026-12-31T09:58:42.315Z",
       "paths": [],
       "tags": []
     }
@@ -4234,11 +4244,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T-34-codegraph-a905aa12-9679-48af-8567-e28a6ff31cd3.json",
-            "hash": "c50ecc52b6c64a6807fab7cc62e89b60bc23bda5f7d49c2bd76044fbb4da47d8",
-            "source_hash": "6b374be28acd409197fc27dbb7225db879051dbf7e358524375e3904010caa0d",
+            "path": ".genesis/evidence/T-34-codegraph-cc7bfd97-6a74-464f-bd8e-1186b145bea7.json",
+            "hash": "836fa96e9b288e97f891943fd618092c33289fccbab7751133ca443843fc950a",
+            "source_hash": "e3a214f0b9f0988a5f6555d8316de911e3e54bdb50c219ddd15ba9de37d9fe37",
             "config_hash": "43dfad198731c369a8774dcb3cdb9f234ca90a9458f678fb3b553c64a112696f",
-            "observed_at": "2026-12-31T09:43:02.078Z"
+            "observed_at": "2026-12-31T09:58:03.912Z"
           }
         },
         {
@@ -4250,13 +4260,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Awaiting independent review of PR (t-34-codegraph). Gate codegraph passed on 4d165f9; full suite 219 passed; MANUAL CHECK 2026-12-31 on project 269 passed (build, cache hit, 1s timeout, events). On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 then starts by dependency) and push Genesis state to t-34-codegraph.",
+      "next_action": "Awaiting independent review of PR #28 (merged) and its follow-up PR (t-34-snapshot): the archive is cached as the snapshot (DECISION recorded). Gate codegraph passed on 0293a97; full suite 222 passed; MANUAL CHECK re-run on a real project: rebuild of a snapshot-less row, cache hit with snapshot, every method's source found. On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 starts by dependency).",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T18:43:12.395Z",
-      "updated_at": "2026-12-31T09:43:56.959Z",
+      "updated_at": "2026-12-31T09:58:43.883Z",
       "base_manifest": {
         ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -6024,6 +6034,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T09:43:02.078Z"
+    },
+    {
+      "id": "cc7bfd97-6a74-464f-bd8e-1186b145bea7",
+      "task": "T-34",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py tests/test_schema.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 33375,
+      "child_pid": 34002,
+      "started_at": "2026-12-31T09:57:45.901Z",
+      "status": "passed",
+      "before_hash": "e3a214f0b9f0988a5f6555d8316de911e3e54bdb50c219ddd15ba9de37d9fe37",
+      "config_hash": "43dfad198731c369a8774dcb3cdb9f234ca90a9458f678fb3b553c64a112696f",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T09:58:03.912Z"
     }
   ],
   "authorizations": [],
@@ -6031,14 +6065,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T09:43:59.784Z",
+    "at": "2026-12-31T09:58:45.499Z",
     "revision": {
-      "commit": "4d165f9b0648e8447a109aacf10113ae46aadff4",
+      "commit": "0293a9790ac7ecd0d7e13aea3c615402fcf1d047",
       "dirty": true,
-      "source_hash": "6b374be28acd409197fc27dbb7225db879051dbf7e358524375e3904010caa0d"
+      "source_hash": "e3a214f0b9f0988a5f6555d8316de911e3e54bdb50c219ddd15ba9de37d9fe37"
     },
     "active_task": "T-34",
-    "next_action": "Awaiting independent review of PR (t-34-codegraph). Gate codegraph passed on 4d165f9; full suite 219 passed; MANUAL CHECK 2026-12-31 on project 269 passed (build, cache hit, 1s timeout, events). On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 then starts by dependency) and push Genesis state to t-34-codegraph."
+    "next_action": "Awaiting independent review of PR #28 (merged) and its follow-up PR (t-34-snapshot): the archive is cached as the snapshot (DECISION recorded). Gate codegraph passed on 0293a97; full suite 222 passed; MANUAL CHECK re-run on a real project: rebuild of a snapshot-less row, cache hit with snapshot, every method's source found. On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 starts by dependency)."
   },
   "legacy": null
 }
