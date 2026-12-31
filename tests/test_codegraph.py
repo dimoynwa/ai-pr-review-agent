@@ -112,6 +112,47 @@ def test_build_then_cache_hit(db_url: str, settings, workdirs: Path) -> None:  #
     assert list(workdirs.iterdir()) == []
 
 
+SERVICE = "src/main/java/com/acme/orders/OrderService.java"
+
+
+def test_source_is_read_from_the_snapshot_on_a_build_and_on_a_cache_hit(
+        db_url: str, settings) -> None:  # noqa: F811
+    archives = FakeArchives()
+    built = asyncio.run(_build(db_url, settings, archives))
+    hit = asyncio.run(_build(db_url, settings, archives))
+    expected = (FIXTURE / "head" / SERVICE).read_text()
+    assert built.source(SERVICE) == expected
+    assert hit.cache_hit and hit.source(SERVICE) == expected  # from the stored archive
+    assert archives.downloads == [HEAD]
+    assert hit.source("src/main/java/com/acme/orders/Missing.java") is None
+    assert hit.source("src/main/java/com/acme/orders") is None  # a directory, not a file
+    # The span in the graph slices the method out of that text (what T-35 does).
+    lines = expected.splitlines()
+    assert lines[25 - 1].strip() == "public int count(String customerId) {"
+
+
+def test_source_never_follows_a_link_member() -> None:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        top = tarfile.TarInfo("orders-x")
+        top.type = tarfile.DIRTYPE
+        tar.addfile(top)
+        link = tarfile.TarInfo("orders-x/passwd")
+        link.type, link.linkname = tarfile.SYMTYPE, "/etc/passwd"
+        tar.addfile(link)
+    graph = app.codegraph.CodeGraph(b"", buffer.getvalue(), "v", cache_hit=True)
+    assert graph.source("passwd") is None
+
+
+def test_a_cached_row_without_its_snapshot_is_rebuilt(db_url: str, settings) -> None:  # noqa: F811
+    archives = FakeArchives()
+    asyncio.run(_build(db_url, settings, archives))
+    asyncio.run(_db(db_url, "UPDATE code_graphs SET archive = NULL"))
+    rebuilt = asyncio.run(_build(db_url, settings, archives))
+    assert not rebuilt.cache_hit and archives.downloads == [HEAD, HEAD]
+    assert rebuilt.source(SERVICE) is not None
+
+
 def test_another_grode_version_rebuilds(db_url: str, settings, monkeypatch) -> None:  # noqa: F811
     archives = FakeArchives()
     asyncio.run(_build(db_url, settings, archives))

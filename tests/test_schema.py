@@ -258,5 +258,6 @@ async def test_codeatlas_version_column_is_renamed_to_grode_version(db_url: str)
         columns = {r["column_name"] for r in await conn.fetch(
             "SELECT column_name FROM information_schema.columns WHERE table_name = 'code_graphs'")}
         assert "codeatlas_version" not in columns
+        assert "archive" in columns  # the snapshot column is added to a T-31 table too
     finally:
         await conn.close()
