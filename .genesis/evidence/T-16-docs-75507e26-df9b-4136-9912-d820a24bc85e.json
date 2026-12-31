@@ -1,0 +1,30 @@
+{
+  "task": "T-16",
+  "gate": "docs",
+  "kind": "command",
+  "attempt": "75507e26-df9b-4136-9912-d820a24bc85e",
+  "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q",
+  "started_at": "2026-12-31T07:36:33.417Z",
+  "observed_at": "2026-12-31T07:36:35.798Z",
+  "exit_code": 2,
+  "signal": null,
+  "stdout": "",
+  "stderr": " Container ai-pr-review-agent-redis-1  Running\n Container ai-pr-review-agent-db-1  Running\n Container ai-pr-review-agent-redis-1  Waiting\n Container ai-pr-review-agent-db-1  Waiting\n Container ai-pr-review-agent-redis-1  Healthy\n Container ai-pr-review-agent-db-1  Healthy\nerror: failed to open file `/Users/dimo.drangov/.cache/uv/sdists-v9/.git`: Operation not permitted (os error 1)\n",
+  "failure": "command-failed",
+  "receipt": null,
+  "revision": {
+    "commit": "42cbfa39cf8f4ecf0f5caa22c93c2ca640560586",
+    "dirty": true
+  },
+  "source_hash": "d554865c457b0a3bf0a2f824e26d6108af126c362af16e4eebe87ce2b36e1542",
+  "before_hash": "d554865c457b0a3bf0a2f824e26d6108af126c362af16e4eebe87ce2b36e1542",
+  "config_hash": "55eac4dbb9d574efad6d570dd91d91b25d2230c8a2104872381431a46d88cfca",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "f0883c629edd0afc9a3fe491c536874fd2629430d2cefa8e78a8fc62b3a7b7ca"
+}

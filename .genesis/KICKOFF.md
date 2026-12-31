@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-16 — [M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found
+- active task: T-17 — [M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept and dropped findings with reasons (out-of-diff, duplicate -> agreed_agents, low-confidence), a low-confidence CRITICAL kept, and overall_confidence
 - blocker: none
 - next action: Run the task pre-flight.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: docs:pending, independent-review:pending
+- gates: aggregate:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 188e5304fd8bfe042b55f59062eace02e2a629c84669518d4e4e35baa97cfb9f. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 14293f5ba01eac595096156bb9d5bee33d8906615a030326ea4f7eee53f677d1. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-68affb21: Plan edits for the dormant embedding stack
+- DECISION-a43350fb: Re-baseline one T-16 base_manifest entry to complete the task
 - DECISION-1f1dad99: Grode library replaces codeatlas for the code graph
-- DECISION-1cac3ce8: Timed-out LLM attempts are recorded as error: cancelled
-- DECISION-3d2b9c06: Every task ends with a manual check
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
