@@ -1,7 +1,8 @@
 """Reviews and their findings, as stored by the review graph (FR-5, FR-6, FR-34).
 
 :func:`create_review` returns the review of an MR head, creating its row once
-(the ``(project_id, mr_iid, head_sha)`` key, FR-5). :func:`format_review`
+(the ``(project_id, mr_iid, head_sha)`` key, FR-5); :func:`supersede_older`
+stops the older unpublished reviews of the MR (FR-13). :func:`format_review`
 shows a review: its row, its findings and a summary of its review context
 (changed methods and their callers).
 
@@ -34,6 +35,20 @@ async def create_review(pool: asyncpg.Pool | asyncpg.Connection, project_id: int
         " VALUES ($1, $2, $3, $4, $5) ON CONFLICT (project_id, mr_iid, head_sha)"
         " DO UPDATE SET updated_at = now() RETURNING id",
         project_id, path, mr_iid, mr["diff_refs"]["head_sha"], json.dumps(mr["diff_refs"]))
+
+
+# Older reviews that a new head stops: none of these has been published (FR-13).
+SUPERSEDABLE = ("queued", "running", "pending_approval", "approved", "publish_failed")
+
+
+async def supersede_older(pool: asyncpg.Pool | asyncpg.Connection, project_id: int, mr_iid: int,
+                          head_sha: str) -> int:
+    """Mark the MR's unpublished reviews of other heads ``superseded``; return how many."""
+    status = await pool.execute(
+        "UPDATE reviews SET state = 'superseded', updated_at = now()"
+        " WHERE project_id = $1 AND mr_iid = $2 AND head_sha <> $3 AND state = ANY($4::text[])",
+        project_id, mr_iid, head_sha, list(SUPERSEDABLE))
+    return int(status.split()[-1])
 
 
 def context_summary(raw: str | None) -> str:

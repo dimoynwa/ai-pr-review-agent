@@ -138,7 +138,7 @@ def test_review_runs_specialists_in_parallel_and_waits_for_approval(db_url: str,
     assert not review["partial"] and list(review["failed_agents"]) == []
     assert sorted(a for a, _ in model.calls) == ["docs", "quality", "security", "tests"]
     assert model.most_at_once == 4  # the four specialists ran at once
-    assert out["ran"][:2] == ["fetch_mr", "build_context"] and out["ran"][-2:] == ["aggregate", "hitl_gate"]
+    assert out["ran"][:3] == ["fetch_mr", "gates", "build_context"] and out["ran"][-2:] == ["aggregate", "hitl_gate"]
 
     # security and quality reported the same lines and category: one finding, both agents.
     kept = sorted((f["agent_type"], f["category"], list(f["agreed_agents"])) for f in out["findings"])
@@ -148,7 +148,7 @@ def test_review_runs_specialists_in_parallel_and_waits_for_approval(db_url: str,
     assert context.source == "grode" and any("OrderService#place(Order)" in i.title for i in context.items)
     events = out["events"]
     assert _count(events, "llm.call") == 4
-    assert _count(events, "span.start") == _count(events, "span.end") == 8
+    assert _count(events, "span.start") == _count(events, "span.end") == 9
     assert _count(events, "grode.query") == 2
 
     assert "pending_approval" in out["list"]

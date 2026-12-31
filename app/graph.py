@@ -7,13 +7,20 @@ review from its last completed node, so a restarted worker calls no
 specialist twice (AC-5).
 
 - ``fetch_mr`` reads the MR and its per-file diffs; the review is ``running``.
+- ``gates`` runs :func:`check_gates` before any LLM call or graph build: an MR
+  over ``MAX_DIFF_LINES`` stops as ``skipped_too_large`` (FR-8), a spent daily
+  budget as ``budget_exceeded`` (FR-22); ``status_note`` then posts one status
+  note straight to the MR (FR-28). A budget stopped later, by a specialist's
+  own guard, ends the review the same way. Older open reviews of the MR are
+  ``superseded`` by this head (FR-13).
 - ``build_context`` asks :class:`~app.context.GrodeRetriever` for the head and
   base context and stores ``ReviewContext.to_json()`` in ``reviews.context``;
   a graph that cannot be built gives diff-only context (T-35's fallback).
 - A specialist that fails is recorded in ``failed_agents`` (FR-11); the review
   goes on and is ``partial``.
 - ``aggregate`` filters and deduplicates (FR-12) and stores the kept findings.
-- ``hitl_gate`` leaves the review in ``pending_approval``.
+- ``hitl_gate`` applies :func:`hitl_state` (FR-14): ``approved`` only with
+  ``AUTO_PUBLISH`` on a clean review, otherwise ``pending_approval``.
 
 Every node is a span: ``span.start`` and ``span.end`` events (FR-20). The
 nodes share an asyncpg pool, as the four specialists write events at once.
@@ -36,7 +43,7 @@ import sys
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from functools import partial
-from typing import Any
+from typing import Any, Literal, get_args
 
 import asyncpg
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -44,12 +51,14 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from app.aggregate import aggregate
+from app.budget import BudgetExceeded, require_budget
 from app.checkpoint import thread
 from app.config import Settings
 from app.context import GrodeRetriever
 from app.events import record_event
-from app.gitlab import GitLab
+from app.gitlab import GitLab, line_counts
 from app.models import Models
+from app.reviews import supersede_older
 from app.specialists.docs import docs_node
 from app.specialists.quality import quality_node
 from app.specialists.security import security_node
@@ -85,6 +94,58 @@ def split_diff(diff: str) -> list[dict[str, Any]]:
     return files
 
 
+TOO_LARGE_NOTE = ("This merge request changes {lines} lines, more than the {limit} reviewed"
+                  " automatically (MAX_DIFF_LINES), so it was not reviewed by the AI review agent.")
+BUDGET_NOTE = ("The AI review agent did not review this merge request: today's review budget"
+               " (DAILY_BUDGET_USD) is used up. It can be retried once budget is available.")
+# The states a review stops in with a status note instead of a review (FR-28).
+StopState = Literal["skipped_too_large", "budget_exceeded"]
+# The states hitl_gate leaves a finished review in (FR-14).
+HitlState = Literal["approved", "pending_approval"]
+STATUS_NOTES: dict[StopState, str] = {"skipped_too_large": TOO_LARGE_NOTE, "budget_exceeded": BUDGET_NOTE}
+assert set(STATUS_NOTES) == set(get_args(StopState))
+
+
+def changed_lines(diff: str) -> int:
+    """Added plus removed lines of the MR (FR-8)."""
+    return sum(sum(line_counts(d["diff"])) for d in split_diff(diff))
+
+
+async def check_gates(diff: str, pool: asyncpg.Pool, settings: Settings) -> StopState | None:
+    """The state a review stops in before any LLM call or graph build, or ``None`` to go on.
+
+    ``skipped_too_large`` over ``MAX_DIFF_LINES`` (FR-8); ``budget_exceeded`` when
+    today's spend is at or above ``DAILY_BUDGET_USD`` (FR-22).
+    """
+    if changed_lines(diff) > settings.max_diff_lines:
+        return "skipped_too_large"
+    try:
+        await require_budget(pool, settings.daily_budget_usd)
+    except BudgetExceeded:
+        return "budget_exceeded"
+    return None
+
+
+def hitl_state(partial: bool, kept: list[dict[str, Any]], overall_confidence: float,
+               settings: Settings) -> HitlState:
+    """FR-14: ``approved`` only when ``AUTO_PUBLISH`` is on and the review is not
+    partial, has no CRITICAL finding and is confident enough; else ``pending_approval``."""
+    clean = (not partial and all(f["severity"] != "CRITICAL" for f in kept)
+             and overall_confidence >= settings.hitl_confidence_threshold)
+    return "approved" if settings.auto_publish and clean else "pending_approval"
+
+
+async def stop_review(pool: asyncpg.Pool, gitlab: GitLab, state: ReviewState, status: StopState,
+                      settings: Settings) -> None:
+    """End a review in a status-note state: one note on the MR, no findings (FR-28)."""
+    body = STATUS_NOTES[status].format(lines=changed_lines(state.get("diff", "")),
+                                       limit=settings.max_diff_lines)
+    # ponytail: a crash between the post and the state update posts the note again on retry.
+    await gitlab.create_note(state["project_id"], state["mr_iid"], body, review_id=state["review_id"])
+    await pool.execute("UPDATE reviews SET state = $2, updated_at = now() WHERE id = $1",
+                       state["review_id"], status)
+
+
 Node = Callable[[ReviewState], Awaitable[dict[str, Any]]]
 
 
@@ -114,8 +175,17 @@ def review_graph(saver: BaseCheckpointSaver, pool: asyncpg.Pool, gitlab: GitLab,
         await pool.execute(
             "UPDATE reviews SET state = 'running', started_at = coalesce(started_at, now()),"
             " diff_refs = $2, updated_at = now() WHERE id = $1", review_id, json.dumps(mr["diff_refs"]))
+        await supersede_older(pool, project, iid, mr["diff_refs"]["head_sha"])
         return {"head_sha": mr["diff_refs"]["head_sha"], "diff_refs": mr["diff_refs"],
                 "diff": unified_diff(diffs)}
+
+    async def gates(state: ReviewState) -> dict[str, Any]:
+        stopped = await check_gates(state["diff"], pool, settings)
+        return {"status": stopped} if stopped else {}
+
+    async def status_note(state: ReviewState) -> dict[str, Any]:
+        await stop_review(pool, gitlab, state, state["status"], settings)
+        return {}
 
     async def build_context(state: ReviewState) -> dict[str, Any]:
         retriever = GrodeRetriever(gitlab, pool, settings, review_id=state["review_id"])
@@ -137,19 +207,25 @@ def review_graph(saver: BaseCheckpointSaver, pool: asyncpg.Pool, gitlab: GitLab,
                 "partial": bool(state.get("failed_agents"))}
 
     async def hitl_gate(state: ReviewState) -> dict[str, Any]:
-        # ponytail: always pending_approval; AUTO_PUBLISH and the other gates are T-20.
+        status = hitl_state(state["partial"], state["kept_findings"], state["overall_confidence"], settings)
+        # The publish job (T-24) picks up an approved review; a superseded one stays superseded.
         await pool.execute(
-            "UPDATE reviews SET state = 'pending_approval', partial = $2, failed_agents = $3,"
-            " overall_confidence = $4, updated_at = now() WHERE id = $1",
+            "UPDATE reviews SET state = CASE WHEN state = 'superseded' THEN state ELSE $5 END,"
+            " partial = $2, failed_agents = $3, overall_confidence = $4, updated_at = now() WHERE id = $1",
             state["review_id"], state["partial"], sorted(set(state.get("failed_agents", []))),
-            state["overall_confidence"])
-        return {"status": "pending_approval"}
+            state["overall_confidence"], status)
+        return {"status": status}
 
     graph = StateGraph(ReviewState)
     graph.add_node("fetch_mr", span("fetch_mr", fetch_mr))
     graph.add_node("build_context", span("build_context", build_context))
     graph.add_edge(START, "fetch_mr")
-    graph.add_edge("fetch_mr", "build_context")
+    graph.add_node("gates", span("gates", gates))
+    graph.add_node("status_note", span("status_note", status_note))
+    graph.add_edge("fetch_mr", "gates")
+    graph.add_conditional_edges("gates", lambda s: "status_note" if s.get("status") else "build_context",
+                                ["status_note", "build_context"])
+    graph.add_edge("status_note", END)
     for agent in AGENTS:
         graph.add_node(agent, span(agent, partial(SPECIALISTS[agent], models=models, **run)))
         graph.add_edge("build_context", agent)
@@ -162,10 +238,13 @@ def review_graph(saver: BaseCheckpointSaver, pool: asyncpg.Pool, gitlab: GitLab,
 
 
 async def run_review(graph: CompiledStateGraph, pool: asyncpg.Pool, review_id: int, project_id: int,
-                     mr_iid: int, on_node: Callable[[str], None] = lambda name: None) -> ReviewState:
+                     mr_iid: int, on_node: Callable[[str], None] = lambda name: None, *,
+                     gitlab: GitLab | None = None, settings: Settings | None = None) -> ReviewState:
     """Run review ``review_id`` to its end, resuming after its last completed node.
 
-    A failure that stops the whole review (GitLab down, budget stopped) marks it
+    A budget stopped by a specialist's own guard ends the review as
+    ``budget_exceeded``, with its note when ``gitlab`` and ``settings`` are given.
+    Any other failure that stops the whole review (GitLab down) marks it
     ``failed`` with the error and is raised again.
     """
     config = thread(review_id)
@@ -178,6 +257,14 @@ async def run_review(graph: CompiledStateGraph, pool: asyncpg.Pool, review_id: i
         async for update in graph.astream(start, config, stream_mode="updates"):
             for name in update:
                 on_node(name)
+    except BudgetExceeded:
+        values = (await graph.aget_state(config)).values
+        if gitlab is not None and settings is not None:
+            await stop_review(pool, gitlab, values, "budget_exceeded", settings)
+        else:
+            await pool.execute("UPDATE reviews SET state = 'budget_exceeded', updated_at = now()"
+                               " WHERE id = $1", review_id)
+        return {**values, "status": "budget_exceeded"}
     except Exception as exc:
         await pool.execute("UPDATE reviews SET state = 'failed', error = $2, updated_at = now()"
                            " WHERE id = $1", review_id, f"{type(exc).__name__}: {exc}")
@@ -203,7 +290,8 @@ async def _run(args: argparse.Namespace) -> int:
             print(f"review {review_id}: {mr['title']} @ {mr['diff_refs']['head_sha'][:12]}", flush=True)
             graph = review_graph(saver, pool, gitlab, Models(settings, pool), settings)
             state = await run_review(graph, pool, review_id, args.project, args.iid,
-                                     on_node=lambda name: print(f"  done {name}", flush=True))
+                                     on_node=lambda name: print(f"  done {name}", flush=True),
+                                     gitlab=gitlab, settings=settings)
         print(table(state.get("kept_findings", [])))
         print(await format_review(pool, review_id))
     return 0
