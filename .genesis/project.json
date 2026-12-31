@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T17:35:41.017Z"
+    "updated_at": "2026-12-31T17:37:56.252Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,9 +25,9 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T-20",
+    "active_task": "T-21",
     "blocker": null,
-    "next_action": "PR open for t-20-gates: gate gates passed, full suite green. MANUAL CHECK against a real MR not run yet (it posts status notes; the human picks the MR). Awaiting independent review, then genesis task complete . --id T-20."
+    "next_action": "Run the task pre-flight."
   },
   "commands": {},
   "workflow": {
@@ -3282,7 +3282,7 @@
     {
       "id": "T-20",
       "outcome": "[M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded",
-      "state": "active",
+      "state": "done",
       "risk": "high",
       "owner": null,
       "scope": [
@@ -3366,8 +3366,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-20-independent-review-2211dd62-6060-4db1-ae15-f138da807bf4.json",
+            "hash": "8a9d5a583cae624fc71ef3d83b95db679cf959feee6e9a7fb0bd422481f51108",
+            "source_hash": "39d02c431adce3e7963291ade26c2b11ed4245cf97a907f514f4fca09cb145da",
+            "config_hash": "01fb3358bff68346bd86bc40b9615f54ed6f4e9270e94a8561044564b087cb71",
+            "observed_at": "2026-12-31T17:37:48.140Z"
+          }
         }
       ],
       "next_action": "PR open for t-20-gates: gate gates passed, full suite green. MANUAL CHECK against a real MR not run yet (it posts status notes; the human picks the MR). Awaiting independent review, then genesis task complete . --id T-20.",
@@ -3376,7 +3382,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.374Z",
-      "updated_at": "2026-12-31T17:34:40.846Z",
+      "updated_at": "2026-12-31T17:37:50.521Z",
       "base_manifest": {
         ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -3480,7 +3486,7 @@
     {
       "id": "T-21",
       "outcome": "[M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -3548,7 +3554,107 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.465Z",
-      "updated_at": "2026-12-12T20:13:23.000Z"
+      "updated_at": "2026-12-12T20:13:23.000Z",
+      "base_manifest": {
+        ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "cf4ea3a1522d9144174d35d9d063e3c636c60cb2cea1ea8b5e9cb58ebb2a0b85",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/aggregate.py": "39057b54e2b877b984a67cb26abc71932cb987c63ca9ba1b758592398d994793",
+        "app/api.py": "eff1f8eb0ffebe2573b574adda1faf3ae13dbdbfe75c30da2e7d6987dce99688",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/checkpoint.py": "af8e0a92a54da496fd26bb84e932e98d00dead767b82d46ea3cbf28562b90ca6",
+        "app/codegraph.py": "a61a7907c4e427a715484f4a18e964b95acd65431b59d7a8639ca1c97e646793",
+        "app/config.py": "e2e42a4d649c9ed50d8cd0ce6a839d2274a2f20b83721783f11aba62d7340987",
+        "app/context.py": "d6e1df94ad65ab10282f7839a8cc42c4a6715dc7d8dda1b5375cdfe8d582257b",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/events.py": "b6f2a5082d7c38570ebb8c144c59d6e2dbf51a25e15041d9d6a13d6b8106c396",
+        "app/findings.py": "bc7c604b368f4a54da86f24ddfef33ec233e567c489bbe906c04898741babe95",
+        "app/gitlab.py": "e70cb17eb879f971fc5536aac2b0d6705c3900b34942354f8a54ef5012401bda",
+        "app/graph.py": "5a5d93bf01ac6e2d96029bc13681fc1750dd5f42793aa1b5b702d33c23cf7742",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "478d44eb04bd4ea2881e8629ea1414c5a076ecd39130c0a3d047b00988465468",
+        "app/prompts/docs.md": "2d74c339fa6baf1d53e2618db281546161226ca358bf42115b63631d06e87df8",
+        "app/prompts/quality.md": "92b89db30d1db5fa40d56cb40a47cb7c6048895275fb2f4e41080ae5bd21a31d",
+        "app/prompts/security.md": "42d668df6b7a38923dd55046b317c0f11ca50e122e4291cf7e64fec6a70c024d",
+        "app/prompts/tests.md": "f8ad61f28cde74560e3aa37e23264e495ba99da9e581db45b850efc40f7a7d2d",
+        "app/review_context.py": "ea84fae24734e9c98f95264db1bdb4ec16f2e9a60eb876ed8f3110d874cda4e6",
+        "app/reviews.py": "eb54c17cd192129ea303aebbb956e5913820d659476ce6de8975fcc5bdc11e85",
+        "app/schema.sql": "889e6a2c9085f1402ebfbaee225548b87741a2276e03c0a0d5464a0cc7466416",
+        "app/specialists/__init__.py": "08e6132a942560aed2d0d55ee9e1e3ad3a307366928d9fd5022cb042ed67acf5",
+        "app/specialists/docs.py": "35e8177b9ed7109746acd34d49894925d467c1d223f628ca0ba47a31b83aa3a6",
+        "app/specialists/quality.py": "7aaf8f954e85815076dbb31f7af6afe778c88d3ed2a2d2a6d0ebcfac7cb76892",
+        "app/specialists/runner.py": "db635ebf7c48dfef307e8fbf49cd13bb63de406732cbbb119d695e4b969ea3e7",
+        "app/specialists/security.py": "0795358a724b3f6b073fe10fd5149aca3194fa2c776597d8ba1088212b072889",
+        "app/specialists/tests.py": "1982d30268570c5f58cbebf27f1004cf803aa65f7f49be90e4f23b1941e76a0e",
+        "app/state.py": "7ef7f6e594eec1c5597e715bbddb17980e9e3764bae175445cea8324b115c368",
+        "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
+        "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
+        "docs/spikes/codeatlas-plan-tasks.sh": "d2007ab23a48d90d8aa817c71328fcbb306ac54ea8a17d18fab600b3b047bfe8",
+        "eval/golden/docs-outdated-doc.diff": "0026e12d56c86811c55bca4b80188d678e96fc2d6542bb1b8ca0ca134f37832a",
+        "eval/golden/quality-off-by-one.diff": "23097364d0f1058ccdd511a6e56e1fb572fea33abe3b4e95b56ea42a8bf0c641",
+        "eval/golden/security-hardcoded-secret.diff": "cafcd91d1b157457848c1792cf507a609435dfea185166642a7566cdb9b20970",
+        "eval/golden/security-sql-injection.diff": "523d61219c40344039e3e1a0708f4468735bf5a35f8bdfefd67a6ea2a277d364",
+        "eval/golden/tests-missing-test.diff": "ad89d8cea855e09936e5033baf94ed5298d31dcaa35245a2651febb2d8d2c4e7",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "c7b1f5aa6f1fea23b15d7b09c1aadc85451186c506ebcc214747162add3dc641",
+        "pyproject.toml": "d2d8353fd82e9e81c5f6de6bd0691718072ce58a3ac0f99d73704d84b11e7518",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/findings_sample.json": "02abbc91287942b82905a878d3294572074c191355ebbdad186f3cea553c4786",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Archive.java": "bad38b2041e1c4f783275216561808c0de2da0289bf15d484c37b0bdf2047a06",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Customer.java": "e0604f6cc5dd844793e90909d4d0c22526e83cccdf87ca535f74d5748944807d",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Order.java": "f5bf2033c8bbab395d04e9f2eeae8210b8e7f67aecf7f1e81ee27bc8ea223998",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderController.java": "1aeb37b2bc60a17a27da7e6c76ba2efdbd94a632795f2be4755c0f2830705078",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderRepository.java": "8780325d5af4740d9387f49fe4b61b1e96e758bb5b70180e33623aca8257a103",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderService.java": "8f920431ef3a72ddb1b0857e01a2da151e26de67f3e65d187dd8a3264967d14a",
+        "tests/fixtures/java_repo/base/src/main/resources/application.yml": "d16566f953d0c78c12f1bb8dffc4540d811bbfb480b83b17e33ad853e6c762c7",
+        "tests/fixtures/java_repo/base/src/test/java/com/acme/orders/OrderServiceTest.java": "f2b2242721bb3e13109e6e40266973b175de163e4c9fd7a058f7617be8865c62",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Archive.java": "b215905eae0476be7e658b12aa54fb2d2beafc21a11e558b5efdc11eeac72233",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Customer.java": "162caaefdc92bcad416802fb5a2c35d842d3edf0c61b00f415198a1c7c51c4b9",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Order.java": "f5bf2033c8bbab395d04e9f2eeae8210b8e7f67aecf7f1e81ee27bc8ea223998",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderController.java": "1aeb37b2bc60a17a27da7e6c76ba2efdbd94a632795f2be4755c0f2830705078",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderRepository.java": "1b44f1a5c566ed06a2ab6f55c86134bdcdaf074adf5dded936d80f7ec88a488f",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderService.java": "6026aa6c2ba26d8c62525c0c93ade62346e0537efeec6032fad0d247d034dd67",
+        "tests/fixtures/java_repo/head/src/main/resources/application.yml": "b5fada0f7590251db50ec2dbd4577e1af79adb88bb8e0eb54fa9f8c76fd4f948",
+        "tests/fixtures/java_repo/head/src/test/java/com/acme/orders/OrderServiceTest.java": "f2b2242721bb3e13109e6e40266973b175de163e4c9fd7a058f7617be8865c62",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/sample.diff": "7986c2556d706a972fc1204074ca3d70d2d18b866e40fba7dc44920ded35728b",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_aggregate.py": "7e6944464d044857ee07063984242b100bce6495b5b88458d7bf4696d904093b",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_checkpoint.py": "2fd10d23888650946630383f490a0e8b2301610910aef672c91354f5727c1644",
+        "tests/test_codegraph.py": "d40e3f629891cfe13437c21fae6c743caca99538e0ef44cce0c90946d8e58466",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_context.py": "2c89aed013a98bc7f6ac0ee1f41f79ebe21e8183656482e8f78ab872c3791a41",
+        "tests/test_events.py": "b42199598fd1b73601ae821ca0a94369071490776da8fad94978429cf190d967",
+        "tests/test_gitlab.py": "326b913f4822072f98ba094bf3a297c1ee6d6821a7a3359efc577848be52fc53",
+        "tests/test_graph.py": "37f5e45b66297c4fac3fd2366cb70ba7558a3a70b5eee545dc366f66e7eaa600",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "971ed75beb21a4fe50885559b4ada269989d8b46d64a2c53dd0cee2c0b29b27b",
+        "tests/test_review_context.py": "a2dd97db174b77fd45bee864a241094f73dc803c8ef1b0460fcbd4c5a88b53aa",
+        "tests/test_review_gates.py": "6a9f65bdfeb6d936ddc29c9d43840a1bdd598b8f8bdd6d46045f35981bf76fcf",
+        "tests/test_schema.py": "ad9a847d58a97e00f8d8f62dedc2d08c43e6d6f2c6bd0e43251301a54c311741",
+        "tests/test_specialist_docs.py": "ec1d0eaaa44c0c49fa250fa89bcf244f753f50a217c9d0bbccb215681643afd9",
+        "tests/test_specialist_quality.py": "2bd2ffc7f7177c61a322386cd3b253852417d1d3f7fa2ac904bf7c8a40eeda80",
+        "tests/test_specialist_runner.py": "2d3b25a844494570247013c9c9eb870ad4bccbbe58b8d20e5c1363c63bdc0019",
+        "tests/test_specialist_security.py": "33575113c872c635b3592a24298432af6bb7de83e9ec12210980b666013da7c1",
+        "tests/test_specialist_tests.py": "0fae1c730181d2c9ad26f2d93889427d3649d2ede92e560c4e618256cdbf2899",
+        "tests/test_state.py": "5aa79139a57a27962aa23a98c5b40136b83de2cf26c9c70d10df88d1d2e422d6",
+        "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "uv.lock": "8daa46aa8bed20c4c4b0a26b1be644ffdfa5c956159d08de49411a3a7fb1ef3c"
+      }
     },
     {
       "id": "T-22",
@@ -5560,6 +5666,15 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "2211dd62-6060-4db1-ae15-f138da807bf4",
+      "at": "2026-12-31T17:37:48.140Z",
+      "action": "approve",
+      "task": "T-20",
+      "human": "dimo.drangov",
+      "reason": "Human reviewed PR #32 (gates in separate methods, Literal states) and asked to mark T-20 done",
+      "revision": null
     }
   ],
   "attempts": [
@@ -6817,14 +6932,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T17:35:40.918Z",
+    "at": "2026-12-31T17:37:56.164Z",
     "revision": {
-      "commit": "b08c67291d25b84d7adb6c4a1fc81462960c0537",
+      "commit": "113fef305876f9668403301051b26aead44a3672",
       "dirty": true,
       "source_hash": "39d02c431adce3e7963291ade26c2b11ed4245cf97a907f514f4fca09cb145da"
     },
-    "active_task": "T-20",
-    "next_action": "PR open for t-20-gates: gate gates passed, full suite green. MANUAL CHECK against a real MR not run yet (it posts status notes; the human picks the MR). Awaiting independent review, then genesis task complete . --id T-20."
+    "active_task": "T-21",
+    "next_action": "Run the task pre-flight."
   },
   "legacy": null
 }

@@ -1,0 +1,13 @@
+{
+  "task": "T-20",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "2211dd62-6060-4db1-ae15-f138da807bf4",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed PR #32 (gates in separate methods, Literal states) and asked to mark T-20 done",
+  "observed_at": "2026-12-31T17:37:48.140Z",
+  "source_hash": "39d02c431adce3e7963291ade26c2b11ed4245cf97a907f514f4fca09cb145da",
+  "config_hash": "01fb3358bff68346bd86bc40b9615f54ed6f4e9270e94a8561044564b087cb71",
+  "reviewed_proofs": "ede07c11d724353973afe1ee5b4348a3d2db6a797b7359bfa8da8e54bb54adc1",
+  "hash": "8a9d5a583cae624fc71ef3d83b95db679cf959feee6e9a7fb0bd422481f51108"
+}

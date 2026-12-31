@@ -162,15 +162,15 @@
 
 ### T-20 — [M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded
 
-- state/risk: active / high
+- state/risk: done / high
 - requirements: FR-8, FR-13, FR-14, FR-22, FR-28, AC-7, AC-9, AC-10, AC-14, AC-20
 - scope: app/graph.py, app/reviews.py, tests/test_review_gates.py, tests/test_graph.py
-- gates: gates: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py -q, independent-review: pending
+- gates: gates: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py -q, independent-review: pass
 - next: PR open for t-20-gates: gate gates passed, full suite green. MANUAL CHECK against a real MR not run yet (it posts status notes; the human picks the MR). Awaiting independent review, then genesis task complete . --id T-20.
 
 ### T-21 — [M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-4, FR-27, FR-29, NFR-6, AC-18, AC-23, AC-24, FR-35, FR-36
 - scope: app/worker.py, tests/test_worker.py
 - gates: worker: docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q, independent-review: pending

@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-20 — [M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded
+- active task: T-21 — [M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart
 - blocker: none
-- next action: PR open for t-20-gates: gate gates passed, full suite green. MANUAL CHECK against a real MR not run yet (it posts status notes; the human picks the MR). Awaiting independent review, then genesis task complete . --id T-20.
+- next action: Run the task pre-flight.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: gates:pass, independent-review:pending
+- gates: worker:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,7 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 3db4b54263d62680af4d0f455f6da02c24abb1cc15099d6f2b8fb8f2643de349. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 064b78a5453e9491a02595afbfb87cfaa41eb22325756eb9da80902f2dac16c7. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-68affb21: Plan edits for the dormant embedding stack
+- DECISION-e2c20be7: codeatlas graph context for reviews; embedding stack stays dormant for a later RAG phase
+- DECISION-1f1dad99: Grode library replaces codeatlas for the code graph
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
