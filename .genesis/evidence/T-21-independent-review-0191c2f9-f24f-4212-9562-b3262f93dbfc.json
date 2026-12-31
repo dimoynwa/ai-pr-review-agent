@@ -1,0 +1,13 @@
+{
+  "task": "T-21",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "0191c2f9-f24f-4212-9562-b3262f93dbfc",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed PR #33 (ARQ worker) and approved it",
+  "observed_at": "2026-12-31T18:42:25.793Z",
+  "source_hash": "db10b0f889bf3af1abf70b3380a92ef449eed30cbb6f8cafe2c4a6e2451a38dd",
+  "config_hash": "56cc51a6baf8113450627fb858e32f0f46d4f41f07f57791ed3ab5fc1defb08b",
+  "reviewed_proofs": "9ca9315ff755e8a091d04af88327ea1a69192ee536552e815670ebf1e2b680dd",
+  "hash": "bd1cecdb36d16ed4afc8ed66888cb020106f697764f2cd967726a63dd7469435"
+}

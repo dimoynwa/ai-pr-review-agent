@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-21 — [M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart
+- active task: T-38 — [M6] LLM calls cancelled by a worker shutdown are still recorded: a chat call interrupted by SIGTERM leaves an llm.call event with error 'cancelled' and its latency (FR-20; KNOWLEDGE-1548182e). MANUAL CHECK: run uv run arq app.worker.WorkerSettings, start a review, SIGTERM the worker while the specialists run => agent_events holds one llm.call with error cancelled per interrupted specialist call
 - blocker: none
 - next action: Run the task pre-flight.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: worker:pending, independent-review:pending
+- gates: models:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: ee69dba02584bd95a7351023e39c9bcd6b86b49942dcd6ba745e98c2f85bd97a. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-68affb21: Plan edits for the dormant embedding stack
-- DECISION-e2c20be7: codeatlas graph context for reviews; embedding stack stays dormant for a later RAG phase
-- DECISION-1f1dad99: Grode library replaces codeatlas for the code graph
+Context fingerprint: 2e57e8ea4df43a9ea73af569f41a0a187b0e2b84a803d3831d24f1483ebbafbe. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-1548182e: LLM calls cancelled by a worker shutdown are not recorded (planned T-38)
+- DECISION-1cac3ce8: Timed-out LLM attempts are recorded as error: cancelled
+- KNOWLEDGE-cbc82b64: Chat model runs on the self-hosted vLLM endpoint gpuserver2
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

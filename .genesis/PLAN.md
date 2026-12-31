@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2026-12-31T18:00:05.056Z
+- plan approval: dimo.drangov at 2026-12-31T18:44:09.311Z
 
 ## Tasks
 
@@ -170,11 +170,11 @@
 
 ### T-21 — [M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-4, FR-27, FR-29, NFR-6, AC-18, AC-23, AC-24, FR-35, FR-36
 - scope: app/worker.py, tests/test_worker.py
-- gates: worker: docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- gates: worker: docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q, independent-review: pass
+- next: PR open for t-21-worker: gate worker passed, full suite 250 green, MANUAL CHECK with the real ARQ worker passed (stale jobs found finished reviews; MR 35852!106 picked up from the webhook; SIGTERM mid-review then restart resumed after build_context to pending_approval). Awaiting human review (high risk), then genesis task complete . --id T-21 and add T-38 (KNOWLEDGE record) before starting the next task.
 
 ### T-22 — [M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403
 
@@ -294,5 +294,13 @@
 - requirements: FR-13, FR-22, FR-14, AC-10
 - scope: app/graph.py, app/reviews.py, tests/test_review_gates.py, tests/test_graph.py
 - gates: state-safety: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py tests/test_graph.py -q, independent-review: pass
+- next: Run the task pre-flight.
+
+### T-38 — [M6] LLM calls cancelled by a worker shutdown are still recorded: a chat call interrupted by SIGTERM leaves an llm.call event with error 'cancelled' and its latency (FR-20; KNOWLEDGE-1548182e). MANUAL CHECK: run uv run arq app.worker.WorkerSettings, start a review, SIGTERM the worker while the specialists run => agent_events holds one llm.call with error cancelled per interrupted specialist call
+
+- state/risk: active / medium
+- requirements: FR-20
+- scope: app/models.py, tests/test_models.py
+- gates: models: docker compose up -d --wait db redis && uv run pytest tests/test_models.py -q, independent-review: pending
 - next: Run the task pre-flight.
 
