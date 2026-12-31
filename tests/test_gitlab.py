@@ -180,3 +180,16 @@ def test_mr_summary_counts_lines() -> None:
     text = format_mr(MR, [{"new_path": "a.py", "old_path": "a.py", "diff": diff}])
     assert "draft:     false" in text and "head_sha:  h" in text
     assert "+2     -1     a.py" in text and "total:     +2 -1" in text
+
+
+def test_archive_streams_to_a_file_and_is_retried(db_url, settings, tmp_path) -> None:
+    body = b"\x1f\x8b" + bytes(range(256)) * 400
+    handler, seen = _sequence(httpx.Response(503), httpx.Response(200, content=body))
+    dest = tmp_path / "archive.tar.gz"
+    result, events = _run(db_url, settings, handler,
+                          lambda g: g.archive(7, "abc123", dest, max_bytes=len(body)))
+    assert result == len(body) and dest.read_bytes() == body
+    assert seen[0].url.path == "/api/v4/projects/7/repository/archive.tar.gz"
+    assert seen[0].url.params["sha"] == "abc123"
+    path = "/projects/7/repository/archive.tar.gz"
+    assert [e["outcome"] for e in events] == [f"GET {path} error: HTTP 503", f"GET {path} ok"]

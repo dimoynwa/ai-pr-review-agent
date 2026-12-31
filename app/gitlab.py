@@ -22,7 +22,8 @@ import argparse
 import asyncio
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
@@ -99,16 +100,30 @@ class GitLab:
         review_id: int | None = None,
         params: dict[str, Any] | None = None,
         json: Any = None,
+        sink: Callable[[httpx.Response], Awaitable[None]] | None = None,
     ) -> httpx.Response:
+        """One request with retries; ``sink`` consumes a successful body as it streams.
+
+        Without ``sink`` the body is read whole. A transport error while the
+        sink is reading is retried like any other, so the sink must start over
+        on each call. A :class:`GitLabError` the sink raises is final.
+        """
         for attempt in range(self.retries + 1):
             started = time.monotonic()
+            failure: GitLabError | None = None
             try:
-                response = await self.http.request(method, path, params=params, json=json)
-                status: int | None = response.status_code
+                async with self.http.stream(method, path, params=params, json=json) as response:
+                    status: int | None = response.status_code
+                    if response.is_success and sink is not None:
+                        await sink(response)
+                    else:
+                        await response.aread()
                 outcome = "ok" if response.is_success else f"error: HTTP {status}"
             except httpx.TransportError as exc:
                 response, status = None, None
                 outcome = f"error: {type(exc).__name__}: {exc}"
+            except GitLabError as exc:
+                failure, outcome = exc, f"error: {exc}"
             await record_event(
                 self.conn,
                 project=str(project),
@@ -118,6 +133,8 @@ class GitLab:
                 latency_ms=round((time.monotonic() - started) * 1000),
                 outcome=f"{method} {path} {outcome}",
             )
+            if failure is not None:
+                raise failure
             if response is not None and response.is_success:
                 return response
             if status is not None and not _retryable(status):
@@ -212,6 +229,28 @@ class GitLab:
             json={"body": body, "position": position},
         )
         return response.json()
+
+    async def archive(
+        self, project: str | int, sha: str, dest: Path, *, max_bytes: int,
+        review_id: int | None = None,
+    ) -> int:
+        """Stream ``repository/archive.tar.gz`` of ``sha`` into ``dest``; return its size.
+
+        A body over ``max_bytes`` (``ARCHIVE_MAX_BYTES``) fails at once, not retried.
+        """
+
+        async def write(response: httpx.Response) -> None:
+            size = 0
+            with dest.open("wb") as out:  # "wb": a retried download starts over
+                async for chunk in response.aiter_bytes():
+                    size += len(chunk)
+                    if size > max_bytes:
+                        raise GitLabError(f"archive of {sha} exceeds ARCHIVE_MAX_BYTES={max_bytes}")
+                    out.write(chunk)
+
+        await self._call("GET", f"/projects/{_project(project)}/repository/archive.tar.gz",
+                         project=project, review_id=review_id, params={"sha": sha}, sink=write)
+        return dest.stat().st_size
 
     async def current_user(self) -> dict[str, Any]:
         return await self._get("/user", "gitlab")

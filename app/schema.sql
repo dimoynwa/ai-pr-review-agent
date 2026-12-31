@@ -75,18 +75,27 @@ CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews (created_at);
 -- The review context the specialists received (FR-34); added after v1, hence ALTER.
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS context jsonb;
 
--- codeatlas graph of one commit, gzip-compressed (FR-35). A graph built by another
--- codeatlas version is a cache miss and is replaced. Rows older than 7 days are
--- deleted by the worker's daily cleanup (FR-27).
+-- Grode graph of one commit, gzip-compressed (FR-35). A graph built by another
+-- Grode version (locked commit + GRAPH_SCHEMA_VERSION) is a cache miss and is
+-- replaced. Rows older than 7 days are deleted by the worker's daily cleanup (FR-27).
 CREATE TABLE IF NOT EXISTS code_graphs (
     project_id         bigint      NOT NULL,
     sha                text        NOT NULL,
-    codeatlas_version  text        NOT NULL,
+    grode_version      text        NOT NULL,
     graph              bytea       NOT NULL,
     created_at         timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (project_id, sha)
 );
 CREATE INDEX IF NOT EXISTS code_graphs_created_at_idx ON code_graphs (created_at);
+-- T-31 created the column as codeatlas_version; Grode replaced codeatlas (T-34).
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_schema = current_schema() AND table_name = 'code_graphs'
+                 AND column_name = 'codeatlas_version') THEN
+        ALTER TABLE code_graphs RENAME COLUMN codeatlas_version TO grode_version;
+    END IF;
+END $$;
 
 -- Findings (glossary). agent_type and agreed_agents are set by code, never by the model (FR-10).
 CREATE TABLE IF NOT EXISTS findings (
