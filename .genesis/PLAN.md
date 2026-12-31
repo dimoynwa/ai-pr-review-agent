@@ -158,7 +158,7 @@
 - requirements: FR-6, FR-11, AC-4, AC-5, AC-6, FR-17, FR-34, FR-37, AC-34, AC-37
 - scope: app/graph.py, app/reviews.py, tests/test_graph.py
 - gates: graph: docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: PR open for t-19-graph: gate graph passed, full suite 234 green, MANUAL CHECK on project 269 MR 505 with the configured chat model (pending_approval, 6 findings, 8 spans, 4 llm.call, 2 grode.query). Fixture Archive.java gained a fake secret for the context-masked scenario (outside the declared scope). Awaiting independent review, then genesis task complete . --id T-19.
 
 ### T-20 — [M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded
 
