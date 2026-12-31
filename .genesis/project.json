@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T08:51:39.693Z"
+    "updated_at": "2026-12-31T09:43:59.903Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "verify",
-    "status": "ready",
-    "active_task": null,
+    "phase": "build",
+    "status": "active",
+    "active_task": "T-34",
     "blocker": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-34."
+    "next_action": "Awaiting independent review of PR (t-34-codegraph). Gate codegraph passed on 4d165f9; full suite 219 passed; MANUAL CHECK 2026-12-31 on project 269 passed (build, cache hit, 1s timeout, events). On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 then starts by dependency) and push Genesis state to t-34-codegraph."
   },
   "commands": {},
   "workflow": {
@@ -648,6 +648,16 @@
       "status": "accepted",
       "source": "T-18 completion 2026-12-31",
       "recorded_at": "2026-12-31T08:51:17.863Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-1b722d59",
+      "title": "Grode tracks main; uv.lock pins the commit; no tag needed",
+      "text": "Human instruction 2026-12-31: always use the latest Grode. pyproject.toml declares grode as a git dependency on https://github.com/dimoynwa/Grode with branch = main ([tool.uv.sources]); uv.lock pins the resolved commit (FR-36 holds: code and indexer run the locked version). Taking a newer Grode is 'uv lock --upgrade-package grode' + uv sync; grode_version() reads the installed commit from the package's direct_url.json, so an upgrade changes the cache key and cached graphs rebuild (FR-35). The 'git remote with a tag' prerequisite of DECISION-1f1dad99 is dropped: a branch locked to a commit is enough. The other two prerequisites were checked at Grode d26eb9e: grode.index(..., include_tests=...) and the public query API grode.load(path).query(text).",
+      "status": "accepted",
+      "source": "human decision 2026-12-31; Grode repo check at d26eb9e",
+      "recorded_at": "2026-12-31T09:43:04.047Z",
       "paths": [],
       "tags": []
     }
@@ -4152,7 +4162,7 @@
     {
       "id": "T-34",
       "outcome": "[M4] graph of a commit with Grode (DECISION-1f1dad99): Grode added to pyproject.toml as a git dependency on its GitLab/GitHub repository, locked to one commit in uv.lock; GitLab.archive(project, sha) streams repository/archive.tar.gz?sha=<sha> with the client's timeout and retries, an ARCHIVE_MAX_BYTES limit and a gitlab.call event; extraction into a fresh temporary directory with tarfile filter 'data', never executed, removed afterwards; grode.index(root, out, include_tests=True, workers=1) runs in a spawned child process with GRODE_TIMEOUT_SECONDS (the child is killed on expiry) and its run report gives nodes, edges and file errors; a grode.index event (latency, nodes, outcome); the graph is stored gzip in code_graphs with the Grode version (locked commit + GRAPH_SCHEMA_VERSION); the T-31 column codeatlas_version is renamed grode_version idempotently in schema.sql; a cache hit for the same (project_id, sha) and version downloads nothing, another version rebuilds, concurrent builds leave one row; helpers grode_version() (also printed by the CLI and used by T-25) and delete_graphs_older_than(days) for the T-21 cleanup; settings GRODE_TIMEOUT_SECONDS and ARCHIVE_MAX_BYTES in config and .env.example; a small fixture Java project tests/fixtures/java_repo (head and base) is packed into archives at test time; tests index it with the locked Grode, no network. MANUAL CHECK: uv run python -m app.codegraph build <project> <sha> against a real project => archive size and download time, index time, nodes and edges, Grode version, stored gzip size | the same command again => 'cache hit', no download | GRODE_TIMEOUT_SECONDS=1 uv run python -m app.codegraph build <project> <other sha> => timeout reported, nothing stored, temporary directory gone | uv run python -m app.events tail => gitlab.call (archive) and grode.index events with latency",
-      "state": "queued",
+      "state": "active",
       "risk": "high",
       "owner": null,
       "scope": [
@@ -4222,8 +4232,14 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py tests/test_schema.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-34-codegraph-a905aa12-9679-48af-8567-e28a6ff31cd3.json",
+            "hash": "c50ecc52b6c64a6807fab7cc62e89b60bc23bda5f7d49c2bd76044fbb4da47d8",
+            "source_hash": "6b374be28acd409197fc27dbb7225db879051dbf7e358524375e3904010caa0d",
+            "config_hash": "43dfad198731c369a8774dcb3cdb9f234ca90a9458f678fb3b553c64a112696f",
+            "observed_at": "2026-12-31T09:43:02.078Z"
+          }
         },
         {
           "id": "independent-review",
@@ -4234,13 +4250,89 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Awaiting independent review of PR (t-34-codegraph). Gate codegraph passed on 4d165f9; full suite 219 passed; MANUAL CHECK 2026-12-31 on project 269 passed (build, cache hit, 1s timeout, events). On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 then starts by dependency) and push Genesis state to t-34-codegraph.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T18:43:12.395Z",
-      "updated_at": "2026-12-12T18:43:12.396Z"
+      "updated_at": "2026-12-31T09:43:56.959Z",
+      "base_manifest": {
+        ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
+        ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "cf4ea3a1522d9144174d35d9d063e3c636c60cb2cea1ea8b5e9cb58ebb2a0b85",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/aggregate.py": "39057b54e2b877b984a67cb26abc71932cb987c63ca9ba1b758592398d994793",
+        "app/api.py": "eff1f8eb0ffebe2573b574adda1faf3ae13dbdbfe75c30da2e7d6987dce99688",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/checkpoint.py": "af8e0a92a54da496fd26bb84e932e98d00dead767b82d46ea3cbf28562b90ca6",
+        "app/config.py": "d87e6e5c6a66315fbc80dc148e71627cc88a269da0ccbad81998c993538ed7e6",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/events.py": "b6f2a5082d7c38570ebb8c144c59d6e2dbf51a25e15041d9d6a13d6b8106c396",
+        "app/findings.py": "bc7c604b368f4a54da86f24ddfef33ec233e567c489bbe906c04898741babe95",
+        "app/gitlab.py": "becaf7f831cf7e3246dd89f194ee4497657241deca0277cdeb6369f9c78c07a9",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "478d44eb04bd4ea2881e8629ea1414c5a076ecd39130c0a3d047b00988465468",
+        "app/prompts/docs.md": "2d74c339fa6baf1d53e2618db281546161226ca358bf42115b63631d06e87df8",
+        "app/prompts/quality.md": "92b89db30d1db5fa40d56cb40a47cb7c6048895275fb2f4e41080ae5bd21a31d",
+        "app/prompts/security.md": "42d668df6b7a38923dd55046b317c0f11ca50e122e4291cf7e64fec6a70c024d",
+        "app/prompts/tests.md": "f8ad61f28cde74560e3aa37e23264e495ba99da9e581db45b850efc40f7a7d2d",
+        "app/review_context.py": "d3468b4ca9e9f7cec1006f81296c610bddfca7951196c730e9d82809a372bff7",
+        "app/schema.sql": "04ad11940c015bafea76aba3691e2f1f87ae051192103e8f38b400aa7deec9f7",
+        "app/specialists/__init__.py": "08e6132a942560aed2d0d55ee9e1e3ad3a307366928d9fd5022cb042ed67acf5",
+        "app/specialists/docs.py": "35e8177b9ed7109746acd34d49894925d467c1d223f628ca0ba47a31b83aa3a6",
+        "app/specialists/quality.py": "7aaf8f954e85815076dbb31f7af6afe778c88d3ed2a2d2a6d0ebcfac7cb76892",
+        "app/specialists/runner.py": "db635ebf7c48dfef307e8fbf49cd13bb63de406732cbbb119d695e4b969ea3e7",
+        "app/specialists/security.py": "0795358a724b3f6b073fe10fd5149aca3194fa2c776597d8ba1088212b072889",
+        "app/specialists/tests.py": "1982d30268570c5f58cbebf27f1004cf803aa65f7f49be90e4f23b1941e76a0e",
+        "app/state.py": "7ef7f6e594eec1c5597e715bbddb17980e9e3764bae175445cea8324b115c368",
+        "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
+        "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
+        "docs/spikes/codeatlas-plan-tasks.sh": "d2007ab23a48d90d8aa817c71328fcbb306ac54ea8a17d18fab600b3b047bfe8",
+        "eval/golden/docs-outdated-doc.diff": "0026e12d56c86811c55bca4b80188d678e96fc2d6542bb1b8ca0ca134f37832a",
+        "eval/golden/quality-off-by-one.diff": "23097364d0f1058ccdd511a6e56e1fb572fea33abe3b4e95b56ea42a8bf0c641",
+        "eval/golden/security-hardcoded-secret.diff": "cafcd91d1b157457848c1792cf507a609435dfea185166642a7566cdb9b20970",
+        "eval/golden/security-sql-injection.diff": "523d61219c40344039e3e1a0708f4468735bf5a35f8bdfefd67a6ea2a277d364",
+        "eval/golden/tests-missing-test.diff": "ad89d8cea855e09936e5033baf94ed5298d31dcaa35245a2651febb2d8d2c4e7",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "c7b1f5aa6f1fea23b15d7b09c1aadc85451186c506ebcc214747162add3dc641",
+        "pyproject.toml": "40bf91f1f6a94106dad1b6ca9f0cdaab8efbd39b705d7667717d055936986e1e",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/findings_sample.json": "02abbc91287942b82905a878d3294572074c191355ebbdad186f3cea553c4786",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/sample.diff": "7986c2556d706a972fc1204074ca3d70d2d18b866e40fba7dc44920ded35728b",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_aggregate.py": "7e6944464d044857ee07063984242b100bce6495b5b88458d7bf4696d904093b",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_checkpoint.py": "2fd10d23888650946630383f490a0e8b2301610910aef672c91354f5727c1644",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_events.py": "b42199598fd1b73601ae821ca0a94369071490776da8fad94978429cf190d967",
+        "tests/test_gitlab.py": "051e8a74cd0e839f76d5b1c9b8126b74768155527ab909f7c6bfbc99910b6955",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "971ed75beb21a4fe50885559b4ada269989d8b46d64a2c53dd0cee2c0b29b27b",
+        "tests/test_review_context.py": "a2dd97db174b77fd45bee864a241094f73dc803c8ef1b0460fcbd4c5a88b53aa",
+        "tests/test_schema.py": "0a1f01f376705724dc2c5c5a1975a80d940b41bfc2e926d9d775d61918d8b384",
+        "tests/test_specialist_docs.py": "ec1d0eaaa44c0c49fa250fa89bcf244f753f50a217c9d0bbccb215681643afd9",
+        "tests/test_specialist_quality.py": "2bd2ffc7f7177c61a322386cd3b253852417d1d3f7fa2ac904bf7c8a40eeda80",
+        "tests/test_specialist_runner.py": "2d3b25a844494570247013c9c9eb870ad4bccbbe58b8d20e5c1363c63bdc0019",
+        "tests/test_specialist_security.py": "33575113c872c635b3592a24298432af6bb7de83e9ec12210980b666013da7c1",
+        "tests/test_specialist_tests.py": "0fae1c730181d2c9ad26f2d93889427d3649d2ede92e560c4e618256cdbf2899",
+        "tests/test_state.py": "5aa79139a57a27962aa23a98c5b40136b83de2cf26c9c70d10df88d1d2e422d6",
+        "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "uv.lock": "181344790d2b00040bf478d9edb7058578d0a72f5c07742e854d869646484709"
+      }
     },
     {
       "id": "T-35",
@@ -4888,6 +4980,15 @@
       "task": "T-18",
       "human": "dimo.drangov",
       "reason": "Authorized by dimo.drangov in the session ('Одобряваме и двете задачи', then 'Одобри и плана и отвори PR за Т-18') after reviewing the uncommitted T-18 diff and proof: fresh checkpoint gate on current source; full suite 205 passed with and without LANGGRAPH_STRICT_MSGPACK=true; MANUAL CHECK 2026-12-31: demo --stop-after specialists ran fetch_mr, build_context and the four specialists then died before aggregate; list showed last completed docs, quality, security, tests / next aggregate; demo --resume ran only aggregate and hitl_gate (status=pending_approval). Re-approved after the base_manifest re-baseline (DECISION-651cc0f5).",
+      "revision": null
+    },
+    {
+      "id": "392508d4-ddd9-46cf-be41-e26ff45e954a",
+      "at": "2026-12-31T09:37:42.554Z",
+      "action": "resume",
+      "task": "T-34",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -5899,6 +6000,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T08:51:23.777Z"
+    },
+    {
+      "id": "a905aa12-9679-48af-8567-e28a6ff31cd3",
+      "task": "T-34",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_codegraph.py tests/test_gitlab.py tests/test_config.py tests/test_schema.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 12582,
+      "child_pid": 13144,
+      "started_at": "2026-12-31T09:42:49.275Z",
+      "status": "passed",
+      "before_hash": "6b374be28acd409197fc27dbb7225db879051dbf7e358524375e3904010caa0d",
+      "config_hash": "43dfad198731c369a8774dcb3cdb9f234ca90a9458f678fb3b553c64a112696f",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T09:43:02.078Z"
     }
   ],
   "authorizations": [],
@@ -5906,14 +6031,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T08:51:39.599Z",
+    "at": "2026-12-31T09:43:59.784Z",
     "revision": {
-      "commit": "81236ae3f25b9a1a93a1afde9c583abb35d9e9bf",
+      "commit": "4d165f9b0648e8447a109aacf10113ae46aadff4",
       "dirty": true,
-      "source_hash": "ae87a939038e8b751d575bbaff220834ef981cd2249a3db1b9a42538d6c104d5"
+      "source_hash": "6b374be28acd409197fc27dbb7225db879051dbf7e358524375e3904010caa0d"
     },
-    "active_task": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-34."
+    "active_task": "T-34",
+    "next_action": "Awaiting independent review of PR (t-34-codegraph). Gate codegraph passed on 4d165f9; full suite 219 passed; MANUAL CHECK 2026-12-31 on project 269 passed (build, cache hit, 1s timeout, events). On approval: genesis control approve . T-34 --gate independent-review --human <name> --reason '...', then genesis task complete . --id T-34 (T-35 then starts by dependency) and push Genesis state to t-34-codegraph."
   },
   "legacy": null
 }
