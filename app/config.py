@@ -76,6 +76,10 @@ class Settings(BaseSettings):
     daily_budget_usd: float = Field(10.0, ge=0)
     retrieval_top_k: int = Field(8, gt=0)
 
+    # Code graph (FR-18, FR-37)
+    grode_timeout_seconds: int = Field(300, gt=0)
+    archive_max_bytes: int = Field(200 * 1024 * 1024, gt=0)
+
     @field_validator("gitlab_url")
     @classmethod
     def _gitlab_url_has_scheme(cls, value: str) -> str:

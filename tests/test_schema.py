@@ -114,21 +114,21 @@ async def test_code_graphs_keyed_by_project_and_sha(db_url: str) -> None:
     try:
         await apply_schema(conn, 256)
         insert = (
-            "INSERT INTO code_graphs (project_id, sha, codeatlas_version, graph)"
+            "INSERT INTO code_graphs (project_id, sha, grode_version, graph)"
             " VALUES (1, 'abc123', $1, $2)"
         )
         await conn.execute(insert, "1.0.0", b"\x1f\x8b")
         with pytest.raises(asyncpg.UniqueViolationError):
             await conn.execute(insert, "1.0.1", b"\x1f\x8b")
-        # A rebuild by another codeatlas version replaces the row (FR-35).
+        # A rebuild by another Grode version replaces the row (FR-35).
         await conn.execute(
             insert + " ON CONFLICT (project_id, sha) DO UPDATE"
-            " SET codeatlas_version = EXCLUDED.codeatlas_version, graph = EXCLUDED.graph",
+            " SET grode_version = EXCLUDED.grode_version, graph = EXCLUDED.graph",
             "1.0.1",
             b"\x1f\x8b\x08",
         )
-        row = await conn.fetchrow("SELECT codeatlas_version, graph FROM code_graphs")
-        assert (row["codeatlas_version"], row["graph"]) == ("1.0.1", b"\x1f\x8b\x08")
+        row = await conn.fetchrow("SELECT grode_version, graph FROM code_graphs")
+        assert (row["grode_version"], row["graph"]) == ("1.0.1", b"\x1f\x8b\x08")
         indexes = {
             r["indexname"]
             for r in await conn.fetch("SELECT indexname FROM pg_indexes WHERE tablename = 'code_graphs'")
@@ -239,3 +239,24 @@ def test_manual_entry_point_runs_twice(
     assert "agent_events (retention: 7 days)" in out
     assert "vector(256)" in out
     assert "postgres:postgres" not in out  # the connection secret is never printed
+
+
+@pytest.mark.asyncio
+async def test_codeatlas_version_column_is_renamed_to_grode_version(db_url: str) -> None:
+    """A T-31 database keeps its cached graphs; applying the schema again is a no-op."""
+    conn = await asyncpg.connect(db_url)
+    try:
+        await apply_schema(conn, 256)
+        await conn.execute("ALTER TABLE code_graphs RENAME COLUMN grode_version TO codeatlas_version")
+        await conn.execute("INSERT INTO code_graphs (project_id, sha, codeatlas_version, graph)"
+                           " VALUES (1, 'abc123', '1.0.0', '\\x1f8b')")
+
+        await apply_schema(conn, 256)
+        await apply_schema(conn, 256)
+
+        assert await conn.fetchval("SELECT grode_version FROM code_graphs") == "1.0.0"
+        columns = {r["column_name"] for r in await conn.fetch(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'code_graphs'")}
+        assert "codeatlas_version" not in columns
+    finally:
+        await conn.close()
