@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T19:00:23.407Z"
+    "updated_at": "2026-12-31T19:22:15.373Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "active",
-    "active_task": "T-38",
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
     "blocker": null,
-    "next_action": "PR open for t-38-cancelled-calls: gate worker passed, suite 251, MANUAL CHECK passed (double SIGTERM mid-specialists on 232!252: 4 llm.call error cancelled + 4 span.end recorded; restart resumed to pending_approval). Awaiting human review, then genesis task complete . --id T-38."
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-22, T-27."
   },
   "commands": {},
   "workflow": {
@@ -5341,7 +5341,7 @@
     {
       "id": "T-38",
       "outcome": "[M6] LLM calls cancelled by a worker shutdown are still recorded: a chat call interrupted by SIGTERM, even when the worker is signalled twice (uv forwards SIGTERM), leaves an llm.call event with error 'cancelled' and its latency, and its span.end, because the review job passes one cancel to the graph and waits a few seconds for it to finish before the pool closes (FR-20; KNOWLEDGE-1548182e). MANUAL CHECK: run uv run arq app.worker.WorkerSettings, start a review, SIGTERM the worker while the specialists run => agent_events holds one llm.call with error cancelled per interrupted specialist call",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -5387,8 +5387,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-38-independent-review-eadc7056-4600-4c74-ace7-97bb440eaf97.json",
+            "hash": "c30232258b16c4d00de8d7ee622b348a5a2c1d8bf8016fef47493c058806c90e",
+            "source_hash": "d4ca138331161dc65c66a86484f9be033da49d95672bc0ec94c9320b8c4a7239",
+            "config_hash": "0e61bb247b68bb2be9e448b0fe9548ca90206689f4d93bbc5455bbb3acb07840",
+            "observed_at": "2026-12-31T19:22:07.238Z"
+          }
         }
       ],
       "next_action": "PR open for t-38-cancelled-calls: gate worker passed, suite 251, MANUAL CHECK passed (double SIGTERM mid-specialists on 232!252: 4 llm.call error cancelled + 4 span.end recorded; restart resumed to pending_approval). Awaiting human review, then genesis task complete . --id T-38.",
@@ -5397,7 +5403,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T18:43:58.676Z",
-      "updated_at": "2026-12-31T19:00:21.662Z",
+      "updated_at": "2026-12-31T19:22:09.496Z",
       "base_manifest": {
         ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -6106,6 +6112,15 @@
       "task": "T-22",
       "human": null,
       "reason": null,
+      "revision": null
+    },
+    {
+      "id": "eadc7056-4600-4c74-ace7-97bb440eaf97",
+      "at": "2026-12-31T19:22:07.238Z",
+      "action": "approve",
+      "task": "T-38",
+      "human": "dimo.drangov",
+      "reason": "Human reviewed PR #34 (record LLM calls cut short by a double SIGTERM) and approved it",
       "revision": null
     }
   ],
@@ -7484,14 +7499,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T19:00:23.329Z",
+    "at": "2026-12-31T19:22:15.290Z",
     "revision": {
-      "commit": "c93106d6bd6ab831a48f67cf1bb04012ac6681a9",
+      "commit": "efaf2afc52d734ecc8e91f76d3196cb2d8250c9e",
       "dirty": true,
       "source_hash": "d4ca138331161dc65c66a86484f9be033da49d95672bc0ec94c9320b8c4a7239"
     },
-    "active_task": "T-38",
-    "next_action": "PR open for t-38-cancelled-calls: gate worker passed, suite 251, MANUAL CHECK passed (double SIGTERM mid-specialists on 232!252: 4 llm.call error cancelled + 4 span.end recorded; restart resumed to pending_approval). Awaiting human review, then genesis task complete . --id T-38."
+    "active_task": null,
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-22, T-27."
   },
   "legacy": null
 }
