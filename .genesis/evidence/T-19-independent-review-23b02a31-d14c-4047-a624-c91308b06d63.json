@@ -1,0 +1,13 @@
+{
+  "task": "T-19",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "23b02a31-d14c-4047-a624-c91308b06d63",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed and merged PR #31 and asked to close T-19; re-approved after the scope extension (DECISION-2c45a1b0)",
+  "observed_at": "2026-12-31T17:24:04.943Z",
+  "source_hash": "3809566ec6cd491dad047935e01ed1164e8b5313f9b0789a9e9cfa7ad4d76276",
+  "config_hash": "85ff350f2b4f6c81a519bba4ecca4e83b8f124dd13b999036e8b8057666c366a",
+  "reviewed_proofs": "1972b78200178df1e593dcfc30bebebb657bc8ec346973f3e149c660ed42348e",
+  "hash": "fd806fb206a09c3441041c6bf20afcacdf1b8350b5e70e7b73b651fdbb8a2231"
+}

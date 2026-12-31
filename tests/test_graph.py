@@ -87,6 +87,10 @@ class FakeGitLab(FakeArchives):
         return super().__call__(request)
 
 
+class WorkerKilled(BaseException):
+    """A worker killed mid-review: not an Exception, so nothing records it as failed."""
+
+
 ANSWERS = {"security": [finding("logic-error", 0.9)], "quality": [finding("logic-error", 0.6)],
            "tests": [finding("missing-test", 0.8, line=25)], "docs": []}
 
@@ -105,7 +109,7 @@ async def _review(url: str, settings: Settings, model: AgentModel, grode_timeout
             ran: list[str] = []
             try:
                 state = await run_review(graph, pool, review_id, PROJECT, IID, on_node=ran.append)
-            except Exception as exc:
+            except (Exception, WorkerKilled) as exc:
                 state = {"error": exc}
         rows = {
             "review": await pool.fetchrow("SELECT * FROM reviews WHERE id = $1", review_id),
@@ -138,7 +142,7 @@ def test_review_runs_specialists_in_parallel_and_waits_for_approval(db_url: str,
     assert not review["partial"] and list(review["failed_agents"]) == []
     assert sorted(a for a, _ in model.calls) == ["docs", "quality", "security", "tests"]
     assert model.most_at_once == 4  # the four specialists ran at once
-    assert out["ran"][:2] == ["fetch_mr", "build_context"] and out["ran"][-2:] == ["aggregate", "hitl_gate"]
+    assert out["ran"][:3] == ["fetch_mr", "gates", "build_context"] and out["ran"][-2:] == ["aggregate", "hitl_gate"]
 
     # security and quality reported the same lines and category: one finding, both agents.
     kept = sorted((f["agent_type"], f["category"], list(f["agreed_agents"])) for f in out["findings"])
@@ -148,7 +152,7 @@ def test_review_runs_specialists_in_parallel_and_waits_for_approval(db_url: str,
     assert context.source == "grode" and any("OrderService#place(Order)" in i.title for i in context.items)
     events = out["events"]
     assert _count(events, "llm.call") == 4
-    assert _count(events, "span.start") == _count(events, "span.end") == 8
+    assert _count(events, "span.start") == _count(events, "span.end") == 9
     assert _count(events, "grode.query") == 2
 
     assert "pending_approval" in out["list"]
@@ -166,8 +170,6 @@ def test_context_reaches_the_model_masked(db_url: str, settings) -> None:  # noq
 
 
 def test_restarted_review_calls_no_specialist_again(db_url: str, settings, monkeypatch) -> None:  # noqa: F811
-    class WorkerKilled(Exception):
-        pass
 
     real = app.graph.aggregate
 
@@ -178,7 +180,7 @@ def test_restarted_review_calls_no_specialist_again(db_url: str, settings, monke
     first = AgentModel(ANSWERS)
     out = asyncio.run(_review(db_url, settings, first))
     assert isinstance(out["state"]["error"], WorkerKilled) and len(first.calls) == 4
-    assert out["review"]["state"] == "failed"
+    assert out["review"]["state"] == "running"  # a killed worker writes nothing more
 
     monkeypatch.setattr(app.graph, "aggregate", real)
     second = AgentModel(ANSWERS)

@@ -1,0 +1,13 @@
+{
+  "task": "T-37",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "57d3ba8c-04ee-480b-8388-6b81029aca84",
+  "human": "dimo.drangov",
+  "reason": "Human raised both findings in the PR #32 review, saw the fix and the real-MR run (project 269 MR 499) and approved it",
+  "observed_at": "2026-12-31T18:00:44.147Z",
+  "source_hash": "17274dab7968b31933a804e36818f9e7af4420ab0aad86b8adcc783e4be2b1b4",
+  "config_hash": "420ea98a13c3361fab9a5f8fdc795cf91f29436f11dbf24caaf4c524ab5049e0",
+  "reviewed_proofs": "5111218ad7ece617157e686fe7c3fc769e20fd64c19813c8aad0d8ffd1cb577e",
+  "hash": "80d28a09e31ba06b1b570472706d4987127284504640966f3ac582d7ffd6c84c"
+}

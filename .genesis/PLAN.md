@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2026-12-31T08:50:07.361Z
+- plan approval: dimo.drangov at 2026-12-31T18:00:05.056Z
 
 ## Tasks
 
@@ -154,23 +154,23 @@
 
 ### T-19 — [M6] review graph wiring: fetch_mr -> build_context (GrodeRetriever from T-35 for head_sha and base_sha, its ReviewContext stored in reviews.context via to_json(); the diff-only fallback is T-35's) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row, its findings and a summary of its review context (changed methods, callers) | uv run python -m app.events tail => spans and the four llm.call events with cost
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-6, FR-11, AC-4, AC-5, AC-6, FR-17, FR-34, FR-37, AC-34, AC-37
-- scope: app/graph.py, app/reviews.py, tests/test_graph.py
-- gates: graph: docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q, independent-review: pending
+- scope: app/graph.py, app/reviews.py, tests/test_graph.py, tests/fixtures/java_repo
+- gates: graph: docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q, independent-review: pass
 - next: PR open for t-19-graph: gate graph passed, full suite 234 green, MANUAL CHECK on project 269 MR 505 with the configured chat model (pending_approval, 6 findings, 8 spans, 4 llm.call, 2 grode.query). Fixture Archive.java gained a fake secret for the context-masked scenario (outside the declared scope). Awaiting independent review, then genesis task complete . --id T-19.
 
 ### T-20 — [M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded
 
-- state/risk: queued / high
+- state/risk: done / high
 - requirements: FR-8, FR-13, FR-14, FR-22, FR-28, AC-7, AC-9, AC-10, AC-14, AC-20
-- scope: app/graph.py, app/reviews.py, tests/test_review_gates.py
-- gates: gates: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- scope: app/graph.py, app/reviews.py, tests/test_review_gates.py, tests/test_graph.py
+- gates: gates: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py -q, independent-review: pass
+- next: PR open for t-20-gates: gate gates passed, full suite green. MANUAL CHECK against a real MR not run yet (it posts status notes; the human picks the MR). Awaiting independent review, then genesis task complete . --id T-20.
 
 ### T-21 — [M6] ARQ worker: review job (no index job), startup checks (schema apply with the embedding-dimension check kept from T-02, price table for the chat and embedding models), 15-minute stuck-review sweep -> failed, daily cleanup of reviews/findings/decisions/checkpoints and cached code_graphs older than 7 days. MANUAL CHECK: uv run arq app.worker.WorkerSettings and uv run fastapi dev app/api.py; open or update a real MR (or app.webhook send) => the worker picks up the job; reviews list shows a new review in pending_approval with no manual step | restart the worker during a review => the review completes after the restart
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-4, FR-27, FR-29, NFR-6, AC-18, AC-23, AC-24, FR-35, FR-36
 - scope: app/worker.py, tests/test_worker.py
 - gates: worker: docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q, independent-review: pending
@@ -286,5 +286,13 @@
 - requirements: FR-10, FR-34, AC-34
 - scope: app/review_context.py, tests/test_review_context.py
 - gates: review_context: uv run pytest tests/test_review_context.py -q
+- next: Run the task pre-flight.
+
+### T-37 — [M6] review state safety (follow-up to T-20, PR #32 review): a review starts only from queued or running and only while its head is the MR's current head, otherwise it becomes superseded and reviews nothing (start_review locks the row, supersede_older runs with the review's own head); a specialist's BudgetExceeded is caught in its node and aggregate routes the review to its one budget note, so the graph and checkpoint finish; final states are written only from running; run_review does not resume a review whose row is no longer queued or running. MANUAL CHECK: uv run python -m app.graph <p> <iid> on a real MR => pending_approval as before | the same command again => nothing rerun
+
+- state/risk: done / high
+- requirements: FR-13, FR-22, FR-14, AC-10
+- scope: app/graph.py, app/reviews.py, tests/test_review_gates.py, tests/test_graph.py
+- gates: state-safety: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py tests/test_graph.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
