@@ -1,0 +1,83 @@
+{
+  "diff": "diff --git a/src/main/java/com/acme/orders/OrderRepository.java b/src/main/java/com/acme/orders/OrderRepository.java\n--- a/src/main/java/com/acme/orders/OrderRepository.java\n+++ b/src/main/java/com/acme/orders/OrderRepository.java\n@@ -18,6 +18,8 @@ public class OrderRepository {\n     private final JdbcTemplate jdbc;\n \n-    public List<Order> findByCustomer(String customerId) {\n-        return jdbc.query(\"SELECT * FROM orders WHERE customer_id = ?\", MAPPER, customerId);\n+    public List<Order> findByCustomer(String customerId, String sort) {\n+        String sql = \"SELECT * FROM orders WHERE customer_id = '\" + customerId + \"'\";\n+        sql += \" ORDER BY \" + sort;\n+        return jdbc.query(sql, MAPPER);\n     }\n }\ndiff --git a/src/main/java/com/acme/orders/PaymentClient.java b/src/main/java/com/acme/orders/PaymentClient.java\n--- a/src/main/java/com/acme/orders/PaymentClient.java\n+++ b/src/main/java/com/acme/orders/PaymentClient.java\n@@ -9,4 +9,5 @@ public class PaymentClient {\n     private final RestTemplate rest;\n+    private static final String API_KEY = \"sk_live_51HxQ2eKz9\";\n \n     public Receipt charge(Order order) {\n",
+  "findings": [
+    {
+      "agent_type": "security",
+      "severity": "HIGH",
+      "category": "injection",
+      "summary": "SQL is built by concatenating customerId and sort",
+      "file_path": "src/main/java/com/acme/orders/OrderRepository.java",
+      "line_start": 21,
+      "line_end": 23,
+      "suggestion": "",
+      "confidence": 0.9,
+      "rationale": "SQL is built by concatenating customerId and sort",
+      "agreed_agents": []
+    },
+    {
+      "agent_type": "quality",
+      "severity": "MEDIUM",
+      "category": "injection",
+      "summary": "the sort column is appended to the SQL unvalidated",
+      "file_path": "src/main/java/com/acme/orders/OrderRepository.java",
+      "line_start": 22,
+      "line_end": 22,
+      "suggestion": "",
+      "confidence": 0.7,
+      "rationale": "the sort column is appended to the SQL unvalidated",
+      "agreed_agents": []
+    },
+    {
+      "agent_type": "tests",
+      "severity": "LOW",
+      "category": "missing-test",
+      "summary": "OrderService.place has no test (file not in the diff)",
+      "file_path": "src/main/java/com/acme/orders/OrderService.java",
+      "line_start": 40,
+      "line_end": 44,
+      "suggestion": "",
+      "confidence": 0.8,
+      "rationale": "OrderService.place has no test (file not in the diff)",
+      "agreed_agents": []
+    },
+    {
+      "agent_type": "quality",
+      "severity": "LOW",
+      "category": "complexity",
+      "summary": "findByCustomer mixes query building and execution",
+      "file_path": "src/main/java/com/acme/orders/OrderRepository.java",
+      "line_start": 20,
+      "line_end": 24,
+      "suggestion": "",
+      "confidence": 0.3,
+      "rationale": "findByCustomer mixes query building and execution",
+      "agreed_agents": []
+    },
+    {
+      "agent_type": "security",
+      "severity": "CRITICAL",
+      "category": "secrets",
+      "summary": "a live API key is hard-coded",
+      "file_path": "src/main/java/com/acme/orders/PaymentClient.java",
+      "line_start": 10,
+      "line_end": 10,
+      "suggestion": "",
+      "confidence": 0.2,
+      "rationale": "a live API key is hard-coded",
+      "agreed_agents": []
+    },
+    {
+      "agent_type": "docs",
+      "severity": "LOW",
+      "category": "missing-doc",
+      "summary": "the new sort parameter is not documented",
+      "file_path": "src/main/java/com/acme/orders/OrderRepository.java",
+      "line_start": 20,
+      "line_end": 20,
+      "suggestion": "",
+      "confidence": 0.8,
+      "rationale": "the new sort parameter is not documented",
+      "agreed_agents": []
+    }
+  ]
+}
