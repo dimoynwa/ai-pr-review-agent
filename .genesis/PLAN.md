@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2026-12-31T17:33:56.202Z
+- plan approval: dimo.drangov at 2026-12-31T18:00:05.056Z
 
 ## Tasks
 
@@ -286,5 +286,13 @@
 - requirements: FR-10, FR-34, AC-34
 - scope: app/review_context.py, tests/test_review_context.py
 - gates: review_context: uv run pytest tests/test_review_context.py -q
+- next: Run the task pre-flight.
+
+### T-37 — [M6] review state safety (follow-up to T-20, PR #32 review): a review starts only from queued or running and only while its head is the MR's current head, otherwise it becomes superseded and reviews nothing (start_review locks the row, supersede_older runs with the review's own head); a specialist's BudgetExceeded is caught in its node and aggregate routes the review to its one budget note, so the graph and checkpoint finish; final states are written only from running; run_review does not resume a review whose row is no longer queued or running. MANUAL CHECK: uv run python -m app.graph <p> <iid> on a real MR => pending_approval as before | the same command again => nothing rerun
+
+- state/risk: done / high
+- requirements: FR-13, FR-22, FR-14, AC-10
+- scope: app/graph.py, app/reviews.py, tests/test_review_gates.py, tests/test_graph.py
+- gates: state-safety: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py tests/test_graph.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
