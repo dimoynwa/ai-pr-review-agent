@@ -130,15 +130,15 @@
 
 ### T-16 — [M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: FR-10, FR-11, NFR-5
 - scope: app/prompts/docs.md, app/specialists/docs.py, tests/test_specialist_docs.py, eval/golden/docs-outdated-doc.diff
-- gates: docs: docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q, independent-review: pending
+- gates: docs: docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q, independent-review: pass
 - next: Awaiting human review of PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25). Nothing left to implement: gate docs passed on 015bd81 and the MANUAL CHECK found the planted issue. On approval run: genesis control approve . T-16 --gate independent-review --human <name> --reason 'PR #25 reviewed', then genesis task complete . --id T-16 --next T-17 and push the Genesis state to t-16-docs-specialist.
 
 ### T-17 — [M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept and dropped findings with reasons (out-of-diff, duplicate -> agreed_agents, low-confidence), a low-confidence CRITICAL kept, and overall_confidence
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-12, AC-20, AC-27
 - scope: app/aggregate.py, tests/test_aggregate.py, tests/fixtures/findings_sample.json
 - gates: aggregate: uv run pytest tests/test_aggregate.py -q, independent-review: pending

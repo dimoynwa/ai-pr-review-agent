@@ -1,0 +1,13 @@
+{
+  "task": "T-16",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "0c0b7fc2-996a-4e98-a398-255f5c3fd123",
+  "human": "dimo.drangov",
+  "reason": "Authorized by dimo.drangov in the session ('Ok close the T-16 and commit') after the proof was reported. Proof on current source: fresh gate 'docs' (5 passed; full suite 192 passed) recorded for the T-16 source, and MANUAL CHECK 2026-12-31 against the real model openai:/models/Qwen3.6 — uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff printed the findings table with the planted issue (MEDIUM outdated-doc LoyaltyPoints.java:11-11, 0.95), and with --context (HIGH outdated-doc, 0.88); both runs recorded llm.call outcome=ok detail prompt_version=docs@1. Independent review by a fresh reviewer of cb4fd56: verdict ship-with-nits, its must-fix (the prompt banned 'documentation of unchanged code', which is where a stale-doc finding lives) plus four smaller fixes applied in 015bd81 and re-proven; recorded with the post-fix manual check on PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25).",
+  "observed_at": "2026-12-31T07:55:41.252Z",
+  "source_hash": "4956b0f5d8aacb0efaaad43204581e9a7517d8f1ac900819200f4d583701003a",
+  "config_hash": "55eac4dbb9d574efad6d570dd91d91b25d2230c8a2104872381431a46d88cfca",
+  "reviewed_proofs": "859f4f36ced73535de561eb4ca429d06fb921ef798f559340a002cd3b44b5712",
+  "hash": "9218df7cdec0ba4b08bbe9a25e93229c3964646af01dc570601dced3f04da178"
+}
