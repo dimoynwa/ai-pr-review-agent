@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2026-12-31T18:44:09.311Z
+- plan approval: dimo.drangov at 2026-12-31T18:55:00.557Z
 
 ## Tasks
 
@@ -296,11 +296,11 @@
 - gates: state-safety: docker compose up -d --wait db redis && uv run pytest tests/test_review_gates.py tests/test_graph.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
-### T-38 — [M6] LLM calls cancelled by a worker shutdown are still recorded: a chat call interrupted by SIGTERM leaves an llm.call event with error 'cancelled' and its latency (FR-20; KNOWLEDGE-1548182e). MANUAL CHECK: run uv run arq app.worker.WorkerSettings, start a review, SIGTERM the worker while the specialists run => agent_events holds one llm.call with error cancelled per interrupted specialist call
+### T-38 — [M6] LLM calls cancelled by a worker shutdown are still recorded: a chat call interrupted by SIGTERM, even when the worker is signalled twice (uv forwards SIGTERM), leaves an llm.call event with error 'cancelled' and its latency, and its span.end, because the review job passes one cancel to the graph and waits a few seconds for it to finish before the pool closes (FR-20; KNOWLEDGE-1548182e). MANUAL CHECK: run uv run arq app.worker.WorkerSettings, start a review, SIGTERM the worker while the specialists run => agent_events holds one llm.call with error cancelled per interrupted specialist call
 
 - state/risk: active / medium
 - requirements: FR-20
-- scope: app/models.py, tests/test_models.py
-- gates: models: docker compose up -d --wait db redis && uv run pytest tests/test_models.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- scope: app/worker.py, tests/test_worker.py
+- gates: worker: docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q, independent-review: pending
+- next: PR open for t-38-cancelled-calls: gate worker passed, suite 251, MANUAL CHECK passed (double SIGTERM mid-specialists on 232!252: 4 llm.call error cancelled + 4 span.end recorded; restart resumed to pending_approval). Awaiting human review, then genesis task complete . --id T-38.
 
