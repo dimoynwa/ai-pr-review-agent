@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-30T16:08:51.239Z"
+    "updated_at": "2026-12-31T07:37:04.369Z"
   },
   "policy": {
     "ponytail": "full",
@@ -2520,8 +2520,14 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-16-docs-3c776e20-3774-4022-99fc-bbb58e5634d9.json",
+            "hash": "7295bc398b3f12ee15ab703b8b03138ff749c0a3937900cabb89b478915e880d",
+            "source_hash": "d554865c457b0a3bf0a2f824e26d6108af126c362af16e4eebe87ce2b36e1542",
+            "config_hash": "55eac4dbb9d574efad6d570dd91d91b25d2230c8a2104872381431a46d88cfca",
+            "observed_at": "2026-12-31T07:37:04.214Z"
+          }
         },
         {
           "id": "independent-review",
@@ -5475,6 +5481,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-29T18:53:06.270Z"
+    },
+    {
+      "id": "75507e26-df9b-4136-9912-d820a24bc85e",
+      "task": "T-16",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 6379,
+      "child_pid": 6810,
+      "started_at": "2026-12-31T07:36:33.417Z",
+      "status": "failed",
+      "before_hash": "d554865c457b0a3bf0a2f824e26d6108af126c362af16e4eebe87ce2b36e1542",
+      "config_hash": "55eac4dbb9d574efad6d570dd91d91b25d2230c8a2104872381431a46d88cfca",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": "command-failed",
+      "ended_at": "2026-12-31T07:36:35.798Z"
+    },
+    {
+      "id": "3c776e20-3774-4022-99fc-bbb58e5634d9",
+      "task": "T-16",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 7989,
+      "child_pid": 8451,
+      "started_at": "2026-12-31T07:36:59.144Z",
+      "status": "passed",
+      "before_hash": "d554865c457b0a3bf0a2f824e26d6108af126c362af16e4eebe87ce2b36e1542",
+      "config_hash": "55eac4dbb9d574efad6d570dd91d91b25d2230c8a2104872381431a46d88cfca",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T07:37:04.214Z"
     }
   ],
   "authorizations": [],
@@ -5482,10 +5536,10 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-30T16:08:51.117Z",
+    "at": "2026-12-30T16:42:01.389Z",
     "revision": {
-      "commit": "b4f67acd43275e5fa6f1ac49418a2b8a89dac246",
-      "dirty": true,
+      "commit": "42cbfa39cf8f4ecf0f5caa22c93c2ca640560586",
+      "dirty": false,
       "source_hash": "5d2337282f01b0c73b6ba3ff1ed84e630334f8c5493c8e0606c3488090d06f02"
     },
     "active_task": "T-16",

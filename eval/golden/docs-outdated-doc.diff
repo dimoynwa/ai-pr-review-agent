@@ -1,0 +1,20 @@
+diff --git a/src/main/java/com/acme/orders/LoyaltyPoints.java b/src/main/java/com/acme/orders/LoyaltyPoints.java
+--- a/src/main/java/com/acme/orders/LoyaltyPoints.java
++++ b/src/main/java/com/acme/orders/LoyaltyPoints.java
+@@ -8,11 +8,14 @@ public class LoyaltyPoints {
+ 
+     /**
+      * Points earned for a paid order: 10 points per whole currency unit, rounded
+      * down. Every order earns points, whatever its subtotal.
+      */
+     public int pointsFor(BigDecimal subtotal, boolean promo) {
+-        int base = subtotal.intValue() * POINTS_PER_CURRENCY_UNIT;
+-        return promo ? base * 2 : base;
++        if (subtotal.compareTo(MIN_EARNING_SUBTOTAL) < 0) {
++            return 0;
++        }
++        int base = subtotal.intValue() * POINTS_PER_CURRENCY_UNIT;
++        return promo ? base * 2 : base;
+     }
+ 
+     public boolean isDoublePointsDay(LocalDate day) {
