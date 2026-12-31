@@ -79,6 +79,33 @@ def test_two_jobs_for_one_head_run_the_review_once(db_url: str, settings) -> Non
     assert again.calls == []
 
 
+def test_job_cancelled_twice_still_records_the_cancelled_calls(db_url: str, settings) -> None:  # noqa: F811
+    """A shutdown can cancel the job twice (SIGTERM reaches uv and arq) and then
+    closes the pool: each interrupted specialist call must be recorded by then (FR-20)."""
+    model = AgentModel(dict.fromkeys(ANSWERS, "hang"))
+
+    async def stop_twice(ctx: dict[str, Any]) -> None:
+        job = asyncio.create_task(review(ctx, PROJECT, PATH, IID, HEAD))
+        while model.running < 4:
+            await asyncio.sleep(0.01)
+        job.cancel()
+        await asyncio.sleep(0)  # one loop step apart: two signal handlers, two cancels
+        job.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await job
+        # leaving _with_worker closes the pool at once, as on_shutdown does
+
+    asyncio.run(_with_worker(db_url, settings, model, stop_twice))
+    rows = asyncio.run(_fetch(db_url, "SELECT agent, event_type, outcome FROM agent_events"
+                                      " WHERE event_type IN ('llm.call', 'span.end')"
+                                      " AND agent IN ('docs', 'quality', 'security', 'tests')"))
+    assert sorted((r["event_type"], r["agent"], r["outcome"]) for r in rows) == sorted(
+        [("llm.call", a, "error: cancelled") for a in ANSWERS]
+        + [("span.end", a, "error: CancelledError") for a in ANSWERS])
+    [state] = asyncio.run(_fetch(db_url, "SELECT state FROM reviews"))
+    assert state["state"] == "running"  # left for the next try to resume
+
+
 def test_sweep_fails_only_reviews_running_too_long(db_url: str, settings) -> None:  # noqa: F811
     async def body(ctx: dict[str, Any]) -> int:
         for iid, minutes in ((1, 16), (2, 5)):
