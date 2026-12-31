@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: verify
-- plan approval: dimo.drangov at 2026-12-26T21:21:46.160Z
+- plan approval: dimo.drangov at 2026-12-31T08:50:07.361Z
 
 ## Tasks
 
@@ -146,10 +146,10 @@
 
 ### T-18 — [M6] checkpointer: LangGraph AsyncPostgresSaver on the compose database, tables set up idempotently, thread_id = review id; interrupted thread resumes from last completed node; delete_checkpoints(review_ids); CLI demo with stop/resume and list. MANUAL CHECK: uv run python -m app.checkpoint demo --stop-after specialists => stops after the parallel nodes | uv run python -m app.checkpoint demo --resume => only aggregate and hitl_gate run | uv run python -m app.checkpoint list => threads and the last completed node of each
 
-- state/risk: paused / medium
+- state/risk: done / medium
 - requirements: FR-6, FR-27, AC-5
-- scope: app/checkpoint.py, tests/test_checkpoint.py
-- gates: checkpoint: docker compose up -d --wait db redis && uv run pytest tests/test_checkpoint.py -q, independent-review: pending
+- scope: app/checkpoint.py, tests/test_checkpoint.py, pyproject.toml, uv.lock
+- gates: checkpoint: docker compose up -d --wait db redis && uv run pytest tests/test_checkpoint.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-19 — [M6] review graph wiring: fetch_mr -> build_context (GrodeRetriever from T-35 for head_sha and base_sha, its ReviewContext stored in reviews.context via to_json(); the diff-only fallback is T-35's) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row, its findings and a summary of its review context (changed methods, callers) | uv run python -m app.events tail => spans and the four llm.call events with cost
