@@ -1,0 +1,13 @@
+{
+  "task": "T-34",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "4d7942b8-3979-4da5-b326-8ea474f5eb18",
+  "human": "dimo.drangov",
+  "reason": "PR #29 'Keep the commit snapshot with its code graph (T-34 follow-up)' reviewed and merged into main as 2532097 at 2026-12-31T13:20:54Z; gate codegraph passed on 0293a97 (fresh evidence, full suite 222 passed); MANUAL CHECK re-run on a real project confirmed snapshot rebuild, cache hit and method source lookup.",
+  "observed_at": "2026-12-31T13:22:57.313Z",
+  "source_hash": "e3a214f0b9f0988a5f6555d8316de911e3e54bdb50c219ddd15ba9de37d9fe37",
+  "config_hash": "43dfad198731c369a8774dcb3cdb9f234ca90a9458f678fb3b553c64a112696f",
+  "reviewed_proofs": "2235eb0625426f38fcdc1379ebff7403a1197c5bafa7def0adbca99c308810fb",
+  "hash": "3b1f0d138838fed93be5f75d001ff4603c04bb47205f3dbfdd57909ad5a37eeb"
+}
