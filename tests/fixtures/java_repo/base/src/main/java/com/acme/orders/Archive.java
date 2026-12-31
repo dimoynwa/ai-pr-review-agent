@@ -10,6 +10,7 @@ public class Archive {
     }
 
     public void purge() {
+        String password = "Xq7rT2mZ9vB4nK8wL3pYa1Fd"; // fake secret: must reach the model masked
         repository.deleteAll();
     }
 

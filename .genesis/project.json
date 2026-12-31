@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T14:15:17.073Z"
+    "updated_at": "2026-12-31T14:26:26.411Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-19",
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "PR open for t-19-graph: gate graph passed, full suite 234 green, MANUAL CHECK on project 269 MR 505 with the configured chat model (pending_approval, 6 findings, 8 spans, 4 llm.call, 2 grode.query). Fixture Archive.java gained a fake secret for the context-masked scenario (outside the declared scope). Awaiting independent review, then genesis task complete . --id T-19."
   },
   "commands": {},
   "workflow": {
@@ -678,6 +678,16 @@
       "status": "accepted",
       "source": "T-35 session 2026-12-31; SPEC FR-34, AC-34",
       "recorded_at": "2026-12-31T14:08:40.228Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-2270f0de",
+      "title": "Review graph nodes share an asyncpg pool",
+      "text": "The four specialists run concurrently and each writes llm.call and span events, and one asyncpg Connection refuses concurrent queries, so app.graph gives every node, Models, GitLab and GrodeRetriever one asyncpg Pool (duck-typed where a Connection is annotated: execute/fetch/fetchval/fetchrow). Findings are replaced (DELETE+INSERT in one transaction) in aggregate so a resumed aggregate never stores them twice. A failure that stops the whole review marks it failed with the error; budget_exceeded and the other gates are T-20. Every node records span.start/span.end (FR-20).",
+      "status": "accepted",
+      "source": "T-19 session 2026-12-31",
+      "recorded_at": "2026-12-31T14:25:18.121Z",
       "paths": [],
       "tags": []
     }
@@ -3120,8 +3130,14 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-19-graph-fb9975ad-04d1-4da6-8dc9-a57a5ae8203c.json",
+            "hash": "e39f9d4c6d14842d3667eca8bad423dcb955329a1cd8ac490abbe12618cf4ea9",
+            "source_hash": "3809566ec6cd491dad047935e01ed1164e8b5313f9b0789a9e9cfa7ad4d76276",
+            "config_hash": "2dc516b55559dbf39981174fa2161d06236cf9eed0c8bbecfe792cbf7f0dd82e",
+            "observed_at": "2026-12-31T14:26:24.589Z"
+          }
         },
         {
           "id": "independent-review",
@@ -3132,13 +3148,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "PR open for t-19-graph: gate graph passed, full suite 234 green, MANUAL CHECK on project 269 MR 505 with the configured chat model (pending_approval, 6 findings, 8 spans, 4 llm.call, 2 grode.query). Fixture Archive.java gained a fake secret for the context-masked scenario (outside the declared scope). Awaiting independent review, then genesis task complete . --id T-19.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.283Z",
-      "updated_at": "2026-12-12T12:00:00.000Z",
+      "updated_at": "2026-12-31T14:25:19.835Z",
       "base_manifest": {
         ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -6396,6 +6412,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T14:08:28.484Z"
+    },
+    {
+      "id": "054b113c-2964-443c-bd32-b9eeed40af4a",
+      "task": "T-19",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 2080,
+      "child_pid": 2698,
+      "started_at": "2026-12-31T14:24:58.860Z",
+      "status": "passed",
+      "before_hash": "b9c78833b25da2a5c0965e915cc933107c151aef49f15d04168745c51e1a4c53",
+      "config_hash": "2dc516b55559dbf39981174fa2161d06236cf9eed0c8bbecfe792cbf7f0dd82e",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T14:25:16.309Z"
+    },
+    {
+      "id": "fb9975ad-04d1-4da6-8dc9-a57a5ae8203c",
+      "task": "T-19",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_graph.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 9210,
+      "child_pid": 9863,
+      "started_at": "2026-12-31T14:26:10.558Z",
+      "status": "passed",
+      "before_hash": "3809566ec6cd491dad047935e01ed1164e8b5313f9b0789a9e9cfa7ad4d76276",
+      "config_hash": "2dc516b55559dbf39981174fa2161d06236cf9eed0c8bbecfe792cbf7f0dd82e",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T14:26:24.588Z"
     }
   ],
   "authorizations": [],
@@ -6403,14 +6467,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T14:15:16.989Z",
+    "at": "2026-12-31T14:26:26.317Z",
     "revision": {
-      "commit": "ecd7cdf19be649d27f2dad108b56eb17d105bbc1",
+      "commit": "6e37d58559434de3c35230d0c75ded02af27d272",
       "dirty": true,
-      "source_hash": "257611ce7fd069048f8e92b365b1522ed971655e743fa688c8947cebae57c7d3"
+      "source_hash": "3809566ec6cd491dad047935e01ed1164e8b5313f9b0789a9e9cfa7ad4d76276"
     },
     "active_task": "T-19",
-    "next_action": "Run the task pre-flight."
+    "next_action": "PR open for t-19-graph: gate graph passed, full suite 234 green, MANUAL CHECK on project 269 MR 505 with the configured chat model (pending_approval, 6 findings, 8 spans, 4 llm.call, 2 grode.query). Fixture Archive.java gained a fake secret for the context-masked scenario (outside the declared scope). Awaiting independent review, then genesis task complete . --id T-19."
   },
   "legacy": null
 }
