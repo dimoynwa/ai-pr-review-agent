@@ -134,7 +134,7 @@
 - requirements: FR-10, FR-11, NFR-5
 - scope: app/prompts/docs.md, app/specialists/docs.py, tests/test_specialist_docs.py, eval/golden/docs-outdated-doc.diff
 - gates: docs: docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: Awaiting human review of PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25). Nothing left to implement: gate docs passed on 015bd81 and the MANUAL CHECK found the planted issue. On approval run: genesis control approve . T-16 --gate independent-review --human <name> --reason 'PR #25 reviewed', then genesis task complete . --id T-16 --next T-17 and push the Genesis state to t-16-docs-specialist.
 
 ### T-17 — [M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept and dropped findings with reasons (out-of-diff, duplicate -> agreed_agents, low-confidence), a low-confidence CRITICAL kept, and overall_confidence
 

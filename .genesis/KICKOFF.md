@@ -6,7 +6,7 @@
 - phase/status: build/active
 - active task: T-16 — [M5] docs specialist + prompt: app/prompts/docs.md (versioned; focus on missing-doc, outdated-doc; selective, evidenced, rationale+confidence required; explains the review context sections: callers, endpoints, I/O, covering tests, surviving base callers, and that 'may be framework-invoked' is not dead code) and the docs node (sets agent_type=docs, writes findings into ReviewState, records itself as failed on error); golden diff(s) with one planted issue each: eval/golden/docs-outdated-doc.diff; CLI 'python -m app.specialists.docs <diff> [--context FILE]' (FILE: review context JSON from 'python -m app.context ... --json'). MANUAL CHECK: uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff [--context <file>] => findings table (severity, category, file:lines, summary, confidence); the planted issue is found
 - blocker: none
-- next action: Run the task pre-flight.
+- next action: Awaiting human review of PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25). Nothing left to implement: gate docs passed on 015bd81 and the MANUAL CHECK found the planted issue. On approval run: genesis control approve . T-16 --gate independent-review --human <name> --reason 'PR #25 reviewed', then genesis task complete . --id T-16 --next T-17 and push the Genesis state to t-16-docs-specialist.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
 - gates: docs:pass, independent-review:pending
 - recent failures: none
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 37910dfce4ab1dccb006ca9ae22ad8301b1a1d16046f881d6207e64f47994ca0. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 1dda446447cbbc47bc8de1efa83636e5463a239d9e34e22f9565a51ae39db47a. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-4c9f9bbe: A specialist prompt must not exclude the kind of line its golden fixture plants
 - DECISION-1f1dad99: Grode library replaces codeatlas for the code graph
 - DECISION-1cac3ce8: Timed-out LLM attempts are recorded as error: cancelled
-- DECISION-3d2b9c06: Every task ends with a manual check
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

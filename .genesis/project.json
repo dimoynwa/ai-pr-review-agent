@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T07:37:04.369Z"
+    "updated_at": "2026-12-31T07:46:21.653Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-16",
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Awaiting human review of PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25). Nothing left to implement: gate docs passed on 015bd81 and the MANUAL CHECK found the planted issue. On approval run: genesis control approve . T-16 --gate independent-review --human <name> --reason 'PR #25 reviewed', then genesis task complete . --id T-16 --next T-17 and push the Genesis state to t-16-docs-specialist."
   },
   "commands": {},
   "workflow": {
@@ -703,6 +703,15 @@
       "source": "T-15 implementation, 2026-12-29 pytest run",
       "tags": [],
       "recorded_at": "2026-12-29T18:52:30.289Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-4c9f9bbe",
+      "title": "A specialist prompt must not exclude the kind of line its golden fixture plants",
+      "text": "A docs finding is anchored on the stale doc line, which the diff shows only as UNCHANGED context. The first draft of app/prompts/docs.md banned 'documentation of unchanged code' while also telling the model to point at the doc itself, and the shared runner RULES adds 'issues in the changed lines' on top: three sentences arguing against the one issue docs-outdated-doc.diff plants. Scope such exclusions to code the change does not touch and say explicitly that a stale sentence the diff only shows as context is still reportable. Verified against the real model: both phrasings found the planted issue, but the fixed prompt returned exactly one finding anchored on the stale line instead of also a spurious low-confidence missing-doc. Applies to every specialist prompt with a fixture whose evidence sits outside the +/- lines.",
+      "source": "independent review of T-16, PR #25, 2026-12-31",
+      "tags": [],
+      "recorded_at": "2026-12-31T07:46:21.652Z",
       "paths": []
     }
   ],
@@ -2522,11 +2531,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T-16-docs-3c776e20-3774-4022-99fc-bbb58e5634d9.json",
-            "hash": "7295bc398b3f12ee15ab703b8b03138ff749c0a3937900cabb89b478915e880d",
-            "source_hash": "d554865c457b0a3bf0a2f824e26d6108af126c362af16e4eebe87ce2b36e1542",
+            "path": ".genesis/evidence/T-16-docs-d9a5ff48-038d-4f5d-a86a-cdc21b69cf2c.json",
+            "hash": "18b18457ef6190e61148c57c7001caacbec255c222966578afe8cd34e7cb03e0",
+            "source_hash": "4956b0f5d8aacb0efaaad43204581e9a7517d8f1ac900819200f4d583701003a",
             "config_hash": "55eac4dbb9d574efad6d570dd91d91b25d2230c8a2104872381431a46d88cfca",
-            "observed_at": "2026-12-31T07:37:04.214Z"
+            "observed_at": "2026-12-31T07:45:17.168Z"
           }
         },
         {
@@ -2538,13 +2547,15 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Awaiting human review of PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25). Nothing left to implement: gate docs passed on 015bd81 and the MANUAL CHECK found the planted issue. On approval run: genesis control approve . T-16 --gate independent-review --human <name> --reason 'PR #25 reviewed', then genesis task complete . --id T-16 --next T-17 and push the Genesis state to t-16-docs-specialist.",
       "blocker": null,
-      "notes": [],
+      "notes": [
+        "Implementation complete and proven on branch t-16-docs-specialist at 015bd81: app/prompts/docs.md (docs@1), app/specialists/docs.py (docs_node + CLI), eval/golden/docs-outdated-doc.diff (one planted outdated-doc), tests/test_specialist_docs.py (5 tests). Gate docs passed twice (3c776e20 pre-fix, newest post-fix); full suite 192 passed. Independent review (fresh reviewer) verdict ship-with-nits, must-fix applied in 015bd81 and recorded as a PR #25 comment. Manual check 2026-12-31 against openai:/models/Qwen3.6: MEDIUM outdated-doc LoyaltyPoints.java:11-11 0.95 without context, HIGH 0.88 with --context; both llm.call rows outcome=ok detail prompt_version=docs@1."
+      ],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.009Z",
-      "updated_at": "2026-12-12T12:00:00.000Z",
+      "updated_at": "2026-12-31T07:46:09.841Z",
       "base_manifest": {
         ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -5529,6 +5540,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T07:37:04.214Z"
+    },
+    {
+      "id": "d9a5ff48-038d-4f5d-a86a-cdc21b69cf2c",
+      "task": "T-16",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_specialist_docs.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 14887,
+      "child_pid": 15368,
+      "started_at": "2026-12-31T07:45:11.686Z",
+      "status": "passed",
+      "before_hash": "4956b0f5d8aacb0efaaad43204581e9a7517d8f1ac900819200f4d583701003a",
+      "config_hash": "55eac4dbb9d574efad6d570dd91d91b25d2230c8a2104872381431a46d88cfca",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T07:45:17.168Z"
     }
   ],
   "authorizations": [],
@@ -5536,14 +5571,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-30T16:42:01.389Z",
+    "at": "2026-12-31T07:46:11.314Z",
     "revision": {
-      "commit": "42cbfa39cf8f4ecf0f5caa22c93c2ca640560586",
-      "dirty": false,
-      "source_hash": "5d2337282f01b0c73b6ba3ff1ed84e630334f8c5493c8e0606c3488090d06f02"
+      "commit": "015bd8110c71f78dddd39bb9db80605b13f99a92",
+      "dirty": true,
+      "source_hash": "4956b0f5d8aacb0efaaad43204581e9a7517d8f1ac900819200f4d583701003a"
     },
     "active_task": "T-16",
-    "next_action": "Run the task pre-flight."
+    "next_action": "Awaiting human review of PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25). Nothing left to implement: gate docs passed on 015bd81 and the MANUAL CHECK found the planted issue. On approval run: genesis control approve . T-16 --gate independent-review --human <name> --reason 'PR #25 reviewed', then genesis task complete . --id T-16 --next T-17 and push the Genesis state to t-16-docs-specialist."
   },
   "legacy": null
 }
