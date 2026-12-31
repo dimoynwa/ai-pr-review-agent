@@ -2,8 +2,9 @@
 
 A :class:`ContextRetriever` turns an MR into a :class:`ReviewContext`. The
 specialists, the size cap and storage in ``reviews.context`` see only the
-``ReviewContext``, never the retriever that built it, so the codeatlas
-retriever (T-35) can later be joined or replaced by a vector one.
+``ReviewContext``, never the retriever that built it, so a retriever (the
+Grode one, :class:`app.context.GrodeRetriever`) can later be joined or
+replaced by another.
 
 Manual check::
 
@@ -109,7 +110,7 @@ class ContextRetriever(Protocol):
 
 
 def sample() -> ReviewContext:
-    """A small context in the shape the codeatlas retriever produces."""
+    """A small context in the shape a graph retriever produces."""
     method = "com.acme.OrderService#place(Order)"
     return ReviewContext(
         source="demo",
