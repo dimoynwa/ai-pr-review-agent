@@ -67,6 +67,19 @@ def test_low_confidence_critical_is_kept_and_out_of_diff_dropped() -> None:
     assert out.overall_confidence == pytest.approx((0.2 + 0.8) / 2)
 
 
+@pytest.mark.parametrize(("critical_conf", "other_conf"), [(0.3, 0.4), (0.6, 0.9)])
+def test_critical_duplicate_wins_over_a_more_confident_one(
+        critical_conf: float, other_conf: float) -> None:
+    # A CRITICAL merged into a more confident HIGH would be lost below the cut
+    # (0.3/0.4) or would let the review auto-publish without a CRITICAL (0.6/0.9).
+    critical = finding("security", severity="CRITICAL", confidence=critical_conf)
+    other = finding("quality", severity="HIGH", confidence=other_conf)
+    out = aggregate(DIFF, [other, critical], 0.5)
+    assert [(f["agent_type"], f["severity"], f["agreed_agents"]) for f in out.kept] == [
+        ("security", "CRITICAL", ["quality"])]
+    assert out.overall_confidence == pytest.approx(critical_conf)
+
+
 def test_overall_confidence_is_one_when_nothing_is_kept() -> None:
     assert aggregate(DIFF, [], 0.5).overall_confidence == 1.0
     assert aggregate(DIFF, [finding(confidence=0.1)], 0.5).overall_confidence == 1.0

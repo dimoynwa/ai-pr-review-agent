@@ -5,7 +5,8 @@
 
 1. drops a finding whose ``file_path`` is not a file of the diff (new side);
 2. merges findings on the same file, with overlapping lines and the same
-   ``category``: the most confident one is kept and the other agents go into
+   ``category``: the most confident one is kept - a CRITICAL one first, so a
+   group with a CRITICAL finding stays CRITICAL - and the other agents go into
    its ``agreed_agents``;
 3. drops a finding below ``MIN_FINDING_CONFIDENCE``, unless it is CRITICAL.
 
@@ -58,8 +59,11 @@ def aggregate(diff: str, findings: list[dict[str, Any]], min_confidence: float) 
     files = diff_files(diff)
     dropped: list[tuple[dict[str, Any], str]] = []
     unique: list[dict[str, Any]] = []
-    # Most confident first, so the first finding of a duplicate group is the one kept.
-    for finding in sorted(findings, key=lambda f: f["confidence"], reverse=True):
+    # CRITICAL first, then most confident: the first finding of a duplicate group is
+    # the one kept, so a CRITICAL duplicate is never merged away (FR-12, AC-20, FR-14).
+    order = sorted(findings, key=lambda f: (f["severity"] == "CRITICAL", f["confidence"]),
+                   reverse=True)
+    for finding in order:
         finding = {**finding, "agreed_agents": list(finding.get("agreed_agents") or [])}
         if finding["file_path"] not in files:
             dropped.append((finding, "out-of-diff"))
