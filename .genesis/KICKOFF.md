@@ -6,9 +6,9 @@
 - phase/status: build/active
 - active task: T-17 — [M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept and dropped findings with reasons (out-of-diff, duplicate -> agreed_agents, low-confidence), a low-confidence CRITICAL kept, and overall_confidence
 - blocker: none
-- next action: Run the task pre-flight.
+- next action: Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 826ee29; full suite 199 passed; MANUAL CHECK output matches. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: aggregate:pending, independent-review:pending
+- gates: aggregate:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,9 +19,9 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 14293f5ba01eac595096156bb9d5bee33d8906615a030326ea4f7eee53f677d1. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-68affb21: Plan edits for the dormant embedding stack
+Context fingerprint: d7512d27f42590144a9d5e41280414cc4dbd4643a67040e0c682209d02098f0e. Use --since only after receiving that full packet; kickoff is not the packet.
 - DECISION-a43350fb: Re-baseline one T-16 base_manifest entry to complete the task
+- DECISION-68affb21: Plan edits for the dormant embedding stack
 - DECISION-1f1dad99: Grode library replaces codeatlas for the code graph
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.

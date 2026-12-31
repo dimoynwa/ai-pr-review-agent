@@ -1,0 +1,30 @@
+{
+  "task": "T-17",
+  "gate": "aggregate",
+  "kind": "command",
+  "attempt": "a1db95f5-16be-4191-8177-8dbcd25acfc1",
+  "command": "uv run pytest tests/test_aggregate.py -q",
+  "started_at": "2026-12-31T08:09:46.946Z",
+  "observed_at": "2026-12-31T08:09:50.188Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": ".......                                                                  [100%]\n7 passed in 0.40s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "3a02a15117ae11813a7bb5d084a5a5b4f898c5be",
+    "dirty": true
+  },
+  "source_hash": "c15552e9218f45619b6a1e45857faa55466d58fc96e6f57e7f4fd639c1d90fab",
+  "before_hash": "c15552e9218f45619b6a1e45857faa55466d58fc96e6f57e7f4fd639c1d90fab",
+  "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "a421b5e8115c05f87ab209961b518836e6604ca9ec48703b610d6d09bdf3263f"
+}

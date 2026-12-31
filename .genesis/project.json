@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T07:58:53.969Z"
+    "updated_at": "2026-12-31T08:10:17.791Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-17",
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 826ee29; full suite 199 passed; MANUAL CHECK output matches. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator."
   },
   "commands": {},
   "workflow": {
@@ -2687,8 +2687,14 @@
           "kind": "command",
           "command": "uv run pytest tests/test_aggregate.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-17-aggregate-a1db95f5-16be-4191-8177-8dbcd25acfc1.json",
+            "hash": "a421b5e8115c05f87ab209961b518836e6604ca9ec48703b610d6d09bdf3263f",
+            "source_hash": "c15552e9218f45619b6a1e45857faa55466d58fc96e6f57e7f4fd639c1d90fab",
+            "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
+            "observed_at": "2026-12-31T08:09:50.188Z"
+          }
         },
         {
           "id": "independent-review",
@@ -2699,13 +2705,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 826ee29; full suite 199 passed; MANUAL CHECK output matches. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.100Z",
-      "updated_at": "2026-12-12T07:28:16.101Z",
+      "updated_at": "2026-12-31T08:10:16.412Z",
       "base_manifest": {
         ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -5660,6 +5666,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T07:45:17.168Z"
+    },
+    {
+      "id": "a1db95f5-16be-4191-8177-8dbcd25acfc1",
+      "task": "T-17",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_aggregate.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 40667,
+      "child_pid": 41165,
+      "started_at": "2026-12-31T08:09:46.946Z",
+      "status": "passed",
+      "before_hash": "c15552e9218f45619b6a1e45857faa55466d58fc96e6f57e7f4fd639c1d90fab",
+      "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T08:09:50.188Z"
     }
   ],
   "authorizations": [],
@@ -5667,14 +5697,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T07:58:53.889Z",
+    "at": "2026-12-31T08:10:17.703Z",
     "revision": {
-      "commit": "e87f168d64f3fc86449fbaba97dab2f427e8488c",
+      "commit": "826ee291aeabf15485ec29d55e981a9fa4a9b25c",
       "dirty": true,
-      "source_hash": "4956b0f5d8aacb0efaaad43204581e9a7517d8f1ac900819200f4d583701003a"
+      "source_hash": "c15552e9218f45619b6a1e45857faa55466d58fc96e6f57e7f4fd639c1d90fab"
     },
     "active_task": "T-17",
-    "next_action": "Run the task pre-flight."
+    "next_action": "Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 826ee29; full suite 199 passed; MANUAL CHECK output matches. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator."
   },
   "legacy": null
 }

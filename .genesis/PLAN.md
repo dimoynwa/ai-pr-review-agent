@@ -142,7 +142,7 @@
 - requirements: FR-12, AC-20, AC-27
 - scope: app/aggregate.py, tests/test_aggregate.py, tests/fixtures/findings_sample.json
 - gates: aggregate: uv run pytest tests/test_aggregate.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 826ee29; full suite 199 passed; MANUAL CHECK output matches. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator.
 
 ### T-18 — [M6] checkpointer: LangGraph AsyncPostgresSaver on the compose database, tables set up idempotently, thread_id = review id; interrupted thread resumes from last completed node; delete_checkpoints(review_ids); CLI demo with stop/resume and list. MANUAL CHECK: uv run python -m app.checkpoint demo --stop-after specialists => stops after the parallel nodes | uv run python -m app.checkpoint demo --resume => only aggregate and hitl_gate run | uv run python -m app.checkpoint list => threads and the last completed node of each
 
