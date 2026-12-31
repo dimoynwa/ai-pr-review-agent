@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-19 — [M6] review graph wiring: fetch_mr -> build_context (GrodeRetriever from T-35 for head_sha and base_sha, its ReviewContext stored in reviews.context via to_json(); the diff-only fallback is T-35's) -> security|quality|tests|docs in parallel -> aggregate -> hitl_gate on checkpointed ReviewState; reviews and findings persisted; partial review completes; CLI 'python -m app.graph <project> <iid>' and 'python -m app.reviews list|show'. MANUAL CHECK: uv run python -m app.graph <project> <iid> against a real test MR => per-node progress, final findings and state pending_approval | uv run python -m app.reviews list / show <id> => the review row, its findings and a summary of its review context (changed methods, callers) | uv run python -m app.events tail => spans and the four llm.call events with cost
+- active task: T-20 — [M6] review gates in the graph: MAX_DIFF_LINES skip checked before build_context (no LLM call, no archive download, no Grode run, skipped_too_large, one note), BudgetGuard block (no LLM call) -> budget_exceeded + one note, status notes posted directly, HITL gate (AUTO_PUBLISH only if not partial, no CRITICAL, confidence >= threshold -> approved), new head supersedes older unpublished reviews. MANUAL CHECK: MAX_DIFF_LINES=5 uv run python -m app.graph <p> <iid> => skipped_too_large; the 'too large' note is visible on the GitLab MR; events tail shows no llm.call, archive download or grode events | DAILY_BUDGET_USD=0 uv run python -m app.graph <p> <iid> => budget_exceeded and one note on the MR | AUTO_PUBLISH=true on a clean MR => state approved; with a CRITICAL finding it stays pending_approval | new commit on the MR, then app.graph again => reviews list shows the older review as superseded
 - blocker: none
-- next action: PR open for t-19-graph: gate graph passed, full suite 234 green, MANUAL CHECK on project 269 MR 505 with the configured chat model (pending_approval, 6 findings, 8 spans, 4 llm.call, 2 grode.query). Fixture Archive.java gained a fake secret for the context-masked scenario (outside the declared scope). Awaiting independent review, then genesis task complete . --id T-19.
+- next action: PR open for t-20-gates: gate gates passed, full suite green. MANUAL CHECK against a real MR not run yet (it posts status notes; the human picks the MR). Awaiting independent review, then genesis task complete . --id T-20.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: graph:pass, independent-review:pending
+- gates: gates:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,7 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 37f9ba192c429e723bdc61e48d8e6ef8d0727460660615323695e94dff01a3b7. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 3db4b54263d62680af4d0f455f6da02c24abb1cc15099d6f2b8fb8f2643de349. Use --since only after receiving that full packet; kickoff is not the packet.
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.
