@@ -7,7 +7,8 @@ Functions:
   graph (app.graph), which resumes from its last checkpoint. A second job for
   the same head while the first runs returns at once: a session advisory lock
   on the review id lets one job run it, and a killed worker's lock goes with
-  its connection, so a restarted worker resumes the review.
+  its connection, so a restarted worker resumes the review. A shutdown cancels
+  the graph once and gives it a few seconds to record the calls it cut short.
 - ``sweep_stuck``, every minute: a review ``running`` for more than 15 minutes
   is marked ``failed`` (NFR-6).
 - ``cleanup``, daily at 03:00 UTC: reviews older than 7 days go with their
@@ -27,7 +28,10 @@ Manual check (needs ``docker compose up -d db redis``, GitLab and a chat model):
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import logging
+from collections.abc import Awaitable
 from contextlib import AsyncExitStack
 from typing import Any
 
@@ -48,6 +52,7 @@ log = logging.getLogger(__name__)
 
 RETENTION_DAYS = 7
 STUCK_MINUTES = 15
+CANCEL_GRACE_SECONDS = 5
 
 
 async def startup(ctx: dict[str, Any]) -> None:
@@ -68,6 +73,28 @@ async def shutdown(ctx: dict[str, Any]) -> None:
         await ctx["stack"].aclose()
 
 
+async def _cancel_once[T](work: Awaitable[T]) -> T:
+    """Await ``work`` in its own task; on cancel, cancel it once and wait up to
+    CANCEL_GRACE_SECONDS for it, whatever further cancels arrive.
+
+    A shutdown can cancel the job twice (SIGTERM reaches both uv and arq). On the
+    second cancel LangGraph stops waiting for its cancelled specialists, the job
+    ends and on_shutdown closes the pool before their llm.call and span.end
+    writes (FR-20).
+    """
+    task = asyncio.ensure_future(work)
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        task.cancel()
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + CANCEL_GRACE_SECONDS
+        while not task.done() and (left := deadline - loop.time()) > 0:
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait({task}, timeout=left)
+        raise
+
+
 async def review(ctx: dict[str, Any], project_id: int, project_path: str, mr_iid: int,
                  head_sha: str) -> str:
     """Review one MR head; returns the review's final state (or why nothing ran)."""
@@ -81,7 +108,7 @@ async def review(ctx: dict[str, Any], project_id: int, project_path: str, mr_iid
         if not await conn.fetchval("SELECT pg_try_advisory_lock($1)", review_id):
             log.info("review %s is already being run by another job", review_id)
             return "already running"
-        state = await run_review(ctx["graph"], pool, review_id, project_id, mr_iid)
+        state = await _cancel_once(run_review(ctx["graph"], pool, review_id, project_id, mr_iid))
     finally:
         await conn.close()  # releases the lock
     return state.get("status") or "unknown"

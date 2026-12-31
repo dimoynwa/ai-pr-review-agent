@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T18:44:21.065Z"
+    "updated_at": "2026-12-31T19:22:15.373Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "active",
-    "active_task": "T-38",
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-22, T-27."
   },
   "commands": {},
   "workflow": {
@@ -123,14 +123,14 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-31T18:44:00.398Z",
-      "source_hash": "7a4f5ba8efca572020f72200bb45a3dbecbff579e0227fb55dd39e0923e2ff26"
+      "at": "2026-12-31T18:54:56.887Z",
+      "source_hash": "0fe152045ba2b35c23d6113338c955a670bc2b4e7089362e86230553e89407d0"
     },
     "plan_approval": {
       "human": "dimo.drangov",
-      "reason": "Human approved adding T-38 (record LLM calls cancelled by worker shutdown, FR-20) after approving PR #33 / T-21",
-      "at": "2026-12-31T18:44:09.311Z",
-      "source_hash": "7a4f5ba8efca572020f72200bb45a3dbecbff579e0227fb55dd39e0923e2ff26"
+      "reason": "Human chose to move T-38's scope to app/worker.py + tests/test_worker.py after the double-SIGTERM root cause was shown",
+      "at": "2026-12-31T18:55:00.557Z",
+      "source_hash": "0fe152045ba2b35c23d6113338c955a670bc2b4e7089362e86230553e89407d0"
     }
   },
   "artifacts": [
@@ -728,6 +728,16 @@
       "status": "accepted",
       "source": "T-38 planning 2026-12-31",
       "recorded_at": "2026-12-31T18:44:11.123Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-4d6adcec",
+      "title": "T-38 scope moved from app/models.py to app/worker.py",
+      "text": "Root cause found in T-38: the worker got SIGTERM twice (pkill matched uv and python; uv forwards). The second cancel of the job task makes LangGraph stop waiting for its cancelled specialist tasks, so the job ends, on_shutdown closes the pool and the process exits before their shielded llm.call write and span.end land (reproduced with a two-node graph: one cancel waits for the nodes, two do not). Models.chat already records on a single cancel, so the fix is in the review job: run the graph as its own task, pass it one cancel, and wait a bounded few seconds through further cancels. Human chose this on 2026-12-31; scope changed by direct .genesis/project.json edit to app/worker.py, tests/test_worker.py, gate models -> worker (precedent DECISION-6585fe1c).",
+      "status": "accepted",
+      "source": "T-38 2026-12-31",
+      "recorded_at": "2026-12-31T18:54:58.822Z",
       "paths": [],
       "tags": []
     }
@@ -5330,13 +5340,13 @@
     },
     {
       "id": "T-38",
-      "outcome": "[M6] LLM calls cancelled by a worker shutdown are still recorded: a chat call interrupted by SIGTERM leaves an llm.call event with error 'cancelled' and its latency (FR-20; KNOWLEDGE-1548182e). MANUAL CHECK: run uv run arq app.worker.WorkerSettings, start a review, SIGTERM the worker while the specialists run => agent_events holds one llm.call with error cancelled per interrupted specialist call",
-      "state": "active",
+      "outcome": "[M6] LLM calls cancelled by a worker shutdown are still recorded: a chat call interrupted by SIGTERM, even when the worker is signalled twice (uv forwards SIGTERM), leaves an llm.call event with error 'cancelled' and its latency, and its span.end, because the review job passes one cancel to the graph and waits a few seconds for it to finish before the pool closes (FR-20; KNOWLEDGE-1548182e). MANUAL CHECK: run uv run arq app.worker.WorkerSettings, start a review, SIGTERM the worker while the specialists run => agent_events holds one llm.call with error cancelled per interrupted specialist call",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
-        "app/models.py",
-        "tests/test_models.py"
+        "app/worker.py",
+        "tests/test_worker.py"
       ],
       "dependencies": [
         "T-21"
@@ -5353,35 +5363,47 @@
           "scope": "chat call cancelled mid-flight",
           "environment": "compose-db",
           "duration": "one call",
-          "observable": "llm.call event with error cancelled",
-          "gate": "models"
+          "observable": "llm.call error cancelled and span.end recorded after a double cancel",
+          "gate": "worker"
         }
       ],
       "gates": [
         {
-          "id": "models",
+          "id": "worker",
           "kind": "command",
-          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_models.py -q",
+          "command": "docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-38-worker-2e3dfb73-dd41-4327-92c9-7e25d42487c9.json",
+            "hash": "a3a84cd91f4bb5cb212be30d888e9752289833450cc41a74c1913ed6bea6b8e6",
+            "source_hash": "d4ca138331161dc65c66a86484f9be033da49d95672bc0ec94c9320b8c4a7239",
+            "config_hash": "0e61bb247b68bb2be9e448b0fe9548ca90206689f4d93bbc5455bbb3acb07840",
+            "observed_at": "2026-12-31T18:57:45.612Z"
+          }
         },
         {
           "id": "independent-review",
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-38-independent-review-eadc7056-4600-4c74-ace7-97bb440eaf97.json",
+            "hash": "c30232258b16c4d00de8d7ee622b348a5a2c1d8bf8016fef47493c058806c90e",
+            "source_hash": "d4ca138331161dc65c66a86484f9be033da49d95672bc0ec94c9320b8c4a7239",
+            "config_hash": "0e61bb247b68bb2be9e448b0fe9548ca90206689f4d93bbc5455bbb3acb07840",
+            "observed_at": "2026-12-31T19:22:07.238Z"
+          }
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "PR open for t-38-cancelled-calls: gate worker passed, suite 251, MANUAL CHECK passed (double SIGTERM mid-specialists on 232!252: 4 llm.call error cancelled + 4 span.end recorded; restart resumed to pending_approval). Awaiting human review, then genesis task complete . --id T-38.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-31T18:43:58.676Z",
-      "updated_at": "2026-12-31T18:43:58.677Z",
+      "updated_at": "2026-12-31T19:22:09.496Z",
       "base_manifest": {
         ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -6081,6 +6103,24 @@
       "task": "T-21",
       "human": "dimo.drangov",
       "reason": "Human reviewed PR #33 (ARQ worker) and approved it",
+      "revision": null
+    },
+    {
+      "id": "2af4cb7d-ade4-4b69-8090-a34a7bad9f85",
+      "at": "2026-12-31T18:55:06.580Z",
+      "action": "requeue",
+      "task": "T-22",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "eadc7056-4600-4c74-ace7-97bb440eaf97",
+      "at": "2026-12-31T19:22:07.238Z",
+      "action": "approve",
+      "task": "T-38",
+      "human": "dimo.drangov",
+      "reason": "Human reviewed PR #34 (record LLM calls cut short by a double SIGTERM) and approved it",
       "revision": null
     }
   ],
@@ -7428,6 +7468,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T18:42:18.412Z"
+    },
+    {
+      "id": "2e3dfb73-dd41-4327-92c9-7e25d42487c9",
+      "task": "T-38",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 13574,
+      "child_pid": 14294,
+      "started_at": "2026-12-31T18:57:33.681Z",
+      "status": "passed",
+      "before_hash": "d4ca138331161dc65c66a86484f9be033da49d95672bc0ec94c9320b8c4a7239",
+      "config_hash": "0e61bb247b68bb2be9e448b0fe9548ca90206689f4d93bbc5455bbb3acb07840",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T18:57:45.612Z"
     }
   ],
   "authorizations": [],
@@ -7435,14 +7499,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T18:44:20.981Z",
+    "at": "2026-12-31T19:22:15.290Z",
     "revision": {
-      "commit": "3cc920690a51bd2b31c3083f63ce05bdbe031d56",
+      "commit": "efaf2afc52d734ecc8e91f76d3196cb2d8250c9e",
       "dirty": true,
-      "source_hash": "db10b0f889bf3af1abf70b3380a92ef449eed30cbb6f8cafe2c4a6e2451a38dd"
+      "source_hash": "d4ca138331161dc65c66a86484f9be033da49d95672bc0ec94c9320b8c4a7239"
     },
-    "active_task": "T-38",
-    "next_action": "Run the task pre-flight."
+    "active_task": null,
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-22, T-27."
   },
   "legacy": null
 }

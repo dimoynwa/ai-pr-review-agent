@@ -1,0 +1,13 @@
+{
+  "task": "T-38",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "eadc7056-4600-4c74-ace7-97bb440eaf97",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed PR #34 (record LLM calls cut short by a double SIGTERM) and approved it",
+  "observed_at": "2026-12-31T19:22:07.238Z",
+  "source_hash": "d4ca138331161dc65c66a86484f9be033da49d95672bc0ec94c9320b8c4a7239",
+  "config_hash": "0e61bb247b68bb2be9e448b0fe9548ca90206689f4d93bbc5455bbb3acb07840",
+  "reviewed_proofs": "85398a6d7eb498887ff7b175c4f78aa93f7f5a3695223dd029178ba5c4265e87",
+  "hash": "c30232258b16c4d00de8d7ee622b348a5a2c1d8bf8016fef47493c058806c90e"
+}
