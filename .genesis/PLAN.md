@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2026-12-31T18:00:05.056Z
+- plan approval: dimo.drangov at 2026-12-31T18:38:59.183Z
 
 ## Tasks
 
@@ -174,7 +174,7 @@
 - requirements: FR-4, FR-27, FR-29, NFR-6, AC-18, AC-23, AC-24, FR-35, FR-36
 - scope: app/worker.py, tests/test_worker.py
 - gates: worker: docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: PR open for t-21-worker: gate worker passed, full suite 250 green, MANUAL CHECK with the real ARQ worker passed (stale jobs found finished reviews; MR 35852!106 picked up from the webhook; SIGTERM mid-review then restart resumed after build_context to pending_approval). Awaiting human review (high risk), then genesis task complete . --id T-21 and add T-38 (KNOWLEDGE record) before starting the next task.
 
 ### T-22 — [M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403
 

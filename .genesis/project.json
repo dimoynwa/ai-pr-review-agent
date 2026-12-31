@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T18:00:48.287Z"
+    "updated_at": "2026-12-31T18:39:42.428Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-21",
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "PR open for t-21-worker: gate worker passed, full suite 250 green, MANUAL CHECK with the real ARQ worker passed (stale jobs found finished reviews; MR 35852!106 picked up from the webhook; SIGTERM mid-review then restart resumed after build_context to pending_approval). Awaiting human review (high risk), then genesis task complete . --id T-21 and add T-38 (KNOWLEDGE record) before starting the next task."
   },
   "commands": {},
   "workflow": {
@@ -123,13 +123,13 @@
       ]
     },
     "plan_check": {
-      "at": "2026-12-31T17:58:18.324Z",
+      "at": "2026-12-31T18:38:57.393Z",
       "source_hash": "3de3265e25ef6ef714e8fc316556c0041e4150015c013bb944e0763861c8a894"
     },
     "plan_approval": {
       "human": "dimo.drangov",
-      "reason": "Approved T-37 (follow-up to T-20 for the two PR #32 review findings), human confirmed 2026-12-31",
-      "at": "2026-12-31T18:00:05.056Z",
+      "reason": "Approved T-38 (cancelled LLM calls recorded) as a separate task and PR; T-21 stays the active task",
+      "at": "2026-12-31T18:38:59.183Z",
       "source_hash": "3de3265e25ef6ef714e8fc316556c0041e4150015c013bb944e0763861c8a894"
     }
   },
@@ -839,6 +839,15 @@
       "source": "T-35 session 2026-12-31, grode locked commit",
       "tags": [],
       "recorded_at": "2026-12-31T14:08:38.639Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-1548182e",
+      "title": "LLM calls cancelled by a worker shutdown are not recorded (planned T-38)",
+      "text": "In the T-21 manual check (review 6, MR 35852!106) SIGTERM cancelled four in-flight specialist chat calls and none left an llm.call event, although Models.chat shields an 'error: cancelled' write on CancelledError; the event loop shutting down seems to drop the shielded write. FR-20 needs every LLM call recorded. Planned as T-38 (scope app/models.py, tests/test_models.py, gate tests/test_models.py, depends on T-21), its own PR; Genesis only accepts new tasks with no active task, so it is added when T-21 completes.",
+      "source": "T-21 manual check 2026-12-31",
+      "tags": [],
+      "recorded_at": "2026-12-31T18:39:25.590Z",
       "paths": []
     }
   ],
@@ -3536,8 +3545,14 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-21-worker-40659e05-2db1-4ccf-b776-8c92644883ee.json",
+            "hash": "2253e4bccc611d073a8fdabec28cd292d958e22de1c7a96ccc1a6ac101656ef8",
+            "source_hash": "db10b0f889bf3af1abf70b3380a92ef449eed30cbb6f8cafe2c4a6e2451a38dd",
+            "config_hash": "56cc51a6baf8113450627fb858e32f0f46d4f41f07f57791ed3ab5fc1defb08b",
+            "observed_at": "2026-12-31T18:39:38.585Z"
+          }
         },
         {
           "id": "independent-review",
@@ -3548,13 +3563,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "PR open for t-21-worker: gate worker passed, full suite 250 green, MANUAL CHECK with the real ARQ worker passed (stale jobs found finished reviews; MR 35852!106 picked up from the webhook; SIGTERM mid-review then restart resumed after build_context to pending_approval). Awaiting human review (high risk), then genesis task complete . --id T-21 and add T-38 (KNOWLEDGE record) before starting the next task.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.465Z",
-      "updated_at": "2026-12-12T20:13:23.000Z",
+      "updated_at": "2026-12-31T18:39:40.535Z",
       "base_manifest": {
         ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -4131,7 +4146,7 @@
         "app/events.py": "b6f2a5082d7c38570ebb8c144c59d6e2dbf51a25e15041d9d6a13d6b8106c396",
         "app/findings.py": "bc7c604b368f4a54da86f24ddfef33ec233e567c489bbe906c04898741babe95",
         "app/gitlab.py": "e70cb17eb879f971fc5536aac2b0d6705c3900b34942354f8a54ef5012401bda",
-        "app/graph.py": "5a5d93bf01ac6e2d96029bc13681fc1750dd5f42793aa1b5b702d33c23cf7742",
+        "app/graph.py": "63a12779fec0274635921d293a2afddad741777ec6729478efbcbab9b35c4b60",
         "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
         "app/models.py": "478d44eb04bd4ea2881e8629ea1414c5a076ecd39130c0a3d047b00988465468",
         "app/prompts/docs.md": "2d74c339fa6baf1d53e2618db281546161226ca358bf42115b63631d06e87df8",
@@ -4139,7 +4154,7 @@
         "app/prompts/security.md": "42d668df6b7a38923dd55046b317c0f11ca50e122e4291cf7e64fec6a70c024d",
         "app/prompts/tests.md": "f8ad61f28cde74560e3aa37e23264e495ba99da9e581db45b850efc40f7a7d2d",
         "app/review_context.py": "ea84fae24734e9c98f95264db1bdb4ec16f2e9a60eb876ed8f3110d874cda4e6",
-        "app/reviews.py": "eb54c17cd192129ea303aebbb956e5913820d659476ce6de8975fcc5bdc11e85",
+        "app/reviews.py": "c61fe577dd294459d4633a8f048b447fee0f1d6cb889a95c1d23572ed75a7003",
         "app/schema.sql": "889e6a2c9085f1402ebfbaee225548b87741a2276e03c0a0d5464a0cc7466416",
         "app/specialists/__init__.py": "08e6132a942560aed2d0d55ee9e1e3ad3a307366928d9fd5022cb042ed67acf5",
         "app/specialists/docs.py": "35e8177b9ed7109746acd34d49894925d467c1d223f628ca0ba47a31b83aa3a6",
@@ -4149,6 +4164,7 @@
         "app/specialists/tests.py": "1982d30268570c5f58cbebf27f1004cf803aa65f7f49be90e4f23b1941e76a0e",
         "app/state.py": "7ef7f6e594eec1c5597e715bbddb17980e9e3764bae175445cea8324b115c368",
         "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "app/worker.py": "54dc06cc344da08b21b56c585f72dc1ce9a1eae1d19c6159a60cbe7f40b0022a",
         "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
         "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
         "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
@@ -4193,11 +4209,11 @@
         "tests/test_context.py": "2c89aed013a98bc7f6ac0ee1f41f79ebe21e8183656482e8f78ab872c3791a41",
         "tests/test_events.py": "b42199598fd1b73601ae821ca0a94369071490776da8fad94978429cf190d967",
         "tests/test_gitlab.py": "326b913f4822072f98ba094bf3a297c1ee6d6821a7a3359efc577848be52fc53",
-        "tests/test_graph.py": "37f5e45b66297c4fac3fd2366cb70ba7558a3a70b5eee545dc366f66e7eaa600",
+        "tests/test_graph.py": "247463078d3d29d8a121e5e9335ebedb7516cb318e4c29835fe0f4c31f8fd6cb",
         "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
         "tests/test_models.py": "971ed75beb21a4fe50885559b4ada269989d8b46d64a2c53dd0cee2c0b29b27b",
         "tests/test_review_context.py": "a2dd97db174b77fd45bee864a241094f73dc803c8ef1b0460fcbd4c5a88b53aa",
-        "tests/test_review_gates.py": "6a9f65bdfeb6d936ddc29c9d43840a1bdd598b8f8bdd6d46045f35981bf76fcf",
+        "tests/test_review_gates.py": "81176496d08c969c0b74a20aa7daba3c26875f6666f70e2e2aeb2f6a8160c45b",
         "tests/test_schema.py": "ad9a847d58a97e00f8d8f62dedc2d08c43e6d6f2c6bd0e43251301a54c311741",
         "tests/test_specialist_docs.py": "ec1d0eaaa44c0c49fa250fa89bcf244f753f50a217c9d0bbccb215681643afd9",
         "tests/test_specialist_quality.py": "2bd2ffc7f7177c61a322386cd3b253852417d1d3f7fa2ac904bf7c8a40eeda80",
@@ -4206,6 +4222,7 @@
         "tests/test_specialist_tests.py": "0fae1c730181d2c9ad26f2d93889427d3649d2ede92e560c4e618256cdbf2899",
         "tests/test_state.py": "5aa79139a57a27962aa23a98c5b40136b83de2cf26c9c70d10df88d1d2e422d6",
         "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "tests/test_worker.py": "4250f266ddc1b88e3a2329e7bd5ac476699766ba865f522eb7ea09f92901e148",
         "uv.lock": "8daa46aa8bed20c4c4b0a26b1be644ffdfa5c956159d08de49411a3a7fb1ef3c"
       }
     },
@@ -5855,6 +5872,24 @@
       "human": "dimo.drangov",
       "reason": "Human raised both findings in the PR #32 review, saw the fix and the real-MR run (project 269 MR 499) and approved it",
       "revision": null
+    },
+    {
+      "id": "a08aba1c-8f5f-401f-a66d-58cc55d14f94",
+      "at": "2026-12-31T18:39:09.103Z",
+      "action": "requeue",
+      "task": "T-27",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "f34516d9-bdaf-4e4a-9890-5fa2c292cfa1",
+      "at": "2026-12-31T18:39:10.757Z",
+      "action": "resume",
+      "task": "T-21",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -7129,6 +7164,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T18:00:37.000Z"
+    },
+    {
+      "id": "26801613-4128-44d1-ab9d-eafbe8520d10",
+      "task": "T-21",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 53180,
+      "child_pid": 53873,
+      "started_at": "2026-12-31T18:28:15.384Z",
+      "status": "passed",
+      "before_hash": "db10b0f889bf3af1abf70b3380a92ef449eed30cbb6f8cafe2c4a6e2451a38dd",
+      "config_hash": "56cc51a6baf8113450627fb858e32f0f46d4f41f07f57791ed3ab5fc1defb08b",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T18:28:25.481Z"
+    },
+    {
+      "id": "40659e05-2db1-4ccf-b776-8c92644883ee",
+      "task": "T-21",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_worker.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 71046,
+      "child_pid": 71835,
+      "started_at": "2026-12-31T18:39:27.491Z",
+      "status": "passed",
+      "before_hash": "db10b0f889bf3af1abf70b3380a92ef449eed30cbb6f8cafe2c4a6e2451a38dd",
+      "config_hash": "56cc51a6baf8113450627fb858e32f0f46d4f41f07f57791ed3ab5fc1defb08b",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T18:39:38.585Z"
     }
   ],
   "authorizations": [],
@@ -7136,14 +7219,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T18:00:48.187Z",
+    "at": "2026-12-31T18:39:42.341Z",
     "revision": {
-      "commit": "5455bb405e2a6b012713bce2cc7ee4e231d38483",
+      "commit": "7380acd056f5610f83e2bf038ec88ebe0f59060d",
       "dirty": true,
-      "source_hash": "17274dab7968b31933a804e36818f9e7af4420ab0aad86b8adcc783e4be2b1b4"
+      "source_hash": "db10b0f889bf3af1abf70b3380a92ef449eed30cbb6f8cafe2c4a6e2451a38dd"
     },
     "active_task": "T-21",
-    "next_action": "Run the task pre-flight."
+    "next_action": "PR open for t-21-worker: gate worker passed, full suite 250 green, MANUAL CHECK with the real ARQ worker passed (stale jobs found finished reviews; MR 35852!106 picked up from the webhook; SIGTERM mid-review then restart resumed after build_context to pending_approval). Awaiting human review (high risk), then genesis task complete . --id T-21 and add T-38 (KNOWLEDGE record) before starting the next task."
   },
   "legacy": null
 }
