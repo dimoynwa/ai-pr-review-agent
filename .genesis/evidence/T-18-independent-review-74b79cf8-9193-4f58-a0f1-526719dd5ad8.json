@@ -1,0 +1,13 @@
+{
+  "task": "T-18",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "74b79cf8-9193-4f58-a0f1-526719dd5ad8",
+  "human": "dimo.drangov",
+  "reason": "Authorized by dimo.drangov in the session ('Одобряваме и двете задачи', then 'Одобри и плана и отвори PR за Т-18') after reviewing the uncommitted T-18 diff and proof: fresh checkpoint gate on current source; full suite 205 passed with and without LANGGRAPH_STRICT_MSGPACK=true; MANUAL CHECK 2026-12-31: demo --stop-after specialists ran fetch_mr, build_context and the four specialists then died before aggregate; list showed last completed docs, quality, security, tests / next aggregate; demo --resume ran only aggregate and hitl_gate (status=pending_approval). Re-approved after the base_manifest re-baseline (DECISION-651cc0f5).",
+  "observed_at": "2026-12-31T08:51:31.297Z",
+  "source_hash": "ae87a939038e8b751d575bbaff220834ef981cd2249a3db1b9a42538d6c104d5",
+  "config_hash": "d2091c5c24cb6154f8a62f4c5c2410ffa75d71f1b1bf5ce105fd31fe11f0c7a9",
+  "reviewed_proofs": "81879d8b6bae6ac9e17d13f04a05804cf2f2a99db2324b49d3d79c8205ce2415",
+  "hash": "97166db0674c76ea02ec851041bbd8bced4555fe5cc8dac1ac0b17580260a670"
+}
