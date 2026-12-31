@@ -51,6 +51,36 @@ async def supersede_older(pool: asyncpg.Pool | asyncpg.Connection, project_id: i
     return int(status.split()[-1])
 
 
+# The states a review may start or resume from; any other state is final for the graph.
+RUNNABLE = ("queued", "running")
+
+
+async def start_review(pool: asyncpg.Pool, review_id: int, current_head: str,
+                       diff_refs: dict[str, str]) -> str | None:
+    """Put the review in ``running`` and supersede the MR's older reviews; return
+    the state that stops it instead (FR-13).
+
+    A review that is no longer queued or running (superseded meanwhile) stays as
+    it is. A review whose head is not the MR's current head is stale: it becomes
+    ``superseded`` and never supersedes the newer one. The row is locked, so a
+    concurrent :func:`supersede_older` waits for this decision.
+    """
+    async with pool.acquire() as conn, conn.transaction():
+        row = await conn.fetchrow("SELECT project_id, mr_iid, head_sha, state FROM reviews"
+                                  " WHERE id = $1 FOR UPDATE", review_id)
+        if row["state"] not in RUNNABLE:
+            return row["state"]
+        if row["head_sha"] != current_head:
+            await conn.execute("UPDATE reviews SET state = 'superseded', updated_at = now()"
+                               " WHERE id = $1", review_id)
+            return "superseded"
+        await conn.execute(
+            "UPDATE reviews SET state = 'running', started_at = coalesce(started_at, now()),"
+            " diff_refs = $2, updated_at = now() WHERE id = $1", review_id, json.dumps(diff_refs))
+        await supersede_older(conn, row["project_id"], row["mr_iid"], row["head_sha"])
+    return None
+
+
 def context_summary(raw: str | None) -> str:
     """Changed methods of a stored context, each with the callers it shows."""
     if raw is None:

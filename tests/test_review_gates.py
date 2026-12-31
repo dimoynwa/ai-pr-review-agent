@@ -48,19 +48,21 @@ class NotingGitLab(FakeGitLab):
 
 
 async def _review(url: str, settings, model: AgentModel, gitlab: NotingGitLab | None = None,
-                  **overrides: Any) -> dict[str, Any]:
+                  row_head: str | None = None, **overrides: Any) -> dict[str, Any]:
+    """Run one review; ``row_head`` is the head the review row is for, when it is
+    not the MR's current head (a job queued before a newer commit)."""
     settings = settings.model_copy(update={"grode_timeout_seconds": 120} | overrides)
     fake = gitlab or NotingGitLab()
     async with asyncpg.create_pool(url, min_size=1, max_size=8) as pool, checkpointer(url) as saver:
         async with pool.acquire() as conn:
             await apply_schema(conn, 256)
         async with GitLab(settings, pool, backoff=0, transport=httpx.MockTransport(fake)) as client:
-            review_id = await create_review(pool, PROJECT, fake.mr, IID)
+            row_mr = {**fake.mr, "diff_refs": {**fake.mr["diff_refs"], "head_sha": row_head}} if row_head else fake.mr
+            review_id = await create_review(pool, PROJECT, row_mr, IID)
             graph = review_graph(saver, pool, client, Models(settings, pool, chat_model=model),
                                  settings, backoff=0)
             ran: list[str] = []
-            state = await run_review(graph, pool, review_id, PROJECT, IID, on_node=ran.append,
-                                     gitlab=client, settings=settings)
+            state = await run_review(graph, pool, review_id, PROJECT, IID, on_node=ran.append)
         events = await pool.fetch("SELECT event_type, detail FROM agent_events WHERE review_id = $1",
                                   review_id)
         reviews = await pool.fetch("SELECT id, head_sha, state FROM reviews ORDER BY id")
@@ -108,6 +110,14 @@ def test_budget_stopped_by_a_specialist_ends_the_review_once(db_url: str, settin
     assert out["review"]["state"] == "budget_exceeded"
     assert model.calls == [] and out["kinds"].count("llm.call") == 0  # every guard blocked
     assert out["notes"] == [BUDGET_NOTE]  # four blocked specialists, one note
+    assert out["ran"][-2:] == ["aggregate", "status_note"]  # the graph itself ended the review
+
+    # Run again once budget is available: the finished review is not resumed,
+    # no specialist runs, no second note, and budget_exceeded is not replaced.
+    again = AgentModel(ANSWERS)
+    out = asyncio.run(_review(db_url, settings, again))
+    assert out["ran"] == [] and again.calls == [] and out["notes"] == []
+    assert out["review"]["state"] == "budget_exceeded"
 
 
 def test_hitl_state(settings) -> None:
@@ -166,3 +176,35 @@ def test_a_published_review_is_never_superseded(db_url: str, settings) -> None: 
     second = asyncio.run(_review(db_url, settings, AgentModel(ANSWERS), NotingGitLab(head=NEW_HEAD)))
     assert {r["head_sha"]: r["state"] for r in second["reviews"]} == {
         HEAD: "published", NEW_HEAD: "pending_approval"}
+
+
+def _queue(url: str, head: str) -> None:
+    """A review of ``head`` waiting in the queue, as the webhook leaves it."""
+    async def insert() -> None:
+        conn = await asyncpg.connect(url)
+        try:
+            await apply_schema(conn, 256)
+            await create_review(conn, PROJECT, {**MR, "diff_refs": {**MR["diff_refs"], "head_sha": head}}, IID)
+        finally:
+            await conn.close()
+    asyncio.run(insert())
+
+
+def test_a_superseded_queued_review_that_starts_late_stays_superseded(db_url: str, settings) -> None:  # noqa: F811
+    _queue(db_url, HEAD)  # the older head's job is still queued ...
+    newer = asyncio.run(_review(db_url, settings, AgentModel(ANSWERS), NotingGitLab(head=NEW_HEAD)))
+    assert {r["head_sha"]: r["state"] for r in newer["reviews"]} == {
+        HEAD: "superseded", NEW_HEAD: "pending_approval"}  # ... when the newer head supersedes it
+
+    late = AgentModel(ANSWERS)
+    stale = asyncio.run(_review(db_url, settings, late, NotingGitLab(head=NEW_HEAD), row_head=HEAD))
+    assert stale["ran"] == [] and late.calls == []  # superseded: not even started
+    assert {r["head_sha"]: r["state"] for r in stale["reviews"]} == {
+        HEAD: "superseded", NEW_HEAD: "pending_approval"}  # and the newer review is untouched
+
+
+def test_a_review_of_a_head_the_mr_moved_past_supersedes_itself(db_url: str, settings) -> None:  # noqa: F811
+    model = AgentModel(ANSWERS)
+    out = asyncio.run(_review(db_url, settings, model, NotingGitLab(head=NEW_HEAD), row_head=HEAD))
+    assert out["review"]["state"] == "superseded" and out["ran"] == ["fetch_mr"]
+    assert model.calls == [] and out["downloads"] == []  # no diff of another head reviewed
