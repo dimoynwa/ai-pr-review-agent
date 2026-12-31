@@ -1,0 +1,13 @@
+{
+  "task": "T-17",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "fdee507d-f25d-4c67-a9d0-b394ef96752e",
+  "human": "dimo.drangov",
+  "reason": "PR #26 reviewed and merged, incl. the CRITICAL-dedupe fix (DECISION-fdcadd38)",
+  "observed_at": "2026-12-31T08:47:34.544Z",
+  "source_hash": "ae87a939038e8b751d575bbaff220834ef981cd2249a3db1b9a42538d6c104d5",
+  "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
+  "reviewed_proofs": "ba1184f7e16ee55c31086ce2714110b0965c82d38ac69c26ef47a525455f2074",
+  "hash": "7d9542784497b0975d9657ae50b3357baa5498f2487840e570c9ab7fc5b9f2b5"
+}

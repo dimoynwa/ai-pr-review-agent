@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2026-12-31T08:17:22.592Z"
+    "updated_at": "2026-12-31T08:47:53.573Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "active",
-    "active_task": "T-17",
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 0832146 after the CRITICAL-dedupe fix (DECISION-fdcadd38); full suite 201 passed. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator."
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-34."
   },
   "commands": {},
   "workflow": {
@@ -2653,7 +2653,7 @@
     {
       "id": "T-17",
       "outcome": "[M5] aggregator: drop findings whose file is not in the diff; dedupe same file + overlapping lines + same category keeping highest confidence and listing other agents in agreed_agents; drop below MIN_FINDING_CONFIDENCE except CRITICAL; overall_confidence = mean of kept or 1.0; CLI prints kept/dropped with reasons. MANUAL CHECK: uv run python -m app.aggregate tests/fixtures/findings_sample.json => kept and dropped findings with reasons (out-of-diff, duplicate -> agreed_agents, low-confidence), a low-confidence CRITICAL kept, and overall_confidence",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -2699,11 +2699,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T-17-aggregate-90c1bb4b-6461-4e77-8dab-85a1ff3848eb.json",
-            "hash": "9c98a82c06643539a102e37219a3611abd93202b448c14b410e013f25e27fdff",
+            "path": ".genesis/evidence/T-17-aggregate-605997ed-76f9-4829-8c2c-3bca389b9075.json",
+            "hash": "abd5fe830d6d4fdfed485bd8ef6e79299cba94b48aeb7efa16fc3457f85e661f",
             "source_hash": "220c97580bb273ffc19f61fcd6c4dcff95f0dbe4ce2f36862ad4f047eb936fc7",
             "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
-            "observed_at": "2026-12-31T08:17:12.611Z"
+            "observed_at": "2026-12-31T08:47:50.530Z"
           }
         },
         {
@@ -2711,8 +2711,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-17-independent-review-0e9194cd-6603-4551-b8ad-6f63519d7000.json",
+            "hash": "1c14883e0515ca59bf0da5f34026564ad849075ee61869760e642d087d49c8e9",
+            "source_hash": "220c97580bb273ffc19f61fcd6c4dcff95f0dbe4ce2f36862ad4f047eb936fc7",
+            "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
+            "observed_at": "2026-12-31T08:47:52.000Z"
+          }
         }
       ],
       "next_action": "Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 0832146 after the CRITICAL-dedupe fix (DECISION-fdcadd38); full suite 201 passed. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator.",
@@ -2721,7 +2727,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.100Z",
-      "updated_at": "2026-12-31T08:17:21.121Z",
+      "updated_at": "2026-12-31T08:47:53.572Z",
       "base_manifest": {
         ".env.example": "92b9ad0dc1c46856c0afd15a9c623ad323b2e7dc6429025e1bf84abecc332a55",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -4810,6 +4816,24 @@
       "human": "dimo.drangov",
       "reason": "Authorized by dimo.drangov in the session ('Ok close the T-16 and commit') after the proof was reported. Proof on current source: fresh gate 'docs' (5 passed; full suite 192 passed) recorded for the T-16 source, and MANUAL CHECK 2026-12-31 against the real model openai:/models/Qwen3.6 — uv run python -m app.specialists.docs eval/golden/docs-outdated-doc.diff printed the findings table with the planted issue (MEDIUM outdated-doc LoyaltyPoints.java:11-11, 0.95), and with --context (HIGH outdated-doc, 0.88); both runs recorded llm.call outcome=ok detail prompt_version=docs@1. Independent review by a fresh reviewer of cb4fd56: verdict ship-with-nits, its must-fix (the prompt banned 'documentation of unchanged code', which is where a stale-doc finding lives) plus four smaller fixes applied in 015bd81 and re-proven; recorded with the post-fix manual check on PR #25 (https://github.com/dimoynwa/ai-pr-review-agent/pull/25).",
       "revision": null
+    },
+    {
+      "id": "fdee507d-f25d-4c67-a9d0-b394ef96752e",
+      "at": "2026-12-31T08:47:34.544Z",
+      "action": "approve",
+      "task": "T-17",
+      "human": "dimo.drangov",
+      "reason": "PR #26 reviewed and merged, incl. the CRITICAL-dedupe fix (DECISION-fdcadd38)",
+      "revision": null
+    },
+    {
+      "id": "0e9194cd-6603-4551-b8ad-6f63519d7000",
+      "at": "2026-12-31T08:47:52.000Z",
+      "action": "approve",
+      "task": "T-17",
+      "human": "dimo.drangov",
+      "reason": "PR #26 reviewed and merged, incl. the CRITICAL-dedupe fix (DECISION-fdcadd38)",
+      "revision": null
     }
   ],
   "attempts": [
@@ -5724,6 +5748,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2026-12-31T08:17:12.611Z"
+    },
+    {
+      "id": "ff5e6caa-dbe0-4c74-9e7c-f3840f04a07f",
+      "task": "T-17",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_aggregate.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 75332,
+      "child_pid": 75903,
+      "started_at": "2026-12-31T08:47:29.788Z",
+      "status": "passed",
+      "before_hash": "ae87a939038e8b751d575bbaff220834ef981cd2249a3db1b9a42538d6c104d5",
+      "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T08:47:33.244Z"
+    },
+    {
+      "id": "605997ed-76f9-4829-8c2c-3bca389b9075",
+      "task": "T-17",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_aggregate.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 77928,
+      "child_pid": 78539,
+      "started_at": "2026-12-31T08:47:47.268Z",
+      "status": "passed",
+      "before_hash": "220c97580bb273ffc19f61fcd6c4dcff95f0dbe4ce2f36862ad4f047eb936fc7",
+      "config_hash": "be389d8166c4fa950b2aace0fabf470100b6c2d121eb480524b9d4d6a5939c9f",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2026-12-31T08:47:50.530Z"
     }
   ],
   "authorizations": [],
@@ -5731,11 +5803,11 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2026-12-31T08:17:22.509Z",
+    "at": "2026-12-31T08:39:08.702Z",
     "revision": {
-      "commit": "08321463f055afa82f88eccb22d05b63da24b606",
+      "commit": "00480bee6c7f1085539128a6863a9807096b317b",
       "dirty": true,
-      "source_hash": "220c97580bb273ffc19f61fcd6c4dcff95f0dbe4ce2f36862ad4f047eb936fc7"
+      "source_hash": "ae87a939038e8b751d575bbaff220834ef981cd2249a3db1b9a42538d6c104d5"
     },
     "active_task": "T-17",
     "next_action": "Awaiting independent review of PR #26 (https://github.com/dimoynwa/ai-pr-review-agent/pull/26). Gate aggregate passed on 0832146 after the CRITICAL-dedupe fix (DECISION-fdcadd38); full suite 201 passed. On approval: genesis control approve . T-17 --gate independent-review --human <name> --reason 'PR #26 reviewed', then genesis task complete . --id T-17 --next <task> and push Genesis state to t-17-aggregator."
