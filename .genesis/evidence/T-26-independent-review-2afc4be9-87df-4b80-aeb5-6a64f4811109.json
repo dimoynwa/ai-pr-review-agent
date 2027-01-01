@@ -1,0 +1,13 @@
+{
+  "task": "T-26",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "2afc4be9-87df-4b80-aeb5-6a64f4811109",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed and merged PR #41 and ran the end-to-end flow manually in an earlier session (2027-01-01); e2e gate passed on merged main",
+  "observed_at": "2027-01-01T20:19:29.005Z",
+  "source_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
+  "config_hash": "c5d414f2b17d24b229f1d498b9cc821f5128e42735c33da015b35334fed4afc1",
+  "reviewed_proofs": "c6b04e46f99d0209c833627f72bd3c9b04919ec40c991550d98d26b4acf08eea",
+  "hash": "3693c908073b029c8acf6e51926f0760dfcfb66d25852f2f177b052c4d49fd2a"
+}
