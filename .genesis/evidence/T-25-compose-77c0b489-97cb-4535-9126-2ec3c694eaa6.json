@@ -1,0 +1,30 @@
+{
+  "task": "T-25",
+  "gate": "compose",
+  "kind": "command",
+  "attempt": "77c0b489-97cb-4535-9126-2ec3c694eaa6",
+  "command": "docker compose up -d --build --wait db redis api worker && uv run pytest tests/test_compose.py -q",
+  "started_at": "2027-01-01T19:57:33.382Z",
+  "observed_at": "2027-01-01T19:58:19.852Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "Compose can now delegate builds to bake for better performance.\n To do so, set COMPOSE_BAKE=true.\n#0 building with \"colima\" instance using docker driver\n\n#1 [worker internal] load build definition from Dockerfile\n#1 transferring dockerfile: 1.33kB done\n#1 DONE 0.0s\n\n#2 [api internal] load build definition from Dockerfile\n#2 transferring dockerfile: 1.33kB done\n#2 DONE 0.0s\n\n#3 [api internal] load metadata for docker.io/library/python:3.14-slim\n#3 ...\n\n#4 [worker internal] load metadata for ghcr.io/astral-sh/uv:0.9.0\n#4 DONE 1.0s\n\n#3 [api internal] load metadata for docker.io/library/python:3.14-slim\n#3 DONE 1.1s\n\n#5 [worker internal] load .dockerignore\n#5 transferring context: 338B done\n#5 DONE 0.0s\n\n#6 [api internal] load .dockerignore\n#6 transferring context: 338B done\n#6 DONE 0.0s\n\n#7 [worker stage-0 1/7] FROM docker.io/library/python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0\n#7 DONE 0.0s\n\n#8 [worker] FROM ghcr.io/astral-sh/uv:0.9.0@sha256:8f926a80debadba6f18442030df316c0e2b28d6af62d1292fb44b1c874173dc0\n#8 DONE 0.0s\n\n#9 [worker internal] load build context\n#9 transferring context: 2.77kB done\n#9 DONE 0.0s\n\n#10 [api internal] load build context\n#10 transferring context: 2.77kB done\n#10 DONE 0.0s\n\n#11 [worker stage-0 6/7] RUN uv sync --locked --no-dev --no-install-project\n#11 CACHED\n\n#12 [worker stage-0 4/7] WORKDIR /app\n#12 CACHED\n\n#13 [worker stage-0 5/7] COPY pyproject.toml uv.lock ./\n#13 CACHED\n\n#14 [worker stage-0 3/7] COPY --from=ghcr.io/astral-sh/uv:0.9.0 /uv /usr/local/bin/uv\n#14 CACHED\n\n#15 [worker stage-0 2/7] RUN apt-get update && apt-get install -y --no-install-recommends git     && rm -rf /var/lib/apt/lists/*\n#15 CACHED\n\n#16 [worker stage-0 7/7] COPY app ./app\n#16 CACHED\n\n#17 [worker] exporting to image\n#17 exporting layers done\n#17 writing image sha256:8fbcfbf30b99fddd61c45cc9eb1f7b66c72568b33ec4ec1d4d9071012512e345 done\n#17 naming to docker.io/library/ai-pr-review-agent done\n#17 DONE 0.0s\n\n#18 [api] exporting to image\n#18 exporting layers done\n#18 writing image sha256:10fab52145f16e576782750051759d0b4990579c6116882428b52055b3d5f793 done\n#18 naming to docker.io/library/ai-pr-review-agent done\n#18 DONE 0.0s\n\n#19 [api] resolving provenance for metadata file\n#19 DONE 0.0s\n\n#20 [worker] resolving provenance for metadata file\n#20 DONE 0.0s\n....                                                                     [100%]\n4 passed in 39.97s\n",
+  "stderr": " api  Built\n worker  Built\n Container ai-pr-review-agent-db-1  Running\n Container ai-pr-review-agent-redis-1  Running\n Container ai-pr-review-agent-worker-1  Running\n Container ai-pr-review-agent-api-1  Running\n Container ai-pr-review-agent-redis-1  Waiting\n Container ai-pr-review-agent-db-1  Waiting\n Container ai-pr-review-agent-db-1  Waiting\n Container ai-pr-review-agent-redis-1  Waiting\n Container ai-pr-review-agent-redis-1  Healthy\n Container ai-pr-review-agent-redis-1  Healthy\n Container ai-pr-review-agent-db-1  Healthy\n Container ai-pr-review-agent-db-1  Healthy\n Container ai-pr-review-agent-api-1  Waiting\n Container ai-pr-review-agent-worker-1  Waiting\n Container ai-pr-review-agent-db-1  Waiting\n Container ai-pr-review-agent-redis-1  Waiting\n Container ai-pr-review-agent-worker-1  Healthy\n Container ai-pr-review-agent-redis-1  Healthy\n Container ai-pr-review-agent-db-1  Healthy\n Container ai-pr-review-agent-api-1  Healthy\n",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "72d81c12c4ed52d855fb253877fc84fa478ae2e9",
+    "dirty": true
+  },
+  "source_hash": "3132dd4f672e4a372ab0f7d6c7bbd7cdcc78b2a2cfc4c903efe48d2e85f12964",
+  "before_hash": "3132dd4f672e4a372ab0f7d6c7bbd7cdcc78b2a2cfc4c903efe48d2e85f12964",
+  "config_hash": "66ad49e2689b33232cf9fd50bddc208f386bb4fb72168a6391b65d20c2347994",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "c336105b51d537d61b4a0ba08df45d54cf06edead22d0c12e20b81ee683bd2ed"
+}

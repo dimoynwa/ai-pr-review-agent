@@ -1,0 +1,13 @@
+{
+  "task": "T-25",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "74aa69c6-476b-451b-8460-9ba30c1a9d13",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed and merged PR #39 (Dockerfile, compose api+worker, start.sh, no build secret) and asked on 2027-01-01 to close T-25; compose gate passed on merged main",
+  "observed_at": "2027-01-01T19:58:26.586Z",
+  "source_hash": "3132dd4f672e4a372ab0f7d6c7bbd7cdcc78b2a2cfc4c903efe48d2e85f12964",
+  "config_hash": "66ad49e2689b33232cf9fd50bddc208f386bb4fb72168a6391b65d20c2347994",
+  "reviewed_proofs": "fbe4c260694000e69b0c6d00f65a822ae0ae80287e1d93a9f2a2f890f6d2ec9d",
+  "hash": "6720c78ba2032a70640a24f5e19358194047f7967a9434076cee2c8df1d4f49f"
+}
