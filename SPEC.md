@@ -25,7 +25,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - **Code graph**: the Grode graph (methods with file and line spans, call edges, endpoints, I/O tags, tests) of one commit of a project, built from its GitLab archive (FR-18).
 - **Changed method**: a method whose span in the head or base code graph covers a line touched by the diff, classified as `modified`, `added` or `deleted` (FR-33).
 - **Review context**: the graph-derived context of a review's changed methods that the specialists receive next to the diff (FR-34).
-- **Review states**: `queued`, `running`, `pending_approval`, `approved`, `published`, `publish_failed`, `rejected`, `superseded`, `skipped_too_large`, `budget_exceeded`, `failed`. `partial` is a flag on a review (FR-11), not a state.
+- **Review states**: `queued`, `running`, `pending_approval`, `approved`, `published`, `publish_failed`, `rejected`, `superseded`, `skipped_too_large`, `budget_exceeded`, `failed`, `closed`. `partial` is a flag on a review (FR-11), not a state.
 
 ### Finding categories
 
@@ -91,8 +91,10 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
   - list all reviews of the retention window, filtered by project and state;
   - read one review with its findings and rationale;
   - approve it as-is, or approve it with a subset of finding IDs;
-  - reject it with a reason.
-  Approval records the decision, sets the review to `approved` and enqueues the publish job (FR-32); it does not wait for GitLab. Rejection publishes nothing. Approving or rejecting a review that is not `pending_approval` returns 409. If the MR is no longer open at approval time, the API returns 409 and the review becomes `superseded`. Each decision is stored with the GitLab username, timestamp, decision and reason.
+  - reject it with a reason;
+  - close it without publishing anything, with an optional reason, when it is `pending_approval`, `publish_failed`, `failed` or `budget_exceeded`: the review becomes `closed` (for handling reviews while the bot is not allowed to write on MRs); closing a review in any other state returns 409;
+  - refresh it: if the MR has been merged or closed, or has a newer head than the review, a review in one of the states FR-13 supersedes becomes `superseded`; otherwise nothing changes.
+  Approval records the decision, sets the review to `approved` and enqueues the publish job (FR-32); it does not wait for GitLab. Rejection publishes nothing. Approving or rejecting a review that is not `pending_approval` returns 409. If the MR is no longer open, or has a newer head than the review, at approval time, the API returns 409 and the review becomes `superseded`. Each decision (approve, reject, close) is stored with the GitLab username, timestamp, decision and reason.
 - FR-16: Publishing a review on the MR:
   - posts each finding on a changed line as an inline discussion positioned with `diff_refs`;
   - lists findings on unchanged lines in the summary;
@@ -140,7 +142,7 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
   - The `dimensions` request parameter is sent only when `EMBEDDING_REQUEST_DIMENSIONS=true` (default true), because many self-hosted models do not support it.
   - If the model returns a vector of any other size, the embedding call fails with an error naming both sizes and nothing is written for that batch.
   - If the existing column size differs from `EMBEDDING_DIMENSIONS`, the API and the worker refuse to start, naming both sizes, until `code_chunks` is recreated with the configured size (in the RAG phase by `ingest --rebuild`).
-- FR-24: The REST API authenticates every request (except the webhook, FR-2, and a health check) with a GitLab access token (OAuth or personal) sent as `Authorization: Bearer <token>`. The token is validated against the GitLab API (`/api/v4/user`); an invalid or missing token gets 401. The API authorizes approve, reject, retry (FR-5) and publish again (FR-32) only if that user has Maintainer or higher access on the review's project. Reading a review, its events or the queue requires at least Reporter access on the review's project; lists show only reviews of projects the user can read. There is no login flow of its own.
+- FR-24: The REST API authenticates every request (except the webhook, FR-2, and a health check) with a GitLab access token (OAuth or personal) sent as `Authorization: Bearer <token>`. The token is validated against the GitLab API (`/api/v4/user`); an invalid or missing token gets 401. The API authorizes approve, reject, close (FR-15), retry (FR-5) and publish again (FR-32) only if that user has Maintainer or higher access on the review's project. Reading a review, its events or the queue, and refreshing a review (FR-15), requires at least Reporter access on the review's project; lists show only reviews of projects the user can read. There is no login flow of its own.
 - FR-25: One `docker-compose.yml` starts:
   - PostgreSQL from the `timescale/timescaledb-ha` image, with the `timescaledb`, `vector` and `vectorscale` extensions and the schema applied idempotently every time the API or worker starts; the schema contains `code_chunks` (dormant until the RAG phase) and `code_graphs` (FR-35);
   - Redis;
@@ -239,6 +241,8 @@ Scope: one self-managed GitLab instance, one team, a small set of projects. Sing
 - AC-35: A built graph is stored once in `code_graphs` with its project, SHA, Grode version and gzip bytes. With a different locked Grode commit or `GRAPH_SCHEMA_VERSION`, the next review rebuilds and replaces it.
 - AC-36: In the built worker image Grode is importable and reports the commit locked in `uv.lock`; no Grode read token is present in any image layer (checked with `docker history` and a search of the image filesystem).
 - AC-37: A fixture archive with an absolute path, a `..` path or a link pointing outside the extraction directory writes nothing outside a fresh temporary directory, and the directory is removed afterwards. A Grode build that exceeds `GRODE_TIMEOUT_SECONDS` is killed, a `grode` event records the timeout, and the review completes with diff-only context.
+- AC-38: A Maintainer closes a `pending_approval` review without a reason and a `failed` review with one: both become `closed`, each with a `close` decision storing the username and the reason, and nothing is enqueued or posted. Closing a `published` or already `closed` review returns 409; a Developer gets 403.
+- AC-39: Refreshing, with Reporter access, a `pending_approval` review whose MR has been merged, or whose MR has a newer head, makes it `superseded` and says why; a review of an open MR at its head, or a `published` review, is unchanged. No decision is recorded.
 
 ## Risks
 

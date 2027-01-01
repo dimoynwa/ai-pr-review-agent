@@ -56,10 +56,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     mr_iid              bigint      NOT NULL,
     head_sha            text        NOT NULL,
     diff_refs           jsonb,
-    state               text        NOT NULL DEFAULT 'queued' CHECK (state IN (
-                            'queued', 'running', 'pending_approval', 'approved', 'published',
-                            'publish_failed', 'rejected', 'superseded', 'skipped_too_large',
-                            'budget_exceeded', 'failed')),
+    state               text        NOT NULL DEFAULT 'queued',  -- reviews_state_check below
     partial             boolean     NOT NULL DEFAULT false,
     failed_agents       text[]      NOT NULL DEFAULT '{}',
     overall_confidence  real,
@@ -70,6 +67,19 @@ CREATE TABLE IF NOT EXISTS reviews (
     updated_at          timestamptz NOT NULL DEFAULT now(),
     UNIQUE (project_id, mr_iid, head_sha)
 );
+-- The state check is (re)created when it lacks 'closed' (FR-15, added after v1), so
+-- databases created before it get the wider check too.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'reviews_state_check'
+                   AND pg_get_constraintdef(oid) LIKE '%closed%') THEN
+        ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_state_check;
+        ALTER TABLE reviews ADD CONSTRAINT reviews_state_check CHECK (state IN (
+            'queued', 'running', 'pending_approval', 'approved', 'published',
+            'publish_failed', 'rejected', 'superseded', 'skipped_too_large',
+            'budget_exceeded', 'failed', 'closed'));
+    END IF;
+END $$;
 CREATE INDEX IF NOT EXISTS reviews_state_idx ON reviews (state);
 CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews (created_at);
 -- The review context the specialists received (FR-34); added after v1, hence ALTER.
@@ -130,11 +140,22 @@ CREATE TABLE IF NOT EXISTS hitl_decisions (
     id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     review_id    bigint      NOT NULL REFERENCES reviews (id) ON DELETE CASCADE,
     username     text        NOT NULL,
-    decision     text        NOT NULL CHECK (decision IN ('approve', 'reject')),
+    decision     text        NOT NULL,  -- hitl_decisions_decision_check below
     reason       text,
     finding_ids  bigint[],   -- approved subset; NULL means all findings
     decided_at   timestamptz NOT NULL DEFAULT now()
 );
+
+-- 'close' came after v1: (re)created when missing, as reviews_state_check above.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'hitl_decisions_decision_check'
+                   AND pg_get_constraintdef(oid) LIKE '%close%') THEN
+        ALTER TABLE hitl_decisions DROP CONSTRAINT IF EXISTS hitl_decisions_decision_check;
+        ALTER TABLE hitl_decisions ADD CONSTRAINT hitl_decisions_decision_check
+            CHECK (decision IN ('approve', 'reject', 'close'));
+    END IF;
+END $$;
 
 -- Audit integrity (NFR-7): events and decisions are never updated.
 CREATE OR REPLACE FUNCTION forbid_update() RETURNS trigger LANGUAGE plpgsql AS $$

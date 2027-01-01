@@ -1,5 +1,7 @@
 """FastAPI app: ``GET /health``, the GitLab ``POST /webhook`` (FR-1..FR-5, NFR-1)
-and the read API (FR-15, FR-21, FR-24, FR-31).
+the read API (FR-15, FR-21, FR-24, FR-31) and the Maintainer decisions
+approve, reject, close and retry (FR-5, FR-15, FR-20); refresh supersedes a review
+whose MR was merged or closed meanwhile (FR-13).
 
 The webhook verifies the signature before anything else, routes the event,
 records the ``webhook-id`` with ``SET NX`` (7 days) and enqueues one ARQ job.
@@ -21,6 +23,18 @@ Read API (every route needs ``Authorization: Bearer <GitLab token>``, app.auth):
     curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/1/events   # in time order
     curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/costs
     curl -i localhost:8000/reviews                                   # 401
+
+Decisions (Maintainer or higher on the review's project, else 403; 409 when the
+review is in the wrong state)::
+
+    curl -X POST -H "Authorization: Bearer $MY_TOKEN" -H 'Content-Type: application/json' \
+         -d '{"finding_ids": [1, 2]}' localhost:8000/reviews/1/approve  # omit the body: all findings
+    docker compose exec redis redis-cli ZRANGE arq:queue 0 -1       # the publish job
+    curl -X POST -H "Authorization: Bearer $MY_TOKEN" -H 'Content-Type: application/json' \
+         -d '{"reason": "false positives"}' localhost:8000/reviews/2/reject
+    curl -X POST -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/3/retry  # failed/budget_exceeded
+    curl -X POST -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/4/close  # posts nothing
+    curl -X POST -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/5/refresh  # Reporter is enough
 """
 
 from __future__ import annotations
@@ -37,18 +51,36 @@ from arq import create_pool
 from arq.connections import RedisSettings
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.auth import User, current_user
+from app.checkpoint import checkpointer, delete_checkpoints
 from app.config import Settings, load_settings
 from app.db import prepare_database
-from app.events import events_for_review, today_spend
-from app.gitlab import GitLab
+from app.events import events_for_review, record_event, today_spend
+from app.gitlab import GitLab, GitLabError
+from app.reviews import SUPERSEDABLE
 from app.webhook import InvalidSignature, route, signing_key, verify_signature
 
 log = logging.getLogger(__name__)
 WEBHOOK_ID_TTL_SECONDS = 7 * 24 * 3600
 RETENTION_DAYS = 7
 Auth = Annotated[User, Depends(current_user)]
+MAINTAINER = 40
+RETRYABLE = ("failed", "budget_exceeded")  # FR-5: the only states a review is run again from
+CLOSABLE = ("pending_approval", "publish_failed", "failed", "budget_exceeded")
+
+
+class Approval(BaseModel):
+    finding_ids: list[int] | None = Field(None, min_length=1)  # None: every finding
+
+
+class Rejection(BaseModel):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class Closing(BaseModel):
+    reason: Annotated[str, StringConstraints(strip_whitespace=True)] | None = None
 
 
 class Queue(Protocol):
@@ -238,6 +270,149 @@ def create_app(settings: Settings | None = None, queue: Queue | None = None,
         """The review's spans, LLM calls, GitLab calls and decisions in time order (FR-21)."""
         await readable_review(request, user, review_id)
         return [dict(e) for e in await events_for_review(request.app.state.pool, review_id)]
+
+    async def maintained_review(request: Request, user: User, review_id: int) -> asyncpg.Record:
+        row = await request.app.state.pool.fetchrow(
+            "SELECT * FROM reviews WHERE id = $1", review_id)
+        if row is None:
+            raise HTTPException(404, "review not found")
+        if await user.level(row["project_id"]) < MAINTAINER:
+            raise HTTPException(403, "Maintainer access to the project is required")
+        return row
+
+    def wrong_state(row: asyncpg.Record, *expected: str) -> HTTPException:
+        return HTTPException(409, f"review is {row['state']}, not {' or '.join(expected)}")
+
+    async def decide(request: Request, user: User, row: asyncpg.Record, decision: str,
+                     new_state: str, reason: str | None = None, finding_ids: list[int] | None = None,
+                     from_states: tuple[str, ...] = ("pending_approval",)) -> None:
+        """Move the review from one of ``from_states`` to ``new_state`` and store the
+        decision, in one transaction; a concurrent decision gets 409 (FR-15, FR-20)."""
+        async with request.app.state.pool.acquire() as conn, conn.transaction():
+            moved = await conn.fetchval(
+                "UPDATE reviews SET state = $2, updated_at = now()"
+                " WHERE id = $1 AND state = ANY($3::text[]) RETURNING id",
+                row["id"], new_state, list(from_states))
+            if moved is None:
+                raise wrong_state(await conn.fetchrow(
+                    "SELECT state FROM reviews WHERE id = $1", row["id"]), *from_states)
+            await conn.execute(
+                "INSERT INTO hitl_decisions (review_id, username, decision, reason, finding_ids)"
+                " VALUES ($1, $2, $3, $4, $5)", row["id"], user.username, decision, reason, finding_ids)
+            await record_event(conn, project=row["project_path"], type="hitl.decision",
+                               review_id=row["id"], agent="api", outcome=f"{decision} by {user.username}",
+                               detail={"reason": reason, "finding_ids": finding_ids})
+
+    async def supersede_if_stale(request: Request, row: asyncpg.Record) -> str | None:
+        """Why the review's MR no longer needs it (merged, closed, deleted or a newer
+        head), after marking the review ``superseded``; ``None`` if it still does (FR-13)."""
+        state = request.app.state
+        try:
+            mr = await state.gitlab.merge_request(row["project_id"], row["mr_iid"], row["id"])
+        except GitLabError as exc:
+            if exc.status != 404:
+                raise HTTPException(503, "GitLab unavailable") from exc
+            mr = {"state": "deleted"}
+        if mr["state"] != "opened":
+            why = f"merge request is {mr['state']}"
+        elif mr.get("sha") not in (None, row["head_sha"]):
+            why = "merge request has a newer head"
+        else:
+            return None
+        await state.pool.execute("UPDATE reviews SET state = 'superseded', updated_at = now()"
+                                 " WHERE id = $1 AND state = ANY($2::text[])", row["id"], list(SUPERSEDABLE))
+        return why
+
+    @app.post("/reviews/{review_id}/approve")
+    async def approve(request: Request, user: Auth, review_id: int,
+                      body: Approval | None = None) -> dict[str, Any]:
+        """Approve a pending review, all findings or ``finding_ids`` only, and enqueue
+        its publish job without waiting for GitLab (FR-15, FR-32, AC-8)."""
+        state = request.app.state
+        row = await maintained_review(request, user, review_id)
+        if row["state"] != "pending_approval":
+            raise wrong_state(row, "pending_approval")
+        ids = sorted(set(body.finding_ids)) if body and body.finding_ids else None
+        if ids:
+            known = {r["id"] for r in await state.pool.fetch(
+                "SELECT id FROM findings WHERE review_id = $1", review_id)}
+            if unknown := [i for i in ids if i not in known]:
+                raise HTTPException(422, f"not findings of review {review_id}: {unknown}")
+        if why := await supersede_if_stale(request, row):
+            raise HTTPException(409, {"message": why, "state": "superseded"})
+        await decide(request, user, row, "approve", "approved", finding_ids=ids)
+        try:
+            await state.queue.enqueue_job("publish", review_id=review_id)
+        except Exception as exc:
+            # The decision stands; POST /reviews/{id}/publish (FR-32) enqueues it again.
+            log.exception("publish job of review %s could not be enqueued", review_id)
+            await state.pool.execute("UPDATE reviews SET state = 'publish_failed', error = $2,"
+                                     " updated_at = now() WHERE id = $1 AND state = 'approved'",
+                                     review_id, f"enqueue failed: {type(exc).__name__}")
+            await record_event(state.pool, project=row["project_path"], type="error", review_id=review_id,
+                               agent="api", outcome=f"enqueue publish failed: {type(exc).__name__}")
+            raise HTTPException(503, "queue unavailable; the review is publish_failed") from exc
+        return {"id": review_id, "state": "approved", "finding_ids": ids}
+
+    @app.post("/reviews/{review_id}/reject")
+    async def reject(request: Request, user: Auth, review_id: int, body: Rejection) -> dict[str, Any]:
+        """Reject a pending review with a reason; nothing is published (FR-15, AC-8)."""
+        row = await maintained_review(request, user, review_id)
+        if row["state"] != "pending_approval":
+            raise wrong_state(row, "pending_approval")
+        await decide(request, user, row, "reject", "rejected", reason=body.reason)
+        return {"id": review_id, "state": "rejected"}
+
+    @app.post("/reviews/{review_id}/close")
+    async def close(request: Request, user: Auth, review_id: int,
+                    body: Closing | None = None) -> dict[str, Any]:
+        """Close a review without publishing anything, the reason optional; for
+        handling reviews while the bot does not write on MRs (FR-15)."""
+        row = await maintained_review(request, user, review_id)
+        if row["state"] not in CLOSABLE:
+            raise wrong_state(row, *CLOSABLE)
+        await decide(request, user, row, "close", "closed", reason=(body and body.reason) or None,
+                     from_states=CLOSABLE)
+        return {"id": review_id, "state": "closed"}
+
+    @app.post("/reviews/{review_id}/refresh")
+    async def refresh(request: Request, user: Auth, review_id: int) -> dict[str, Any]:
+        """Supersede an unpublished review whose MR was merged, closed or got a newer
+        head meanwhile; otherwise nothing changes. Reporter access is enough (FR-13)."""
+        row = await readable_review(request, user, review_id)
+        why = await supersede_if_stale(request, row) if row["state"] in SUPERSEDABLE else None
+        current = await request.app.state.pool.fetchval("SELECT state FROM reviews WHERE id = $1", review_id)
+        return {"id": review_id, "state": current, "reason": why}
+
+    @app.post("/reviews/{review_id}/retry")
+    async def retry(request: Request, user: Auth, review_id: int) -> dict[str, Any]:
+        """Run a ``failed`` or ``budget_exceeded`` review again from the start (FR-5, AC-21).
+
+        Its checkpoint is deleted, otherwise the finished graph would not run again;
+        ``started_at`` is cleared, otherwise the stuck sweep would fail it at once.
+        """
+        state = request.app.state
+        row = await maintained_review(request, user, review_id)
+        if row["state"] not in RETRYABLE:
+            raise wrong_state(row, *RETRYABLE)
+        if await state.pool.fetchval(
+                "UPDATE reviews SET state = 'queued', error = NULL, started_at = NULL, updated_at = now()"
+                " WHERE id = $1 AND state = $2 RETURNING id", review_id, row["state"]) is None:
+            raise HTTPException(409, "review changed meanwhile")
+        try:
+            async with checkpointer(state.settings.database_url.get_secret_value()) as saver:
+                await delete_checkpoints(saver, [review_id])
+            await state.queue.enqueue_job("review", project_id=row["project_id"],
+                                          project_path=row["project_path"], mr_iid=row["mr_iid"],
+                                          head_sha=row["head_sha"])
+        except Exception as exc:
+            log.exception("retry of review %s could not be enqueued", review_id)
+            await state.pool.execute("UPDATE reviews SET state = $2, error = $3, updated_at = now()"
+                                     " WHERE id = $1 AND state = 'queued'", review_id, row["state"], row["error"])
+            raise HTTPException(503, "queue unavailable") from exc
+        await record_event(state.pool, project=row["project_path"], type="hitl.decision", review_id=review_id,
+                           agent="api", outcome=f"retry by {user.username}", detail={"from": row["state"]})
+        return {"id": review_id, "state": "queued"}
 
     @app.get("/costs")
     async def costs(request: Request, user: Auth) -> dict[str, Any]:

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-01T09:07:33.062Z"
+    "updated_at": "2027-01-01T16:42:38.243Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,15 +27,15 @@
     "status": "active",
     "active_task": "T-23",
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-11T20:56:15.108Z",
     "spec_check": {
-      "at": "2026-12-26T20:00:27.724Z",
-      "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf",
+      "at": "2027-01-01T16:26:23.108Z",
+      "source_hash": "2b092d5cae1406ed83e47e91017595804fdeae1bea94f0c197c0637aeef6727b",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -68,6 +68,8 @@
         "AC-35",
         "AC-36",
         "AC-37",
+        "AC-38",
+        "AC-39",
         "AC-4",
         "AC-5",
         "AC-6",
@@ -123,14 +125,14 @@
       ]
     },
     "plan_check": {
-      "at": "2027-01-01T09:03:50.183Z",
-      "source_hash": "6a16b317fb6ad01124aa79b9f3ab7e282ca5c46c52c877831a5d95bbbdb8cd1f"
+      "at": "2027-01-01T16:31:52.916Z",
+      "source_hash": "d9642b24997bc204b8dab4374efa45a34a7eae83b3fe7b6d444f343e198606dd"
     },
     "plan_approval": {
       "human": "dimo.drangov",
-      "reason": "Human approved adding postman/ai-pr-review-agent.postman_collection.json and scripts/start.sh to T-22's scope (Read API Postman folder, idempotent local start script)",
-      "at": "2027-01-01T09:04:28.789Z",
-      "source_hash": "6a16b317fb6ad01124aa79b9f3ab7e282ca5c46c52c877831a5d95bbbdb8cd1f"
+      "reason": "Human approved in chat 2027-01-01: T-23 extended with close and refresh; scope +app/schema.sql, tests/test_api_read.py, postman collection",
+      "at": "2027-01-01T16:32:01.644Z",
+      "source_hash": "d9642b24997bc204b8dab4374efa45a34a7eae83b3fe7b6d444f343e198606dd"
     }
   },
   "artifacts": [
@@ -171,6 +173,8 @@
         "AC-35",
         "AC-36",
         "AC-37",
+        "AC-38",
+        "AC-39",
         "AC-4",
         "AC-5",
         "AC-6",
@@ -224,12 +228,12 @@
         "NFR-8",
         "NFR-9"
       ],
-      "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf",
+      "source_hash": "2b092d5cae1406ed83e47e91017595804fdeae1bea94f0c197c0637aeef6727b",
       "approval": {
         "human": "dimo.drangov",
-        "reason": "Grode library replaces codeatlas for the code graph (DECISION-1f1dad99); Grode prerequisites T-125/T-126 plus synthetic flag",
-        "at": "2026-12-26T20:01:05.185Z",
-        "source_hash": "b28e1f34d75bb8085969ab849efbc05bd01841c5be0bd3d34c3cca4514b6a6bf"
+        "reason": "Human approved in chat 2027-01-01: SPEC amendment adding the closed state, close and refresh (FR-15, FR-24, AC-38, AC-39)",
+        "at": "2027-01-01T16:31:50.822Z",
+        "source_hash": "2b092d5cae1406ed83e47e91017595804fdeae1bea94f0c197c0637aeef6727b"
       }
     }
   ],
@@ -760,6 +764,26 @@
       "recorded_at": "2027-01-01T09:04:30.758Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-03d52246",
+      "title": "Decision API: atomic state moves, hitl.decision events, retry from scratch",
+      "text": "T-23: approve/reject move pending_approval -> approved/rejected with a conditional UPDATE and insert hitl_decisions + an agent_events hitl.decision event in one transaction (a concurrent second decision gets 409). Maintainer = access level 40 via User.level. Approve validates finding_ids belong to the review (422; empty list 422; duplicates dropped, stored sorted; no body = NULL = all), then GET MR: state != opened (or 404) -> review superseded + 409 {message, state}; GitLab error -> 503. publish job is enqueued after commit as enqueue_job('publish', review_id=...); if enqueuing fails the review becomes publish_failed with an error event and 503, so POST /reviews/{id}/publish (T-24) can re-enqueue. Retry (failed/budget_exceeded only) sets queued, clears error and started_at (else sweep_stuck fails it at once), deletes the LangGraph checkpoint (a budget_exceeded graph is finished and would never run again) and enqueues the normal review job; on failure the old state/error are restored and 503. Retry is recorded as a hitl.decision event only (hitl_decisions CHECK allows approve/reject). The worker has no publish function until T-24.",
+      "status": "accepted",
+      "source": "T-23 session 2027-01-01",
+      "recorded_at": "2027-01-01T16:21:14.663Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-ed007992",
+      "title": "T-23 extended: close and refresh endpoints, closed state",
+      "text": "On the human's request (2027-01-01: the bot will not write on MRs at first, so reviews must be easy to close; a pending review whose MR was merged needs a refresh) T-23 gained POST /reviews/{id}/close (Maintainer+, optional reason; pending_approval/publish_failed/failed/budget_exceeded -> new state closed; hitl_decisions decision 'close'; nothing enqueued or posted) and POST /reviews/{id}/refresh (Reporter+; MR merged/closed/deleted or newer head -> superseded for SUPERSEDABLE states, reason returned; no decision). Approve uses the same staleness check, so a newer head also supersedes at approval. The human chose a separate close endpoint and state over reject-without-reason (keeps reject history meaningful for HITL tuning) and over a PUBLISH_ENABLED flag. schema.sql: state/decision CHECKs moved to named constraints re-created when they lack 'closed'/'close' so existing databases widen. SPEC amended (glossary states, FR-15, FR-24, AC-38, AC-39); T-23 scope (+app/schema.sql, tests/test_api_read.py, postman collection), requirements (+FR-13, AC-38, AC-39), outcome and a scenario edited directly in project.json (no amend command; precedent DECISION-fc1777e1). FR-28 status notes still post directly; not changed. Spec and plan need human re-approval.",
+      "status": "accepted",
+      "source": "human request 2027-01-01",
+      "recorded_at": "2027-01-01T16:26:39.183Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -921,9 +945,9 @@
           "status": "pass",
           "evidence": {
             "human": "dimo.drangov",
-            "reason": "Grode library replaces codeatlas for the code graph (DECISION-1f1dad99); Grode prerequisites T-125/T-126 plus synthetic flag",
-            "source_hash": "f00ed0361d9979af4f986a7ad7ad6f2acfa73b357c5b76b1330fbe32f7e71613",
-            "observed_at": "2026-12-26T20:01:05.185Z"
+            "reason": "Human approved in chat 2027-01-01: SPEC amendment adding the closed state, close and refresh (FR-15, FR-24, AC-38, AC-39)",
+            "source_hash": "1017e7adc130a15d9f6bb21bc5c14df5f2386fde90c4b8d5141f855287774224",
+            "observed_at": "2027-01-01T16:31:50.822Z"
           },
           "kind": "review"
         }
@@ -934,7 +958,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2026-12-26T20:01:05.185Z"
+      "updated_at": "2027-01-01T16:31:50.822Z"
     },
     {
       "id": "T-01",
@@ -3926,13 +3950,16 @@
     },
     {
       "id": "T-23",
-      "outcome": "[M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{\"finding_ids\":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval",
+      "outcome": "[M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting; close (Maintainer+, optional reason) moves pending_approval/publish_failed/failed/budget_exceeded to closed with a 'close' decision and posts nothing; refresh (Reporter+) supersedes an unpublished review whose MR was merged/closed or has a newer head. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{\"finding_ids\":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval | close a pending review => closed, close decision with username, nothing enqueued | refresh a pending review of a merged MR => superseded with the reason",
       "state": "active",
       "risk": "high",
       "owner": null,
       "scope": [
         "app/api.py",
-        "tests/test_api_decisions.py"
+        "tests/test_api_decisions.py",
+        "app/schema.sql",
+        "tests/test_api_read.py",
+        "postman/ai-pr-review-agent.postman_collection.json"
       ],
       "dependencies": [
         "T-22"
@@ -3942,7 +3969,10 @@
         "FR-15",
         "FR-24",
         "AC-8",
-        "AC-21"
+        "AC-21",
+        "FR-13",
+        "AC-38",
+        "AC-39"
       ],
       "inputs": [],
       "environment": [],
@@ -3973,6 +4003,15 @@
           "duration": "one request each",
           "observable": "409",
           "gate": "api-decisions"
+        },
+        {
+          "id": "close-and-refresh",
+          "actor": "maintainer / reporter",
+          "scope": "pending review; review of a merged MR",
+          "environment": "compose-db",
+          "duration": "one request each",
+          "observable": "closed with a close decision and nothing enqueued; superseded with the reason and no decision",
+          "gate": "api-decisions"
         }
       ],
       "gates": [
@@ -3981,8 +4020,14 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && uv run pytest tests/test_api_decisions.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-23-api-decisions-1e1cfbd2-f9b4-469c-a830-3345ef3a2d54.json",
+            "hash": "bc5ac7a37adc887de8c2ffea238d1d0c4eff23771e8adea542d28612496c20f9",
+            "source_hash": "1017e7adc130a15d9f6bb21bc5c14df5f2386fde90c4b8d5141f855287774224",
+            "config_hash": "be9a08fdb468747d7c27d6a8841a599a2c7b9aa6582986a0c3c46e091192cbc8",
+            "observed_at": "2027-01-01T16:32:33.332Z"
+          }
         },
         {
           "id": "independent-review",
@@ -3993,13 +4038,16 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete.",
       "blocker": null,
-      "notes": [],
+      "notes": [
+        "Implemented; gate api-decisions passed (9 tests); full suite 265 passed. Scope extension pending human approval: tests/test_api_read.py (route-list assertion limited to GET) and postman collection (Decisions folder). Not committed: human reviews first.",
+        "Extended with close + refresh (DECISION-ed007992). 13 decision tests, full suite 269 passed, ruff clean. Gate blocked until the human re-approves spec and plan. Not committed."
+      ],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.649Z",
-      "updated_at": "2026-12-12T07:28:16.649Z",
+      "updated_at": "2027-01-01T16:42:35.673Z",
       "base_manifest": {
         ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -4409,11 +4457,11 @@
         "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
         "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
         "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
-        "SPEC.md": "cf4ea3a1522d9144174d35d9d063e3c636c60cb2cea1ea8b5e9cb58ebb2a0b85",
+        "SPEC.md": "e041a20d1d31ca7e85dd592f161a5c927abe2bcea7e139cd683c999855323048",
         "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
         "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
         "app/aggregate.py": "39057b54e2b877b984a67cb26abc71932cb987c63ca9ba1b758592398d994793",
-        "app/api.py": "e3641d6283105f1bf1464df6eb6fde4f91f25c127bdc41f84215986c5b6711f3",
+        "app/api.py": "205543152448d7c0a72c06e6a782743720101c0ed5b8ccc939822c23bb54d61c",
         "app/auth.py": "212f6dcbf164cd7bb0183ea3248a75766039d00479451ba7235bf9593c1a42a0",
         "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
         "app/checkpoint.py": "af8e0a92a54da496fd26bb84e932e98d00dead767b82d46ea3cbf28562b90ca6",
@@ -4433,7 +4481,7 @@
         "app/prompts/tests.md": "f8ad61f28cde74560e3aa37e23264e495ba99da9e581db45b850efc40f7a7d2d",
         "app/review_context.py": "ea84fae24734e9c98f95264db1bdb4ec16f2e9a60eb876ed8f3110d874cda4e6",
         "app/reviews.py": "c61fe577dd294459d4633a8f048b447fee0f1d6cb889a95c1d23572ed75a7003",
-        "app/schema.sql": "889e6a2c9085f1402ebfbaee225548b87741a2276e03c0a0d5464a0cc7466416",
+        "app/schema.sql": "d2435a8160eaed48425f814dc2860dc1654414cb74c44ca90b57e4a149435f7a",
         "app/specialists/__init__.py": "08e6132a942560aed2d0d55ee9e1e3ad3a307366928d9fd5022cb042ed67acf5",
         "app/specialists/docs.py": "35e8177b9ed7109746acd34d49894925d467c1d223f628ca0ba47a31b83aa3a6",
         "app/specialists/quality.py": "7aaf8f954e85815076dbb31f7af6afe778c88d3ed2a2d2a6d0ebcfac7cb76892",
@@ -4453,7 +4501,7 @@
         "eval/golden/security-sql-injection.diff": "523d61219c40344039e3e1a0708f4468735bf5a35f8bdfefd67a6ea2a277d364",
         "eval/golden/tests-missing-test.diff": "ad89d8cea855e09936e5033baf94ed5298d31dcaa35245a2651febb2d8d2c4e7",
         "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
-        "postman/ai-pr-review-agent.postman_collection.json": "90b4cf45857a592f2eecbda56093dfb6b6e07956cb8314ae0ac9afb9f8b35c48",
+        "postman/ai-pr-review-agent.postman_collection.json": "02b709273c7f5d5183a5b6928651239f82486143265f230e00ad2c3ce958bbfc",
         "pyproject.toml": "d2d8353fd82e9e81c5f6de6bd0691718072ce58a3ac0f99d73704d84b11e7518",
         "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
         "scripts/start.sh": "b333d4e9c5f54c8adb431f9c027f622f2c6d7fded18b1fe940e2c46292a9651c",
@@ -4481,7 +4529,8 @@
         "tests/fixtures/sample.diff": "7986c2556d706a972fc1204074ca3d70d2d18b866e40fba7dc44920ded35728b",
         "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
         "tests/test_aggregate.py": "7e6944464d044857ee07063984242b100bce6495b5b88458d7bf4696d904093b",
-        "tests/test_api_read.py": "aa8f9c096e5dc5a3fa78646b2037c936a3921fefe24406b0f3cdd4a77455ace9",
+        "tests/test_api_decisions.py": "152d84f39dd2c75c39b8bbf91bca62b1fb474e6cb6e0fbea021a6eae19f80db6",
+        "tests/test_api_read.py": "e0e67d34a1a768a96ca3310d7ac630682354fa16cb02cfd6cb78435cea8ccff8",
         "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
         "tests/test_checkpoint.py": "2fd10d23888650946630383f490a0e8b2301610910aef672c91354f5727c1644",
         "tests/test_codegraph.py": "d40e3f629891cfe13437c21fae6c743caca99538e0ef44cce0c90946d8e58466",
@@ -6402,6 +6451,24 @@
       "human": "dimo.drangov",
       "reason": "Human reviewed PR #35 (read API, auth, tests, Postman Read API folder, scripts/start.sh) and the gate proof, and approved it",
       "revision": null
+    },
+    {
+      "id": "6ac5a7d0-3394-45d1-a079-06345a41c58a",
+      "at": "2027-01-01T16:32:10.465Z",
+      "action": "requeue",
+      "task": "T-27",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "f603318c-fc52-4c50-8e74-c80275739e24",
+      "at": "2027-01-01T16:32:12.430Z",
+      "action": "resume",
+      "task": "T-23",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -7820,6 +7887,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T09:04:56.021Z"
+    },
+    {
+      "id": "0b4622cb-f5e7-45c4-ac62-ebeca89ddd05",
+      "task": "T-23",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_api_decisions.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 5732,
+      "child_pid": 6505,
+      "started_at": "2027-01-01T16:20:46.168Z",
+      "status": "passed",
+      "before_hash": "f0fd34dde15dfe31ca87131010268941a24580e3de7f7e155f85fb553e2eb51f",
+      "config_hash": "3c7bd49445f7e698d1d1a4bc4fbbce0c1389e57405764ece40a032ccbed1343a",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T16:20:54.547Z"
+    },
+    {
+      "id": "1e1cfbd2-f9b4-469c-a830-3345ef3a2d54",
+      "task": "T-23",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && uv run pytest tests/test_api_decisions.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 27757,
+      "child_pid": 28586,
+      "started_at": "2027-01-01T16:32:22.589Z",
+      "status": "passed",
+      "before_hash": "1017e7adc130a15d9f6bb21bc5c14df5f2386fde90c4b8d5141f855287774224",
+      "config_hash": "be9a08fdb468747d7c27d6a8841a599a2c7b9aa6582986a0c3c46e091192cbc8",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T16:32:33.332Z"
     }
   ],
   "authorizations": [],
@@ -7827,14 +7942,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T09:07:32.967Z",
+    "at": "2027-01-01T16:42:38.135Z",
     "revision": {
-      "commit": "816a192d00ddbe77ef7e0f48b3ece8350ff5b2c8",
+      "commit": "ae449ba35bc766e8e123c571a883c9e4939cc928",
       "dirty": true,
-      "source_hash": "9fff9a71fca84d8d5ac92cd771bec195d45354be4a36d3677b7c4ff6e2b3e870"
+      "source_hash": "1017e7adc130a15d9f6bb21bc5c14df5f2386fde90c4b8d5141f855287774224"
     },
     "active_task": "T-23",
-    "next_action": "Run the task pre-flight."
+    "next_action": "PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete."
   },
   "legacy": null
 }

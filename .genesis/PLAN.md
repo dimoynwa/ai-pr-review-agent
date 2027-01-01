@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2027-01-01T09:04:28.789Z
+- plan approval: dimo.drangov at 2027-01-01T16:32:01.644Z
 
 ## Tasks
 
@@ -184,13 +184,13 @@
 - gates: api-read: docker compose up -d --wait db redis && uv run pytest tests/test_api_read.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
-### T-23 — [M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{"finding_ids":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval
+### T-23 — [M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting; close (Maintainer+, optional reason) moves pending_approval/publish_failed/failed/budget_exceeded to closed with a 'close' decision and posts nothing; refresh (Reporter+) supersedes an unpublished review whose MR was merged/closed or has a newer head. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{"finding_ids":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval | close a pending review => closed, close decision with username, nothing enqueued | refresh a pending review of a merged MR => superseded with the reason
 
 - state/risk: active / high
-- requirements: FR-5, FR-15, FR-24, AC-8, AC-21
-- scope: app/api.py, tests/test_api_decisions.py
+- requirements: FR-5, FR-15, FR-24, AC-8, AC-21, FR-13, AC-38, AC-39
+- scope: app/api.py, tests/test_api_decisions.py, app/schema.sql, tests/test_api_read.py, postman/ai-pr-review-agent.postman_collection.json
 - gates: api-decisions: docker compose up -d --wait db redis && uv run pytest tests/test_api_decisions.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete.
 
 ### T-24 — [M7] ARQ publish job without LLM calls + POST /reviews/{id}/publish (Maintainer+, only publish_failed): inline discussions on changed lines via diff_refs, unchanged-line findings in summary, one summary note (note id stored; 'Changes requested' on HIGH/CRITICAL), fingerprint skip of posted findings, retries then publish_failed with error event, superseded if MR closed or newer head; never approves or merges. MANUAL CHECK: worker running; approve a review through the API => inline comments on the correct lines and a summary starting 'Changes requested' (HIGH/CRITICAL) on the GitLab MR; state published | approve with an invalid PAT => publish_failed; the error is visible in /reviews/{id}/events | fix the PAT, then POST /reviews/{id}/publish => published, no duplicate comments, exactly one summary
 
