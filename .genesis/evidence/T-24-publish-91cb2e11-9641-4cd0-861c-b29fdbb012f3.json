@@ -1,0 +1,30 @@
+{
+  "task": "T-24",
+  "gate": "publish",
+  "kind": "command",
+  "attempt": "91cb2e11-9641-4cd0-861c-b29fdbb012f3",
+  "command": "docker compose up -d --wait db redis && uv run pytest tests/test_publish.py -q",
+  "started_at": "2027-01-01T18:39:19.532Z",
+  "observed_at": "2027-01-01T18:39:26.773Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": ".........                                                                [100%]\n9 passed in 2.74s\n",
+  "stderr": " Container ai-pr-review-agent-db-1  Running\n Container ai-pr-review-agent-redis-1  Running\n Container ai-pr-review-agent-db-1  Waiting\n Container ai-pr-review-agent-redis-1  Waiting\n Container ai-pr-review-agent-db-1  Healthy\n Container ai-pr-review-agent-redis-1  Healthy\n",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "1d29b4ef0b4cf665072b8f0eb940b08df3eff9f4",
+    "dirty": true
+  },
+  "source_hash": "cd919d2c698af7ffa4bcd08380c429f090765a63c2a6076b339077dad99b073f",
+  "before_hash": "cd919d2c698af7ffa4bcd08380c429f090765a63c2a6076b339077dad99b073f",
+  "config_hash": "aecac8bd155b5023e4d2665e4d05d769649aa1999a931ef92bbe38d2ed3db476",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "8e572e9ac71c6966fafdc997e537b0d7bfa47ac79dca691ffc8d4756eff0a1d6"
+}
