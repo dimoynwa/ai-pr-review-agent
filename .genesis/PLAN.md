@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2027-01-01T18:39:06.365Z
+- plan approval: pending
 
 ## Tasks
 
@@ -200,13 +200,13 @@
 - gates: publish: docker compose up -d --wait db redis && uv run pytest tests/test_publish.py -q, independent-review: pass
 - next: Human approves the implementation; then commit, push, open PR; independent review by a human (high risk).
 
-### T-25 — [M8] Dockerfile and compose api + worker services; the image installs dependencies with uv sync --locked, so Grode comes at the commit locked in uv.lock; if the Grode repository is private it is read with a token passed as a BuildKit build secret (never stored in an image layer; .env.example documents the variable name); schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | docker compose exec worker uv run python -m app.codegraph version => the Grode commit locked in uv.lock | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval with graph context
+### T-25 — [M8] Dockerfile and compose api + worker services; the image installs dependencies with uv sync --locked, so Grode comes at the commit locked in uv.lock; Grode's repository is public, so no build secret (no token reaches the build; checked in docker history and the image filesystem); scripts/start.sh builds the image and starts db, redis, api and worker from compose (refuses a port taken outside Docker); schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | docker compose exec worker uv run python -m app.codegraph version => the Grode commit locked in uv.lock | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval with graph context | ./scripts/start.sh => image built, all four services healthy, API URL printed
 
 - state/risk: active / medium
 - requirements: FR-25, AC-1, FR-36, AC-36
-- scope: Dockerfile, .dockerignore, docker-compose.yml, tests/test_compose.py, .env.example
+- scope: Dockerfile, .dockerignore, docker-compose.yml, tests/test_compose.py, .env.example, scripts/start.sh
 - gates: compose: docker compose up -d --build --wait db redis api worker && uv run pytest tests/test_compose.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: Human re-approves the plan and the implementation; optional manual check 4 (real MR through the compose stack); then gate, commit, PR.
 
 ### T-26 — [M8] offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the locked Grode, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point the chat base_url at it and run app.graph => the fake server log shows every request
 

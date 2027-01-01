@@ -1,0 +1,18 @@
+# Only pyproject.toml, uv.lock and app/ are copied; keep everything else,
+# secrets first (NFR-3), out of the build context.
+.env
+.env.*
+.git
+.venv
+.genesis
+.pytest_cache
+.ruff_cache
+**/__pycache__
+.worker.log
+tests
+eval
+docs
+postman
+scripts
+dashboard
+*.html
