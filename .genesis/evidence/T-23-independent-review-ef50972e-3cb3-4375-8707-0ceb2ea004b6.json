@@ -1,0 +1,13 @@
+{
+  "task": "T-23",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "ef50972e-3cb3-4375-8707-0ceb2ea004b6",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed the diff and proof of PR #36 (SPEC amendment included) and merged it into main (2b16e00)",
+  "observed_at": "2027-01-01T16:51:05.807Z",
+  "source_hash": "1017e7adc130a15d9f6bb21bc5c14df5f2386fde90c4b8d5141f855287774224",
+  "config_hash": "b34e7e759e6a40f6a5741811899db3d9eff89ffa604c0e160be90bfb973c0861",
+  "reviewed_proofs": "52a4ae9cb62c6cf8ef9342acece44520e6ca1552435e86822b7a4e963a2f9b72",
+  "hash": "5605a0c4c92d986447b58e6613961b993f55d93855a30239c27471dd83c1f1c3"
+}
