@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-01T19:58:37.795Z"
+    "updated_at": "2027-01-01T20:12:06.012Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "verify",
-    "status": "ready",
-    "active_task": null,
+    "phase": "build",
+    "status": "active",
+    "active_task": "T-26",
     "blocker": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-26, T-27, T-28."
+    "next_action": "Human reviews the diff and the gate proof (independent review); manual checks: suite green with network off and no OPENAI_API_KEY; tests/fake_openai.py + CHAT_BASE_URL shows every request; then commit, PR."
   },
   "commands": {},
   "workflow": {
@@ -836,6 +836,16 @@
       "status": "accepted",
       "source": "human decision 2027-01-01",
       "recorded_at": "2027-01-01T18:54:36.347Z",
+      "paths": [],
+      "tags": []
+    },
+    {
+      "id": "DECISION-288866b4",
+      "title": "T-26: fake OpenAI server answers tool calls and runs standalone",
+      "text": "T-26 scope adds tests/fake_openai.py: a chat request that offers tools is answered with a call to the first tool (args from tool_args(body), default no findings), so the real LangChain OpenAI client drives the specialists through chat_base_url; 'uv run python tests/fake_openai.py [port]' serves on 127.0.0.1:8001 and logs each request (the manual check needs it). tests/test_e2e.py uses real Redis (db 15, flushed) and an in-process arq burst Worker with the worker's own review/publish functions; GitLab stays an httpx.MockTransport.",
+      "status": "accepted",
+      "source": "T-26 implementation 2027-01-01",
+      "recorded_at": "2027-01-01T20:09:58.374Z",
       "paths": [],
       "tags": []
     }
@@ -4653,7 +4663,7 @@
     {
       "id": "T-26",
       "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the locked Grode, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point the chat base_url at it and run app.graph => the fake server log shows every request",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -4697,8 +4707,14 @@
           "kind": "command",
           "command": "docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-26-e2e-93bcb99f-438a-4989-bafa-60d1135cb60b.json",
+            "hash": "8443c29fb470f432383f6a578324db308430f8357a16fcb69008abac4e51117a",
+            "source_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
+            "config_hash": "c5d414f2b17d24b229f1d498b9cc821f5128e42735c33da015b35334fed4afc1",
+            "observed_at": "2027-01-01T20:11:40.096Z"
+          }
         },
         {
           "id": "independent-review",
@@ -4709,13 +4725,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Human reviews the diff and the gate proof (independent review); manual checks: suite green with network off and no OPENAI_API_KEY; tests/fake_openai.py + CHAT_BASE_URL shows every request; then commit, PR.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.944Z",
-      "updated_at": "2026-12-12T12:00:00.000Z",
+      "updated_at": "2027-01-01T20:09:47.165Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -7015,6 +7031,15 @@
       "human": "dimo.drangov",
       "reason": "Human reviewed and merged PR #39 (Dockerfile, compose api+worker, start.sh, no build secret) and asked on 2027-01-01 to close T-25; compose gate passed on merged main",
       "revision": null
+    },
+    {
+      "id": "d943236f-5f15-49ac-8abd-ba3eabc1f3e1",
+      "at": "2027-01-01T20:05:50.449Z",
+      "action": "resume",
+      "task": "T-26",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -8577,6 +8602,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T19:58:19.852Z"
+    },
+    {
+      "id": "76d66de6-8898-4d70-a24e-7f4dc50b07e1",
+      "task": "T-26",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 38188,
+      "child_pid": 39051,
+      "started_at": "2027-01-01T20:08:06.451Z",
+      "status": "passed",
+      "before_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
+      "config_hash": "c5d414f2b17d24b229f1d498b9cc821f5128e42735c33da015b35334fed4afc1",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T20:09:36.427Z"
+    },
+    {
+      "id": "93bcb99f-438a-4989-bafa-60d1135cb60b",
+      "task": "T-26",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 44405,
+      "child_pid": 45309,
+      "started_at": "2027-01-01T20:10:00.667Z",
+      "status": "passed",
+      "before_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
+      "config_hash": "c5d414f2b17d24b229f1d498b9cc821f5128e42735c33da015b35334fed4afc1",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T20:11:40.096Z"
     }
   ],
   "authorizations": [],
@@ -8584,14 +8657,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T19:58:37.697Z",
+    "at": "2027-01-01T20:12:05.899Z",
     "revision": {
-      "commit": "72d81c12c4ed52d855fb253877fc84fa478ae2e9",
+      "commit": "d3bfea46ccec85b0cea16cd0fd48a69641732fe2",
       "dirty": true,
-      "source_hash": "3132dd4f672e4a372ab0f7d6c7bbd7cdcc78b2a2cfc4c903efe48d2e85f12964"
+      "source_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae"
     },
-    "active_task": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-26, T-27, T-28."
+    "active_task": "T-26",
+    "next_action": "Human reviews the diff and the gate proof (independent review); manual checks: suite green with network off and no OPENAI_API_KEY; tests/fake_openai.py + CHAT_BASE_URL shows every request; then commit, PR."
   },
   "legacy": null
 }
