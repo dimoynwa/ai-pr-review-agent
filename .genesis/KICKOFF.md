@@ -6,7 +6,7 @@
 - phase/status: build/active
 - active task: T-23 — [M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting; close (Maintainer+, optional reason) moves pending_approval/publish_failed/failed/budget_exceeded to closed with a 'close' decision and posts nothing; refresh (Reporter+) supersedes an unpublished review whose MR was merged/closed or has a newer head. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{"finding_ids":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval | close a pending review => closed, close decision with username, nothing enqueued | refresh a pending review of a merged MR => superseded with the reason
 - blocker: none
-- next action: Human approves the implementation; then commit, push, open PR; independent review by a human (high risk).
+- next action: PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
 - gates: api-decisions:pass, independent-review:pending
 - recent failures: none
@@ -19,7 +19,7 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 1071adefa69f090397be3b884575f7dd9026bbed93ede881bdda375b892b6cc1. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 99a9bec12a48e46a2b1bebbe3dfe2fe902b4072129c65a682fa8ab813c3f8d58. Use --since only after receiving that full packet; kickoff is not the packet.
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

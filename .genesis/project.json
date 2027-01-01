@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-01T16:32:43.313Z"
+    "updated_at": "2027-01-01T16:42:38.243Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-23",
     "blocker": null,
-    "next_action": "Human approves the implementation; then commit, push, open PR; independent review by a human (high risk)."
+    "next_action": "PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete."
   },
   "commands": {},
   "workflow": {
@@ -4038,7 +4038,7 @@
           "evidence": null
         }
       ],
-      "next_action": "Human approves the implementation; then commit, push, open PR; independent review by a human (high risk).",
+      "next_action": "PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete.",
       "blocker": null,
       "notes": [
         "Implemented; gate api-decisions passed (9 tests); full suite 265 passed. Scope extension pending human approval: tests/test_api_read.py (route-list assertion limited to GET) and postman collection (Decisions folder). Not committed: human reviews first.",
@@ -4047,7 +4047,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.649Z",
-      "updated_at": "2027-01-01T16:32:41.055Z",
+      "updated_at": "2027-01-01T16:42:35.673Z",
       "base_manifest": {
         ".env.example": "5c1be8b226fab985933b905ec7e20c0d24977abe4179b14bacac3bc18a613600",
         ".gitignore": "7a8c95e167601afa602b529ccebed65bfcdf574d93281c4cc2071186c97818c7",
@@ -7942,14 +7942,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T16:32:43.221Z",
+    "at": "2027-01-01T16:42:38.135Z",
     "revision": {
-      "commit": "3c1c7555a1d6b46beefc034804f565bcf54b8fed",
+      "commit": "ae449ba35bc766e8e123c571a883c9e4939cc928",
       "dirty": true,
       "source_hash": "1017e7adc130a15d9f6bb21bc5c14df5f2386fde90c4b8d5141f855287774224"
     },
     "active_task": "T-23",
-    "next_action": "Human approves the implementation; then commit, push, open PR; independent review by a human (high risk)."
+    "next_action": "PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete."
   },
   "legacy": null
 }

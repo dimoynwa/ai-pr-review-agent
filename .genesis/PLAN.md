@@ -190,7 +190,7 @@
 - requirements: FR-5, FR-15, FR-24, AC-8, AC-21, FR-13, AC-38, AC-39
 - scope: app/api.py, tests/test_api_decisions.py, app/schema.sql, tests/test_api_read.py, postman/ai-pr-review-agent.postman_collection.json
 - gates: api-decisions: docker compose up -d --wait db redis && uv run pytest tests/test_api_decisions.py -q, independent-review: pending
-- next: Human approves the implementation; then commit, push, open PR; independent review by a human (high risk).
+- next: PR #36 open. Human reviews it and records independent-review (genesis control approve . T-23 --gate independent-review --human ... --reason ...); then genesis task complete.
 
 ### T-24 — [M7] ARQ publish job without LLM calls + POST /reviews/{id}/publish (Maintainer+, only publish_failed): inline discussions on changed lines via diff_refs, unchanged-line findings in summary, one summary note (note id stored; 'Changes requested' on HIGH/CRITICAL), fingerprint skip of posted findings, retries then publish_failed with error event, superseded if MR closed or newer head; never approves or merges. MANUAL CHECK: worker running; approve a review through the API => inline comments on the correct lines and a summary starting 'Changes requested' (HIGH/CRITICAL) on the GitLab MR; state published | approve with an invalid PAT => publish_failed; the error is visible in /reviews/{id}/events | fix the PAT, then POST /reviews/{id}/publish => published, no duplicate comments, exactly one summary
 
