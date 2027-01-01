@@ -93,7 +93,7 @@ def test_every_read_route_needs_a_valid_token(db_url: str, caplog) -> None:  # n
 
     async def body(client: httpx.AsyncClient, ids: dict[str, int]) -> list[tuple[str, int]]:
         paths = [r.path.replace("{review_id}", str(ids["a"])) for r in client._transport.app.routes
-                 if isinstance(r, APIRoute) and r.path not in ("/webhook", "/health")]
+                 if isinstance(r, APIRoute) and "GET" in r.methods and r.path not in ("/webhook", "/health")]
         assert sorted(paths) == sorted(["/reviews", f"/reviews/{ids['a']}",
                                         f"/reviews/{ids['a']}/events", "/costs"])
         results = []
