@@ -182,6 +182,6 @@ def test_startup_refuses_an_unpriced_model_and_accepts_a_zero_price(db_url: str,
 
 
 def test_worker_settings() -> None:
-    assert [f.__name__ for f in WorkerSettings.functions] == ["review"]  # no index job (FR-4)
+    assert [f.__name__ for f in WorkerSettings.functions] == ["review", "publish"]  # no index job (FR-4)
     assert sorted(c.name for c in WorkerSettings.cron_jobs) == ["cron:cleanup", "cron:sweep_stuck"]
     assert WorkerSettings.job_timeout > 15 * 60
