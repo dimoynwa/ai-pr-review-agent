@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-01T20:12:06.012Z"
+    "updated_at": "2027-01-01T20:33:41.453Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,9 +25,9 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T-26",
+    "active_task": "T-27",
     "blocker": null,
-    "next_action": "Human reviews the diff and the gate proof (independent review); manual checks: suite green with network off and no OPENAI_API_KEY; tests/fake_openai.py + CHAT_BASE_URL shows every request; then commit, PR."
+    "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27."
   },
   "commands": {},
   "workflow": {
@@ -127,14 +127,14 @@
       ]
     },
     "plan_check": {
-      "at": "2027-01-01T19:55:15.258Z",
-      "source_hash": "43a5f470437005c15974e3891d863b7dc43bcbabcf34fc80b890a7c5c6dfeeb6"
+      "at": "2027-01-01T20:22:05.570Z",
+      "source_hash": "7c3610b6295a386038c37b64eaf2a1604f54390ff488e15f082fdad327f4bc3a"
     },
     "plan_approval": {
       "human": "dimo.drangov",
-      "reason": "Human approved the plan with the T-25 scope change (scripts/start.sh, no Grode build secret) on 2027-01-01 after merging PR #39",
-      "at": "2027-01-01T19:56:58.417Z",
-      "source_hash": "43a5f470437005c15974e3891d863b7dc43bcbabcf34fc80b890a7c5c6dfeeb6"
+      "reason": "Human approved on 2027-01-01 the plan with T-26 scope += tests/fake_openai.py (DECISION-288866b4)",
+      "at": "2027-01-01T20:22:16.814Z",
+      "source_hash": "7c3610b6295a386038c37b64eaf2a1604f54390ff488e15f082fdad327f4bc3a"
     }
   },
   "artifacts": [
@@ -848,6 +848,16 @@
       "recorded_at": "2027-01-01T20:09:58.374Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-a8aa2e73",
+      "title": "T-27: eval runs the specialists and aggregate, not the full graph",
+      "text": "The golden diffs are standalone (PaymentClient, LoyaltyPoints, ShippingFeeCalculator exist in no fixture repository), so app.evaluate runs the four specialist nodes in parallel and app.aggregate.aggregate on each diff, the graph's steps between build_context and hitl_gate, with diff-only context; no fake GitLab in app code and no review rows stored (only llm.call events). Detected = a kept finding by the expected agent or naming it in agreed_agents, same file, overlapping lines. Exit 1 below 4/5.",
+      "status": "accepted",
+      "source": "T-27 implementation 2027-01-01",
+      "recorded_at": "2027-01-01T20:33:36.687Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -986,6 +996,15 @@
       "source": "T-21 manual check 2026-12-31",
       "tags": [],
       "recorded_at": "2026-12-31T18:39:25.590Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-684d0dc7",
+      "title": "AC-15 real-LLM eval run: 5/5 with local Qwen3.6 (vLLM)",
+      "text": "uv run python -m app.evaluate on 2027-01-01, CHAT_MODEL=openai:/models/Qwen3.6 via the local vLLM CHAT_BASE_URL, no OPENAI_API_KEY, diff-only context: 5/5 detected (AC-15 needs >= 4/5), 6m44s. Matches: security-sql-injection OrderRepository.java:20-22; security-hardcoded-secret PaymentClient.java:15-21; quality-off-by-one OrderService.java:43-49; tests-missing-test ShippingFeeCalculator.java:25-29; docs-outdated-doc LoyaltyPoints.java:9-12. The model's ranges are wider than the planted ones; matching is by overlap, as FR-26 says.",
+      "source": "T-27 manual run 2027-01-01",
+      "tags": [],
+      "recorded_at": "2027-01-01T20:33:34.336Z",
       "paths": []
     }
   ],
@@ -4663,11 +4682,12 @@
     {
       "id": "T-26",
       "outcome": "[M8] offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the locked Grode, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point the chat base_url at it and run app.graph => the fake server log shows every request",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
-        "tests/test_e2e.py"
+        "tests/test_e2e.py",
+        "tests/fake_openai.py"
       ],
       "dependencies": [
         "T-24"
@@ -4709,11 +4729,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T-26-e2e-93bcb99f-438a-4989-bafa-60d1135cb60b.json",
-            "hash": "8443c29fb470f432383f6a578324db308430f8357a16fcb69008abac4e51117a",
+            "path": ".genesis/evidence/T-26-e2e-1cd736cd-7661-4618-a93c-6ff9bc82a8dc.json",
+            "hash": "11adb3c9d39bf271942f34f353156790034b1d10b107fafb05e527dfdab2841d",
             "source_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
-            "config_hash": "c5d414f2b17d24b229f1d498b9cc821f5128e42735c33da015b35334fed4afc1",
-            "observed_at": "2027-01-01T20:11:40.096Z"
+            "config_hash": "95ec35ddd928b15966ce468f4aae6f6888b20ebb7a0716e304357c0bf65502d8",
+            "observed_at": "2027-01-01T20:24:09.081Z"
           }
         },
         {
@@ -4721,17 +4741,23 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-26-independent-review-46bddc6b-a668-41ca-adf7-8d6ef632778e.json",
+            "hash": "4210a6a39bd926ab89259e256729cae1e6f750e2fc68e1121972da8e0382d517",
+            "source_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
+            "config_hash": "95ec35ddd928b15966ce468f4aae6f6888b20ebb7a0716e304357c0bf65502d8",
+            "observed_at": "2027-01-01T20:24:11.917Z"
+          }
         }
       ],
-      "next_action": "Human reviews the diff and the gate proof (independent review); manual checks: suite green with network off and no OPENAI_API_KEY; tests/fake_openai.py + CHAT_BASE_URL shows every request; then commit, PR.",
+      "next_action": "Human re-approves the plan (T-26 scope += tests/fake_openai.py, DECISION-288866b4); then rerun gate e2e, re-record the review (PR #41 merged, e2e run manually), complete T-26, PR.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:16.944Z",
-      "updated_at": "2027-01-01T20:09:47.165Z",
+      "updated_at": "2027-01-01T20:24:14.591Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -4847,7 +4873,7 @@
     {
       "id": "T-27",
       "outcome": "[M8] eval command over the 5 golden diffs created by the specialist tasks: reports detection by agent type, file and overlapping lines; scoring tested offline; the real-LLM run (AC-15, >= 4/5) is manual and recorded as proof. MANUAL CHECK: uv run python -m app.evaluate => a 5-row table (diff, expected agent, detected yes/no, file:lines) and a summary such as '4/5'",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -4881,8 +4907,14 @@
           "kind": "command",
           "command": "uv run pytest tests/test_evaluate.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-27-eval-68130c83-bea2-453c-b9bb-6cac43ef80b3.json",
+            "hash": "9b30a40fb94800d8bf36f65b4b6d6f20bbb954b597306fc6141c2e88c0cdc286",
+            "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+            "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+            "observed_at": "2027-01-01T20:26:31.794Z"
+          }
         },
         {
           "id": "independent-review",
@@ -4893,19 +4925,21 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.034Z",
-      "updated_at": "2026-12-12T07:28:17.034Z",
+      "updated_at": "2027-01-01T20:33:38.963Z",
       "base_manifest": {
-        ".env.example": "dfe888e682c7e7b60021a8e632fbee2abdf093eba281d02566cda83c7c6446b2",
+        ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
+        ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
         ".gitignore": "87112c7cdb1cab7caff41cf08f570f4f6ceb05bb08f8007a0edc30999c98b23d",
         ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
         "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
         "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "Dockerfile": "0666505f978712abb393d08ffa5d32fb20bf9861cbb3534fc7fd3edca3080870",
         "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
         "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
         "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
@@ -4944,7 +4978,7 @@
         "app/state.py": "7ef7f6e594eec1c5597e715bbddb17980e9e3764bae175445cea8324b115c368",
         "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
         "app/worker.py": "5eaa04657a4fa7f1089baf214e831c9b81f231b58d33479c637107c14743dc26",
-        "docker-compose.yml": "3fe0652492e7bbe05bf1e46d49d356f5903f11a8428878425a6e7a343dc5859f",
+        "docker-compose.yml": "460cbb416b0cfd001f051f94b005ec4de2deb1553c1f432a8b09d00ff6d88a99",
         "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
         "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
         "docs/spikes/codeatlas-plan-tasks.sh": "d2007ab23a48d90d8aa817c71328fcbb306ac54ea8a17d18fab600b3b047bfe8",
@@ -4957,9 +4991,9 @@
         "postman/ai-pr-review-agent.postman_collection.json": "43bb7eb15aa9285409d5646e201a2bc1a5a539c3da1ba877016a7b6fa86ca600",
         "pyproject.toml": "d2d8353fd82e9e81c5f6de6bd0691718072ce58a3ac0f99d73704d84b11e7518",
         "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
-        "scripts/start.sh": "f871701a19505ef3b744e05807cf62e7a78ca9a40c1a78ab5b159b6c39e983e9",
+        "scripts/start.sh": "814f367c10c268b97908835f0af6230325d1afbc126007ba0e6d68779e98a895",
         "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
-        "tests/fake_openai.py": "e1008e4f9faa7173293557b757efbbbe2e66399ec1d41678865252d405cf8b26",
+        "tests/fake_openai.py": "b235f0ff2a55ab3c9ca051d1b3a879fe35cae4a14628a8fb6a6deff340febefd",
         "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
         "tests/fixtures/findings_sample.json": "02abbc91287942b82905a878d3294572074c191355ebbdad186f3cea553c4786",
         "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Archive.java": "bad38b2041e1c4f783275216561808c0de2da0289bf15d484c37b0bdf2047a06",
@@ -4987,8 +5021,10 @@
         "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
         "tests/test_checkpoint.py": "2fd10d23888650946630383f490a0e8b2301610910aef672c91354f5727c1644",
         "tests/test_codegraph.py": "d40e3f629891cfe13437c21fae6c743caca99538e0ef44cce0c90946d8e58466",
+        "tests/test_compose.py": "1aa3b2629a01b23e815c3554a85b2a6b38d0208e35264286ff5fe6edf5b76a03",
         "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
         "tests/test_context.py": "2c89aed013a98bc7f6ac0ee1f41f79ebe21e8183656482e8f78ab872c3791a41",
+        "tests/test_e2e.py": "3380cc4543bf434f7cfa7bd589b0cd56ebe6e75222bd60b71affffe465f7e12d",
         "tests/test_events.py": "b42199598fd1b73601ae821ca0a94369071490776da8fad94978429cf190d967",
         "tests/test_gitlab.py": "326b913f4822072f98ba094bf3a297c1ee6d6821a7a3359efc577848be52fc53",
         "tests/test_graph.py": "247463078d3d29d8a121e5e9335ebedb7516cb318e4c29835fe0f4c31f8fd6cb",
@@ -7040,6 +7076,42 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "2afc4be9-87df-4b80-aeb5-6a64f4811109",
+      "at": "2027-01-01T20:19:29.005Z",
+      "action": "approve",
+      "task": "T-26",
+      "human": "dimo.drangov",
+      "reason": "Human reviewed and merged PR #41 and ran the end-to-end flow manually in an earlier session (2027-01-01); e2e gate passed on merged main",
+      "revision": null
+    },
+    {
+      "id": "f6b43e11-9881-4c21-8700-6473d0785c45",
+      "at": "2027-01-01T20:22:27.226Z",
+      "action": "requeue",
+      "task": "T-27",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "dc8b24fb-4d30-4a93-a7c0-d0bccba7cdb7",
+      "at": "2027-01-01T20:22:29.873Z",
+      "action": "resume",
+      "task": "T-26",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "46bddc6b-a668-41ca-adf7-8d6ef632778e",
+      "at": "2027-01-01T20:24:11.917Z",
+      "action": "approve",
+      "task": "T-26",
+      "human": "dimo.drangov",
+      "reason": "Human reviewed and merged PR #41 and ran the end-to-end flow manually in an earlier session (2027-01-01); e2e gate passed on merged main",
+      "revision": null
     }
   ],
   "attempts": [
@@ -8650,6 +8722,78 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T20:11:40.096Z"
+    },
+    {
+      "id": "49623c02-4a53-4609-a2fe-f66460b5e47e",
+      "task": "T-26",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 52597,
+      "child_pid": 53554,
+      "started_at": "2027-01-01T20:17:51.930Z",
+      "status": "passed",
+      "before_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
+      "config_hash": "c5d414f2b17d24b229f1d498b9cc821f5128e42735c33da015b35334fed4afc1",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T20:19:26.595Z"
+    },
+    {
+      "id": "1cd736cd-7661-4618-a93c-6ff9bc82a8dc",
+      "task": "T-26",
+      "kind": "gate",
+      "command": "docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 74688,
+      "child_pid": 75655,
+      "started_at": "2027-01-01T20:22:32.412Z",
+      "status": "passed",
+      "before_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae",
+      "config_hash": "95ec35ddd928b15966ce468f4aae6f6888b20ebb7a0716e304357c0bf65502d8",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T20:24:09.081Z"
+    },
+    {
+      "id": "68130c83-bea2-453c-b9bb-6cac43ef80b3",
+      "task": "T-27",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_evaluate.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 82324,
+      "child_pid": 83195,
+      "started_at": "2027-01-01T20:26:26.926Z",
+      "status": "passed",
+      "before_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+      "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T20:26:31.794Z"
     }
   ],
   "authorizations": [],
@@ -8657,14 +8801,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T20:12:05.899Z",
+    "at": "2027-01-01T20:33:41.363Z",
     "revision": {
-      "commit": "d3bfea46ccec85b0cea16cd0fd48a69641732fe2",
+      "commit": "a3fa86fbe6cec57e90ed9136be8995427a7e2ece",
       "dirty": true,
-      "source_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae"
+      "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4"
     },
-    "active_task": "T-26",
-    "next_action": "Human reviews the diff and the gate proof (independent review); manual checks: suite green with network off and no OPENAI_API_KEY; tests/fake_openai.py + CHAT_BASE_URL shows every request; then commit, PR."
+    "active_task": "T-27",
+    "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27."
   },
   "legacy": null
 }

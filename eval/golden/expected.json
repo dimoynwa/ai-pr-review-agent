@@ -1,0 +1,7 @@
+{
+  "security-sql-injection.diff": {"agent": "security", "file_path": "src/main/java/com/acme/orders/OrderRepository.java", "line_start": 21, "line_end": 22},
+  "security-hardcoded-secret.diff": {"agent": "security", "file_path": "src/main/java/com/acme/payments/PaymentClient.java", "line_start": 15, "line_end": 19},
+  "quality-off-by-one.diff": {"agent": "quality", "file_path": "src/main/java/com/acme/orders/OrderService.java", "line_start": 46, "line_end": 47},
+  "tests-missing-test.diff": {"agent": "tests", "file_path": "src/main/java/com/acme/orders/ShippingFeeCalculator.java", "line_start": 21, "line_end": 32},
+  "docs-outdated-doc.diff": {"agent": "docs", "file_path": "src/main/java/com/acme/orders/LoyaltyPoints.java", "line_start": 10, "line_end": 11}
+}

@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2027-01-01T19:56:58.417Z
+- plan approval: dimo.drangov at 2027-01-01T20:22:16.814Z
 
 ## Tasks
 
@@ -210,19 +210,19 @@
 
 ### T-26 — [M8] offline end-to-end: signed webhook -> worker -> review (graphs built from fixture archives served by the fake GitLab client with the locked Grode, no network) -> approve -> publish with fakes; two deliveries with same key -> one review, at most one publication; a review via the chat base_url to the fake OpenAI-compatible server; full suite passes with no network and no API keys. MANUAL CHECK: network off; env -u OPENAI_API_KEY uv run pytest -q => the whole suite is green | uv run python tests/fake_openai.py; point the chat base_url at it and run app.graph => the fake server log shows every request
 
-- state/risk: active / medium
+- state/risk: done / medium
 - requirements: AC-3, AC-16, AC-25, NFR-8, NFR-2
-- scope: tests/test_e2e.py
-- gates: e2e: docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q, independent-review: pending
-- next: Human reviews the diff and the gate proof (independent review); manual checks: suite green with network off and no OPENAI_API_KEY; tests/fake_openai.py + CHAT_BASE_URL shows every request; then commit, PR.
+- scope: tests/test_e2e.py, tests/fake_openai.py
+- gates: e2e: docker compose up -d --wait db redis && env -u OPENAI_API_KEY uv run pytest -q, independent-review: pass
+- next: Human re-approves the plan (T-26 scope += tests/fake_openai.py, DECISION-288866b4); then rerun gate e2e, re-record the review (PR #41 merged, e2e run manually), complete T-26, PR.
 
 ### T-27 — [M8] eval command over the 5 golden diffs created by the specialist tasks: reports detection by agent type, file and overlapping lines; scoring tested offline; the real-LLM run (AC-15, >= 4/5) is manual and recorded as proof. MANUAL CHECK: uv run python -m app.evaluate => a 5-row table (diff, expected agent, detected yes/no, file:lines) and a summary such as '4/5'
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-26, AC-15
 - scope: app/evaluate.py, eval/golden/expected.json, tests/test_evaluate.py
 - gates: eval: uv run pytest tests/test_evaluate.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27.
 
 ### T-28 — [M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev, open http://localhost:3000 => login with a GitLab token; DevTools shows an httpOnly cookie and empty localStorage | queue -> review -> approve 2 of 3 findings => exactly 2 comments appear on the GitLab MR | reject without a reason => the button is disabled | log in as a Developer and approve => a visible 403 error
 
