@@ -1,0 +1,30 @@
+{
+  "task": "T-27",
+  "gate": "eval",
+  "kind": "command",
+  "attempt": "f61bf9eb-ab1e-4fcc-aa73-0a363fd3070b",
+  "command": "uv run pytest tests/test_evaluate.py -q",
+  "started_at": "2027-01-01T20:50:28.728Z",
+  "observed_at": "2027-01-01T20:50:38.319Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": ".........                                                                [100%]\n9 passed in 2.01s\n",
+  "stderr": "",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "9ebe6018b24d60758c258b60280f42a6c1e09d6e",
+    "dirty": true
+  },
+  "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+  "before_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+  "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "49fea45edd421d19fc0c67dba674a5680819d55cc417d51aee37f12765ed4d6b"
+}
