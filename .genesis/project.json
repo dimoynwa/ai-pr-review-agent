@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-01T20:33:41.453Z"
+    "updated_at": "2027-01-01T20:50:55.174Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "build",
-    "status": "active",
-    "active_task": "T-27",
+    "phase": "verify",
+    "status": "ready",
+    "active_task": null,
     "blocker": null,
-    "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27."
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-28."
   },
   "commands": {},
   "workflow": {
@@ -4873,7 +4873,7 @@
     {
       "id": "T-27",
       "outcome": "[M8] eval command over the 5 golden diffs created by the specialist tasks: reports detection by agent type, file and overlapping lines; scoring tested offline; the real-LLM run (AC-15, >= 4/5) is manual and recorded as proof. MANUAL CHECK: uv run python -m app.evaluate => a 5-row table (diff, expected agent, detected yes/no, file:lines) and a summary such as '4/5'",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -4909,11 +4909,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T-27-eval-68130c83-bea2-453c-b9bb-6cac43ef80b3.json",
-            "hash": "9b30a40fb94800d8bf36f65b4b6d6f20bbb954b597306fc6141c2e88c0cdc286",
+            "path": ".genesis/evidence/T-27-eval-f61bf9eb-ab1e-4fcc-aa73-0a363fd3070b.json",
+            "hash": "49fea45edd421d19fc0c67dba674a5680819d55cc417d51aee37f12765ed4d6b",
             "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
             "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
-            "observed_at": "2027-01-01T20:26:31.794Z"
+            "observed_at": "2027-01-01T20:50:38.319Z"
           }
         },
         {
@@ -4921,8 +4921,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-27-independent-review-bbb06357-07e1-4253-af0b-0ed2f9789e62.json",
+            "hash": "ac755ad5454e6b1437b74c22ee828e41f907aa4d679324ef09c344c56518ffbd",
+            "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+            "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+            "observed_at": "2027-01-01T20:50:41.352Z"
+          }
         }
       ],
       "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27.",
@@ -4931,7 +4937,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.034Z",
-      "updated_at": "2027-01-01T20:33:38.963Z",
+      "updated_at": "2027-01-01T20:50:44.972Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -7112,6 +7118,15 @@
       "human": "dimo.drangov",
       "reason": "Human reviewed and merged PR #41 and ran the end-to-end flow manually in an earlier session (2027-01-01); e2e gate passed on merged main",
       "revision": null
+    },
+    {
+      "id": "bbb06357-07e1-4253-af0b-0ed2f9789e62",
+      "at": "2027-01-01T20:50:41.352Z",
+      "action": "approve",
+      "task": "T-27",
+      "human": "dimo.drangov",
+      "reason": "Human reviewed and merged PR #42 (app.evaluate, expected.json, offline scoring tests; AC-15 real run 5/5 with local Qwen3.6) and asked on 2027-01-01 to close T-27; eval gate passed on merged main",
+      "revision": null
     }
   ],
   "attempts": [
@@ -8794,6 +8809,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T20:26:31.794Z"
+    },
+    {
+      "id": "f61bf9eb-ab1e-4fcc-aa73-0a363fd3070b",
+      "task": "T-27",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_evaluate.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 10071,
+      "child_pid": 11514,
+      "started_at": "2027-01-01T20:50:28.728Z",
+      "status": "passed",
+      "before_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+      "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T20:50:38.319Z"
     }
   ],
   "authorizations": [],
@@ -8801,14 +8840,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T20:33:41.363Z",
+    "at": "2027-01-01T20:50:55.060Z",
     "revision": {
-      "commit": "a3fa86fbe6cec57e90ed9136be8995427a7e2ece",
+      "commit": "9ebe6018b24d60758c258b60280f42a6c1e09d6e",
       "dirty": true,
       "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4"
     },
-    "active_task": "T-27",
-    "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27."
+    "active_task": null,
+    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-28."
   },
   "legacy": null
 }

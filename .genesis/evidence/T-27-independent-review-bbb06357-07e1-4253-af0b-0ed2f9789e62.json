@@ -1,0 +1,13 @@
+{
+  "task": "T-27",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "bbb06357-07e1-4253-af0b-0ed2f9789e62",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed and merged PR #42 (app.evaluate, expected.json, offline scoring tests; AC-15 real run 5/5 with local Qwen3.6) and asked on 2027-01-01 to close T-27; eval gate passed on merged main",
+  "observed_at": "2027-01-01T20:50:41.352Z",
+  "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+  "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+  "reviewed_proofs": "3deedc48f92c2373ea4d7af6419909995b93b655ddf92709d9c5645a3c544680",
+  "hash": "ac755ad5454e6b1437b74c22ee828e41f907aa4d679324ef09c344c56518ffbd"
+}
