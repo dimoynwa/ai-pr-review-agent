@@ -9,6 +9,8 @@ Functions:
   on the review id lets one job run it, and a killed worker's lock goes with
   its connection, so a restarted worker resumes the review. A shutdown cancels
   the graph once and gives it a few seconds to record the calls it cut short.
+- ``publish(review_id)``, enqueued by approval (the API) or by ``review`` when
+  ``AUTO_PUBLISH`` approved the review itself: app.publish posts it on the MR.
 - ``sweep_stuck``, every minute: a review ``running`` for more than 15 minutes
   is marked ``failed`` (NFR-6).
 - ``cleanup``, daily at 03:00 UTC: reviews older than 7 days go with their
@@ -46,6 +48,7 @@ from app.db import prepare_database
 from app.gitlab import GitLab
 from app.graph import review_graph, run_review
 from app.models import Models
+from app.publish import publish_review
 from app.reviews import create_review
 
 log = logging.getLogger(__name__)
@@ -64,7 +67,7 @@ async def startup(ctx: dict[str, Any]) -> None:
     pool = await stack.enter_async_context(asyncpg.create_pool(url, min_size=1, max_size=10))
     saver = await stack.enter_async_context(checkpointer(url))
     gitlab = await stack.enter_async_context(GitLab(settings, pool))
-    ctx |= {"settings": settings, "stack": stack, "pool": pool, "saver": saver,
+    ctx |= {"settings": settings, "stack": stack, "pool": pool, "saver": saver, "gitlab": gitlab,
             "graph": review_graph(saver, pool, gitlab, Models(settings, pool), settings)}
 
 
@@ -111,7 +114,14 @@ async def review(ctx: dict[str, Any], project_id: int, project_path: str, mr_iid
         state = await _cancel_once(run_review(ctx["graph"], pool, review_id, project_id, mr_iid))
     finally:
         await conn.close()  # releases the lock
+    if state.get("status") == "approved":  # AUTO_PUBLISH (FR-14)
+        await ctx["redis"].enqueue_job("publish", review_id=review_id)
     return state.get("status") or "unknown"
+
+
+async def publish(ctx: dict[str, Any], review_id: int) -> str:
+    """Publish an approved review on its MR (FR-16, FR-32); returns its state afterwards."""
+    return await publish_review(ctx["pool"], ctx["gitlab"], ctx["settings"], review_id)
 
 
 async def sweep_stuck(ctx: dict[str, Any]) -> int:
@@ -148,7 +158,7 @@ def _redis_settings() -> RedisSettings:
 
 
 class WorkerSettings:
-    functions = [review]
+    functions = [review, publish]
     cron_jobs = [cron(sweep_stuck, second=0),  # every minute
                  cron(cleanup, hour=3, minute=0)]
     on_startup = startup

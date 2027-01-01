@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-24 — [M7] ARQ publish job without LLM calls + POST /reviews/{id}/publish (Maintainer+, only publish_failed): inline discussions on changed lines via diff_refs, unchanged-line findings in summary, one summary note (note id stored; 'Changes requested' on HIGH/CRITICAL), fingerprint skip of posted findings, retries then publish_failed with error event, superseded if MR closed or newer head; never approves or merges. MANUAL CHECK: worker running; approve a review through the API => inline comments on the correct lines and a summary starting 'Changes requested' (HIGH/CRITICAL) on the GitLab MR; state published | approve with an invalid PAT => publish_failed; the error is visible in /reviews/{id}/events | fix the PAT, then POST /reviews/{id}/publish => published, no duplicate comments, exactly one summary
+- active task: T-25 — [M8] Dockerfile and compose api + worker services; the image installs dependencies with uv sync --locked, so Grode comes at the commit locked in uv.lock; if the Grode repository is private it is read with a token passed as a BuildKit build secret (never stored in an image layer; .env.example documents the variable name); schema re-applied on every start; stack healthy and survives restart. MANUAL CHECK: docker compose up -d --build && docker compose ps => all services healthy | docker compose exec worker uv run python -m app.codegraph version => the Grode commit locked in uv.lock | curl localhost:8000/health; docker compose restart api worker => healthy again after the restart | real MR with the whole stack running in compose => the review reaches pending_approval with graph context
 - blocker: none
 - next action: Run the task pre-flight.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: publish:pending, independent-review:pending
+- gates: compose:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: e04e4f889bf4177d2b461103dc4c571912ab5cc39a488cb9443eb3e2cc997040. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-03d52246: Decision API: atomic state moves, hitl.decision events, retry from scratch
-- DECISION-ed007992: T-23 extended: close and refresh endpoints, closed state
+Context fingerprint: 66ebebb333ee89d9aedf9e105950861d7d38c9e9fa0f74819ad6a6ee628ef761. Use --since only after receiving that full packet; kickoff is not the packet.
+- KNOWLEDGE-d69288cb: Local host setup for compose-backed gates
 - DECISION-1f1dad99: Grode library replaces codeatlas for the code graph
+- DECISION-03d52246: Decision API: atomic state moves, hitl.decision events, retry from scratch
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

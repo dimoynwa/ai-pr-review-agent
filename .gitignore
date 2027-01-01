@@ -39,3 +39,6 @@ next-env.d.ts
 # Tool-local settings
 .claude/settings.local.json
 graphify-out/
+
+# Local worker log (scripts/start.sh)
+.worker.log

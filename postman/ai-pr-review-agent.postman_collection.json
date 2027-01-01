@@ -842,7 +842,7 @@
     },
     {
       "name": "Decisions",
-      "description": "FR-5, FR-13, FR-15, FR-24. Approve, reject, close and retry need Maintainer or higher on the review's project, otherwise 403; refresh needs Reporter. `review_id` must be a `pending_approval` review for approve/reject, `failed` or `budget_exceeded` for retry, and also `publish_failed` for close; any other state gives 409.",
+      "description": "FR-5, FR-13, FR-15, FR-24. Approve, reject, close and retry need Maintainer or higher on the review's project, otherwise 403; refresh needs Reporter. `review_id` must be a `pending_approval` review for approve/reject, `failed` or `budget_exceeded` for retry, also `publish_failed` for close, and only `publish_failed` for publish again; any other state gives 409. With PUBLISH_ENABLED=false approve and publish again give 409; close still works.",
       "item": [
         {
           "name": "Approve - subset of findings",
@@ -1117,6 +1117,47 @@
                 "reviews",
                 "{{review_id}}",
                 "refresh"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{GITLAB_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Publish again - publish_failed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('approved', () => pm.expect(pm.response.json().state).to.eql('approved'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Maintainer+. Enqueues the publish job again for a `publish_failed` review: 200, state `approved`; findings already on the MR and the summary are not posted twice. 409 in any other state, or when PUBLISH_ENABLED=false.",
+            "url": {
+              "raw": "{{base_url}}/reviews/{{review_id}}/publish",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}",
+                "publish"
               ]
             },
             "auth": {

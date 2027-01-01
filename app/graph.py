@@ -136,7 +136,7 @@ def hitl_state(partial: bool, kept: list[dict[str, Any]], overall_confidence: fl
     partial, has no CRITICAL finding and is confident enough; else ``pending_approval``."""
     clean = (not partial and all(f["severity"] != "CRITICAL" for f in kept)
              and overall_confidence >= settings.hitl_confidence_threshold)
-    return "approved" if settings.auto_publish and clean else "pending_approval"
+    return "approved" if settings.auto_publish and settings.publish_enabled and clean else "pending_approval"
 
 
 async def stop_review(pool: asyncpg.Pool, gitlab: GitLab, state: ReviewState, status: StopState,
@@ -145,7 +145,8 @@ async def stop_review(pool: asyncpg.Pool, gitlab: GitLab, state: ReviewState, st
     body = STATUS_NOTES[status].format(lines=changed_lines(state.get("diff", "")),
                                        limit=settings.max_diff_lines)
     # ponytail: a crash between the post and the state update posts the note again on retry.
-    await gitlab.create_note(state["project_id"], state["mr_iid"], body, review_id=state["review_id"])
+    if settings.publish_enabled:  # FR-38: otherwise the state alone records why
+        await gitlab.create_note(state["project_id"], state["mr_iid"], body, review_id=state["review_id"])
     await pool.execute("UPDATE reviews SET state = $2, updated_at = now()"
                        " WHERE id = $1 AND state = 'running'", state["review_id"], status)
 
@@ -233,7 +234,7 @@ def review_graph(saver: BaseCheckpointSaver, pool: asyncpg.Pool, gitlab: GitLab,
 
     async def hitl_gate(state: ReviewState) -> dict[str, Any]:
         status = hitl_state(state["partial"], state["kept_findings"], state["overall_confidence"], settings)
-        # The publish job (T-24) picks up an approved review. Only a running review gets a
+        # The worker enqueues the publish job for an approved review. Only a running review gets a
         # final state: one superseded meanwhile keeps it.
         await pool.execute(
             "UPDATE reviews SET state = CASE WHEN state = 'running' THEN $5 ELSE state END,"

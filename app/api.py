@@ -34,6 +34,7 @@ review is in the wrong state)::
          -d '{"reason": "false positives"}' localhost:8000/reviews/2/reject
     curl -X POST -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/3/retry  # failed/budget_exceeded
     curl -X POST -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/4/close  # posts nothing
+    curl -X POST -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/6/publish  # publish_failed only
     curl -X POST -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/5/refresh  # Reporter is enough
 """
 
@@ -303,6 +304,10 @@ def create_app(settings: Settings | None = None, queue: Queue | None = None,
                                review_id=row["id"], agent="api", outcome=f"{decision} by {user.username}",
                                detail={"reason": reason, "finding_ids": finding_ids})
 
+    def require_publishing(request: Request) -> None:
+        if not request.app.state.settings.publish_enabled:
+            raise HTTPException(409, "publishing is disabled (PUBLISH_ENABLED=false); close the review instead")
+
     async def supersede_if_stale(request: Request, row: asyncpg.Record) -> str | None:
         """Why the review's MR no longer needs it (merged, closed, deleted or a newer
         head), after marking the review ``superseded``; ``None`` if it still does (FR-13)."""
@@ -330,6 +335,7 @@ def create_app(settings: Settings | None = None, queue: Queue | None = None,
         its publish job without waiting for GitLab (FR-15, FR-32, AC-8)."""
         state = request.app.state
         row = await maintained_review(request, user, review_id)
+        require_publishing(request)
         if row["state"] != "pending_approval":
             raise wrong_state(row, "pending_approval")
         ids = sorted(set(body.finding_ids)) if body and body.finding_ids else None
@@ -362,6 +368,28 @@ def create_app(settings: Settings | None = None, queue: Queue | None = None,
             raise wrong_state(row, "pending_approval")
         await decide(request, user, row, "reject", "rejected", reason=body.reason)
         return {"id": review_id, "state": "rejected"}
+
+    @app.post("/reviews/{review_id}/publish")
+    async def publish_again(request: Request, user: Auth, review_id: int) -> dict[str, Any]:
+        """Enqueue the publish job again for a ``publish_failed`` review; findings
+        already on the MR are not posted twice (FR-32, AC-32)."""
+        state = request.app.state
+        row = await maintained_review(request, user, review_id)
+        require_publishing(request)
+        if await state.pool.fetchval(
+                "UPDATE reviews SET state = 'approved', updated_at = now()"
+                " WHERE id = $1 AND state = 'publish_failed' RETURNING id", review_id) is None:
+            raise wrong_state(row, "publish_failed")
+        try:
+            await state.queue.enqueue_job("publish", review_id=review_id)
+        except Exception as exc:
+            log.exception("publish job of review %s could not be enqueued", review_id)
+            await state.pool.execute("UPDATE reviews SET state = 'publish_failed', updated_at = now()"
+                                     " WHERE id = $1 AND state = 'approved'", review_id)
+            raise HTTPException(503, "queue unavailable") from exc
+        await record_event(state.pool, project=row["project_path"], type="hitl.decision", review_id=review_id,
+                           agent="api", outcome=f"publish again by {user.username}")
+        return {"id": review_id, "state": "approved"}
 
     @app.post("/reviews/{review_id}/close")
     async def close(request: Request, user: Auth, review_id: int,

@@ -67,12 +67,16 @@ class Settings(BaseSettings):
     embedding_request_dimensions: bool = True
     # JSON: {"provider:model": [usd_per_1m_input, usd_per_1m_output]}; 0 is valid.
     model_prices: dict[str, tuple[float, float]] = DEFAULT_MODEL_PRICES
+    # One specialist attempt (FR-11); long answers on a big context take minutes.
+    llm_timeout_seconds: float = Field(300, gt=0)
 
     # Review behaviour (FR-8, FR-12, FR-14, FR-17, FR-22)
     max_diff_lines: int = Field(2000, gt=0)
     min_finding_confidence: float = Field(0.5, ge=0, le=1)
     hitl_confidence_threshold: float = Field(0.7, ge=0, le=1)
     auto_publish: bool = False
+    # False: the bot writes nothing on MRs (FR-38): no findings, summaries or status notes.
+    publish_enabled: bool = True
     daily_budget_usd: float = Field(10.0, ge=0)
     retrieval_top_k: int = Field(8, gt=0)
 
@@ -81,7 +85,7 @@ class Settings(BaseSettings):
     archive_max_bytes: int = Field(200 * 1024 * 1024, gt=0)
 
     # Review context (FR-17, FR-34)
-    max_context_tokens: int = Field(8000, gt=0)
+    max_context_tokens: int = Field(32000, gt=0)
     context_max_callers: int = Field(5, ge=0)
     context_file_max_bytes: int = Field(20000, ge=0)
 

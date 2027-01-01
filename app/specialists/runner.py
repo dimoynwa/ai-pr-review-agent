@@ -9,7 +9,7 @@ context and returns validated :class:`~app.findings.Finding` objects:
   validated against the Finding schema, and anything invalid (no tool call, a
   category outside the list, a missing field) is a ``validation`` failure,
   never retried;
-- each attempt has a timeout (120 s); a timeout or a provider error is retried
+- each attempt has a timeout (``LLM_TIMEOUT_SECONDS``, default 300 s); a timeout or a provider error is retried
   up to 3 times with exponential backoff, then fails;
 - the call goes through :class:`~app.models.Models`, which masks secrets,
   checks the budget and records ``llm.call`` with the prompt version.
@@ -50,7 +50,6 @@ from app.findings import AgentType, Finding, Findings
 from app.models import Models
 from app.review_context import ReviewContext
 
-TIMEOUT_SECONDS = 120
 RETRIES = 3
 
 # Appended to every specialist prompt, so the rules cannot be left out.
@@ -104,7 +103,7 @@ async def run_specialist(
     *,
     project: str,
     review_id: int | None = None,
-    timeout: float = TIMEOUT_SECONDS,
+    timeout: float | None = None,  # None: LLM_TIMEOUT_SECONDS
     retries: int = RETRIES,
     backoff: float = 1.0,
 ) -> list[Finding]:
@@ -117,7 +116,7 @@ async def run_specialist(
             reply = await asyncio.wait_for(
                 bound.chat(sent, project=project, review_id=review_id, agent=agent,
                            detail={"prompt_version": prompt_version}),
-                timeout,
+                timeout or models.settings.llm_timeout_seconds,
             )
             break
         except BudgetExceeded:
