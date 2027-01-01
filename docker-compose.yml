@@ -1,5 +1,11 @@
-# Local stack (FR-25). `docker compose up -d db redis` is enough for development
-# and for the database-backed tests; later tasks add the api, worker and dashboard.
+# Local stack (FR-25). `./scripts/start.sh` builds the image and starts all of it
+# (`docker compose up -d --build --wait`); `docker compose up -d db redis` is
+# enough for local development (scripts/run-api.sh) and the database-backed
+# tests. The dashboard (FR-30) comes with its own task.
+#
+# api and worker run the same image (Dockerfile) and read .env, except that
+# DATABASE_URL and REDIS_URL point at the db and redis services. The API is on
+# host port API_PORT (default 8000): stop scripts/run-api.sh first if it uses it.
 #
 # Host ports default to 55432/56379 so they do not clash with another local
 # Postgres/Redis. Override with DB_PORT / REDIS_PORT (shell or .env) and point
@@ -35,6 +41,46 @@ services:
       interval: 2s
       timeout: 5s
       retries: 30
+
+  api:
+    build: .
+    image: ai-pr-review-agent
+    env_file: .env
+    environment: &in-compose
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/ai_pr_review
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on: &stores
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  worker:
+    build: .
+    image: ai-pr-review-agent
+    command: ["arq", "app.worker.WorkerSettings"]
+    env_file: .env
+    environment: *in-compose
+    depends_on: *stores
+    restart: unless-stopped
+    # Grode indexes run in spawned processes; give them room to finish on stop.
+    stop_grace_period: 30s
+    healthcheck:
+      # arq writes a health key to Redis once it polls; --check reads it.
+      test: ["CMD", "arq", "app.worker.WorkerSettings", "--check"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
 
 volumes:
   db-data:
