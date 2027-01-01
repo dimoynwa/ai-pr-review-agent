@@ -4,11 +4,11 @@
 
 - objective: Building an AI PR review automation agent
 - phase/status: build/active
-- active task: T-22 — [M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403
+- active task: T-23 — [M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{"finding_ids":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval
 - blocker: none
 - next action: Run the task pre-flight.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: api-read:pass, independent-review:pending
+- gates: api-decisions:pending, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,9 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: c759b0d730c8029c89de1f42cc80bf7b70616e99b2246982563f9f471b3efba5. Use --since only after receiving that full packet; kickoff is not the packet.
-- DECISION-f9ada833: API read checks use the bot client's members/all; token checks are gitlab.call events
-- KNOWLEDGE-95868be4: Docker compose plugin on this host
+Context fingerprint: cd86994fcc90fb5c39363700a9aa21ed2251af5d6759cf9a2db3629283d4008e. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-68affb21: Plan edits for the dormant embedding stack
+- DECISION-3d2b9c06: Every task ends with a manual check
+- DECISION-1cac3ce8: Timed-out LLM attempts are recorded as error: cancelled
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

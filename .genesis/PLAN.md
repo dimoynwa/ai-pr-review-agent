@@ -178,15 +178,15 @@
 
 ### T-22 — [M7] REST read API on app/api.py: Bearer GitLab token validated via /api/v4/user (never logged/stored), Reporter+ read checks, GET /reviews (pending + filtered history, readable projects only), GET /reviews/{id} with findings and total cost, GET /reviews/{id}/events in time order, GET /costs; same startup checks as the worker. MANUAL CHECK: http://localhost:8000/docs => Swagger UI with all read endpoints | curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews?state=pending_approval => JSON list of reviews | /reviews/{id}, /reviews/{id}/events, /costs => details with cost, events in time order, spend | no token, or a token without access => 401 / 403
 
-- state/risk: active / high
+- state/risk: done / high
 - requirements: FR-15, FR-21, FR-24, FR-31, NFR-3, AC-13, AC-19, AC-22
 - scope: app/api.py, app/auth.py, tests/test_api_read.py, postman/ai-pr-review-agent.postman_collection.json, scripts/start.sh
-- gates: api-read: docker compose up -d --wait db redis && uv run pytest tests/test_api_read.py -q, independent-review: pending
+- gates: api-read: docker compose up -d --wait db redis && uv run pytest tests/test_api_read.py -q, independent-review: pass
 - next: Run the task pre-flight.
 
 ### T-23 — [M7] decision endpoints (Maintainer+): approve as-is or with finding subset, reject with reason, retry failed/budget_exceeded; 409 on wrong state, 409 + superseded if MR closed, 403 for Developer; insert-only decisions with username/timestamp/reason; approve sets approved and enqueues the 'publish' ARQ job without waiting. MANUAL CHECK: curl -X POST .../reviews/{id}/approve -d '{"finding_ids":[...]}' with a Maintainer token => 200, state approved, hitl_decisions row with username, publish job in Redis | same request again => 409 | reject with a reason => rejected, reason stored | Developer token => 403 | retry a failed review => the review runs again and reaches pending_approval
 
-- state/risk: queued / high
+- state/risk: active / high
 - requirements: FR-5, FR-15, FR-24, AC-8, AC-21
 - scope: app/api.py, tests/test_api_decisions.py
 - gates: api-decisions: docker compose up -d --wait db redis && uv run pytest tests/test_api_decisions.py -q, independent-review: pending

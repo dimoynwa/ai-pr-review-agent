@@ -1,0 +1,13 @@
+{
+  "task": "T-22",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "8800228d-6027-4e46-a2fb-aadf95550a88",
+  "human": "dimo.drangov",
+  "reason": "Human reviewed PR #35 (read API, auth, tests, Postman Read API folder, scripts/start.sh) and the gate proof, and approved it",
+  "observed_at": "2027-01-01T09:07:23.785Z",
+  "source_hash": "9fff9a71fca84d8d5ac92cd771bec195d45354be4a36d3677b7c4ff6e2b3e870",
+  "config_hash": "afc125c672e886e741f869fc3e16a86e88422b40bbb3cdb697a6e846d3309b08",
+  "reviewed_proofs": "2975d882ca47b89df92ba2299a01ed6917e1f27b82efbd0f951b33485c4406ce",
+  "hash": "09024e912b72323664c60a91c4701796466b2f47bafcc2e27762750c44828003"
+}
