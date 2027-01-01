@@ -222,7 +222,7 @@
 - requirements: FR-26, AC-15
 - scope: app/evaluate.py, eval/golden/expected.json, tests/test_evaluate.py
 - gates: eval: uv run pytest tests/test_evaluate.py -q, independent-review: pending
-- next: Run the task pre-flight.
+- next: Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27.
 
 ### T-28 — [M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev, open http://localhost:3000 => login with a GitLab token; DevTools shows an httpOnly cookie and empty localStorage | queue -> review -> approve 2 of 3 findings => exactly 2 comments appear on the GitLab MR | reject without a reason => the button is disabled | log in as a Developer and approve => a visible 403 error
 

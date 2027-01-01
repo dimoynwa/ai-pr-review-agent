@@ -6,9 +6,9 @@
 - phase/status: build/active
 - active task: T-27 — [M8] eval command over the 5 golden diffs created by the specialist tasks: reports detection by agent type, file and overlapping lines; scoring tested offline; the real-LLM run (AC-15, >= 4/5) is manual and recorded as proof. MANUAL CHECK: uv run python -m app.evaluate => a 5-row table (diff, expected agent, detected yes/no, file:lines) and a summary such as '4/5'
 - blocker: none
-- next action: Run the task pre-flight.
+- next action: Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
-- gates: eval:pending, independent-review:pending
+- gates: eval:pass, independent-review:pending
 - recent failures: none
 
 ## Resume
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: f433e55f68d10d3f9b475a9aab184d5fc6f04f6771263e13a7f11c63f4285846. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 75938fa34d16bc5610cfc3030ff235edeb6221ae7e6f808474219b31f08dad01. Use --since only after receiving that full packet; kickoff is not the packet.
+- DECISION-a8aa2e73: T-27: eval runs the specialists and aggregate, not the full graph
 - DECISION-3d2b9c06: Every task ends with a manual check
-- KNOWLEDGE-1548182e: LLM calls cancelled by a worker shutdown are not recorded (planned T-38)
-- KNOWLEDGE-d64ef4f8: ReviewContext.cap is positional, so the retriever must rank items before capping
+- DECISION-ed007992: T-23 extended: close and refresh endpoints, closed state
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-01T20:24:14.592Z"
+    "updated_at": "2027-01-01T20:33:41.453Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-27",
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27."
   },
   "commands": {},
   "workflow": {
@@ -848,6 +848,16 @@
       "recorded_at": "2027-01-01T20:09:58.374Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-a8aa2e73",
+      "title": "T-27: eval runs the specialists and aggregate, not the full graph",
+      "text": "The golden diffs are standalone (PaymentClient, LoyaltyPoints, ShippingFeeCalculator exist in no fixture repository), so app.evaluate runs the four specialist nodes in parallel and app.aggregate.aggregate on each diff, the graph's steps between build_context and hitl_gate, with diff-only context; no fake GitLab in app code and no review rows stored (only llm.call events). Detected = a kept finding by the expected agent or naming it in agreed_agents, same file, overlapping lines. Exit 1 below 4/5.",
+      "status": "accepted",
+      "source": "T-27 implementation 2027-01-01",
+      "recorded_at": "2027-01-01T20:33:36.687Z",
+      "paths": [],
+      "tags": []
     }
   ],
   "knowledge": [
@@ -986,6 +996,15 @@
       "source": "T-21 manual check 2026-12-31",
       "tags": [],
       "recorded_at": "2026-12-31T18:39:25.590Z",
+      "paths": []
+    },
+    {
+      "id": "KNOWLEDGE-684d0dc7",
+      "title": "AC-15 real-LLM eval run: 5/5 with local Qwen3.6 (vLLM)",
+      "text": "uv run python -m app.evaluate on 2027-01-01, CHAT_MODEL=openai:/models/Qwen3.6 via the local vLLM CHAT_BASE_URL, no OPENAI_API_KEY, diff-only context: 5/5 detected (AC-15 needs >= 4/5), 6m44s. Matches: security-sql-injection OrderRepository.java:20-22; security-hardcoded-secret PaymentClient.java:15-21; quality-off-by-one OrderService.java:43-49; tests-missing-test ShippingFeeCalculator.java:25-29; docs-outdated-doc LoyaltyPoints.java:9-12. The model's ranges are wider than the planted ones; matching is by overlap, as FR-26 says.",
+      "source": "T-27 manual run 2027-01-01",
+      "tags": [],
+      "recorded_at": "2027-01-01T20:33:34.336Z",
       "paths": []
     }
   ],
@@ -4888,8 +4907,14 @@
           "kind": "command",
           "command": "uv run pytest tests/test_evaluate.py -q",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-27-eval-68130c83-bea2-453c-b9bb-6cac43ef80b3.json",
+            "hash": "9b30a40fb94800d8bf36f65b4b6d6f20bbb954b597306fc6141c2e88c0cdc286",
+            "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+            "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+            "observed_at": "2027-01-01T20:26:31.794Z"
+          }
         },
         {
           "id": "independent-review",
@@ -4900,13 +4925,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.034Z",
-      "updated_at": "2026-12-12T07:28:17.034Z",
+      "updated_at": "2027-01-01T20:33:38.963Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -8745,6 +8770,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T20:24:09.081Z"
+    },
+    {
+      "id": "68130c83-bea2-453c-b9bb-6cac43ef80b3",
+      "task": "T-27",
+      "kind": "gate",
+      "command": "uv run pytest tests/test_evaluate.py -q",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 82324,
+      "child_pid": 83195,
+      "started_at": "2027-01-01T20:26:26.926Z",
+      "status": "passed",
+      "before_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4",
+      "config_hash": "a6a47c30af24af4ced6a0e47847fb9c8f041a5d83b447cd8e8d8f9d8d0ec55a6",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-01T20:26:31.794Z"
     }
   ],
   "authorizations": [],
@@ -8752,14 +8801,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T20:20:19.065Z",
+    "at": "2027-01-01T20:33:41.363Z",
     "revision": {
-      "commit": "87d1299b6880efa7f8b717d07a27f022221f286c",
+      "commit": "a3fa86fbe6cec57e90ed9136be8995427a7e2ece",
       "dirty": true,
-      "source_hash": "6c08cbe062341011bf14d997638f551a07e6b2bf970d92e4d987a125ee7e62ae"
+      "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4"
     },
-    "active_task": "T-26",
-    "next_action": "Human re-approves the plan (T-26 scope += tests/fake_openai.py, DECISION-288866b4); then rerun gate e2e, re-record the review (PR #41 merged, e2e run manually), complete T-26, PR."
+    "active_task": "T-27",
+    "next_action": "Human reviews PR (independent review); AC-15 run recorded (5/5, KNOWLEDGE); then complete T-27."
   },
   "legacy": null
 }
