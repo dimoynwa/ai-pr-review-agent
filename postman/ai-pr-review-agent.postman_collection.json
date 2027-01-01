@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "ai-pr-review-agent",
-    "description": "GET /health and the signed GitLab POST /webhook.\n\n1. Start the API: `./scripts/run-api.sh`\n2. Import this collection and `.env.postman.json` (environment, gitignored; holds the local signing token).\n3. Select the `ai-pr-review-agent local` environment and send.\n\nSee the queued jobs: `docker compose exec redis redis-cli ZRANGE arq:queue 0 -1`",
+    "description": "GET /health, the signed GitLab POST /webhook and the read API (folder `Read API`, needs `GITLAB_TOKEN`).\n\n1. Start the API: `./scripts/run-api.sh`\n2. Import this collection and `.env.postman.json` (environment, gitignored; holds `base_url`, the local signing token `webhook_secret` and your GitLab token `GITLAB_TOKEN`).\n3. Select the `ai-pr-review-agent local` environment and send.\n\nSee the queued jobs: `docker compose exec redis redis-cli ZRANGE arq:queue 0 -1`",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -539,6 +539,323 @@
           ]
         }
       }
+    },
+    {
+      "name": "Read API",
+      "description": "FR-15, FR-21, FR-24, FR-31. Every request sends `Authorization: Bearer {{GITLAB_TOKEN}}`: set the `GITLAB_TOKEN` variable (collection variables in Postman, Base Environment in Insomnia) to your own GitLab token (personal or OAuth, `read_api` scope is enough). Only reviews of projects where you are Reporter or higher are shown.\n\nRun `Reviews - pending` first: it stores the first review's id in `review_id` for the next requests.",
+      "item": [
+        {
+          "name": "Reviews - pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const reviews = pm.response.json();",
+                  "pm.test('only pending_approval', () => reviews.forEach(r => pm.expect(r.state).to.eql('pending_approval')));",
+                  "if (reviews.length) { pm.collectionVariables.set('review_id', reviews[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The approval queue. Stores the first review's id in `review_id`.",
+            "url": {
+              "raw": "{{base_url}}/reviews?state=pending_approval",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "pending_approval"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{GITLAB_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reviews - all (filter by project/state)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('a list', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "All reviews of the last 7 days, newest first. Enable `project` (path or numeric ID) and/or `state` to filter.",
+            "url": {
+              "raw": "{{base_url}}/reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "project",
+                  "value": "group/project",
+                  "disabled": true
+                },
+                {
+                  "key": "state",
+                  "value": "published",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{GITLAB_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Review - one (findings + total cost)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const review = pm.response.json();",
+                  "pm.test('total cost and findings', () => {",
+                  "    pm.expect(review.total_cost_usd).to.be.a('number');",
+                  "    pm.expect(review.findings).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "One review with its findings (rationale included) and total cost. 403 without Reporter access, 404 if it does not exist.",
+            "url": {
+              "raw": "{{base_url}}/reviews/{{review_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{GITLAB_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Review - events (time order)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const ts = pm.response.json().map(e => Date.parse(e.ts));",
+                  "pm.test('in time order', () => pm.expect(ts).to.eql([...ts].sort((a, b) => a - b)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Spans, LLM calls, GitLab calls and decisions of the review, oldest first.",
+            "url": {
+              "raw": "{{base_url}}/reviews/{{review_id}}/events",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews",
+                "{{review_id}}",
+                "events"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{GITLAB_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Costs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const costs = pm.response.json();",
+                  "pm.test('today, budget, per day and per agent', () =>",
+                  "    pm.expect(costs).to.have.all.keys('today_usd', 'daily_budget_usd', 'by_day', 'by_agent'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Today's spend, DAILY_BUDGET_USD, and spend per day and per agent over the last 7 days. Any authenticated user.",
+            "url": {
+              "raw": "{{base_url}}/costs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "costs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{GITLAB_TOKEN}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reviews - no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "AC-19: no Authorization header.",
+            "url": {
+              "raw": "{{base_url}}/reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Reviews - invalid token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "AC-19: a token GitLab rejects.",
+            "url": {
+              "raw": "{{base_url}}/reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "glpat-invalid-token",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "GITLAB_TOKEN",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "review_id",
+      "value": "1",
+      "type": "string"
     }
   ]
 }
