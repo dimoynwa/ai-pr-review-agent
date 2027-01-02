@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-02T09:04:13.648Z"
+    "updated_at": "2027-01-02T09:10:16.448Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-29",
     "blocker": null,
-    "next_action": "Run the task pre-flight."
+    "next_action": "Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR."
   },
   "commands": {},
   "workflow": {
@@ -127,15 +127,10 @@
       ]
     },
     "plan_check": {
-      "at": "2027-01-02T09:03:26.054Z",
-      "source_hash": "4f8e5c08c3526ade47865cfbb9fa8f1de5c9a55560c5320716880d03e0110de5"
+      "at": "2027-01-02T09:09:55.791Z",
+      "source_hash": "c5be27fadeebad59ab7bab22a49a3018b5bb5625a0dfbfad0bdc77b361c2caee"
     },
-    "plan_approval": {
-      "human": "dimo.drangov",
-      "reason": "Human approved on 2027-01-02 the plan with T-28 scope += scripts/start.sh, .gitignore, diff endpoint (app/api.py, app/gitlab.py), tests, SPEC.md (DECISION-6e287cfa, DECISION-ee8f54ab); scope now recorded in the task",
-      "at": "2027-01-02T09:03:38.640Z",
-      "source_hash": "4f8e5c08c3526ade47865cfbb9fa8f1de5c9a55560c5320716880d03e0110de5"
-    }
+    "plan_approval": null
   },
   "artifacts": [
     {
@@ -893,6 +888,18 @@
       "paths": [],
       "tags": [
         "T-28"
+      ]
+    },
+    {
+      "id": "DECISION-e87e86d2",
+      "title": "T-29: compose dashboard service replaces start.sh's next dev",
+      "text": "The dashboard runs as compose service 'dashboard' (dashboard/Dockerfile: node:22-alpine, npm ci, next build, next start -p 3000), API_URL=http://api:8000, host port DASHBOARD_PORT (default 3000), depends on api healthy, healthcheck fetches /login. scripts/start.sh now starts db redis api worker dashboard with compose and stops a leftover 'next dev' (a next-server listening on the dashboard port) from the T-28 start.sh; the npm run dev block and .dashboard.log are gone (supersedes the start.sh part of DECISION-6e287cfa). T-29 scope += scripts/start.sh. Pages: /history (project, state, created-date filters over GET /reviews), /reviews/{id}/trace (GET /reviews/{id}/events in API order, total cost), /costs (today vs DAILY_BUDGET_USD meter, per-agent and per-day bars from GET /costs). Queue and history share app/Reviews.tsx. The fake API gets POST /_reset so each spec file starts from the same data.",
+      "status": "accepted",
+      "source": "T-29 implementation 2027-01-02",
+      "recorded_at": "2027-01-02T09:09:53.270Z",
+      "paths": [],
+      "tags": [
+        "T-29"
       ]
     }
   ],
@@ -5295,7 +5302,8 @@
       "owner": null,
       "scope": [
         "dashboard",
-        "docker-compose.yml"
+        "docker-compose.yml",
+        "scripts/start.sh"
       ],
       "dependencies": [
         "T-28",
@@ -5355,13 +5363,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.216Z",
-      "updated_at": "2026-12-12T07:28:17.216Z",
+      "updated_at": "2027-01-02T09:10:14.167Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -9295,14 +9303,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-02T08:28:14.688Z",
+    "at": "2027-01-02T09:10:16.369Z",
     "revision": {
-      "commit": "79e095ad96681c0e94df530131a6d0008286fced",
+      "commit": "1f665d5f643c95d26068e67b4c19bebdaf8280a1",
       "dirty": true,
-      "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d"
+      "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3"
     },
-    "active_task": "T-28",
-    "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28."
+    "active_task": "T-29",
+    "next_action": "Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR."
   },
   "legacy": null
 }

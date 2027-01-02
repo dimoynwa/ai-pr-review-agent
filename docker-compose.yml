@@ -1,7 +1,8 @@
 # Local stack (FR-25). `./scripts/start.sh` builds the image and starts all of it
 # (`docker compose up -d --build --wait`); `docker compose up -d db redis` is
 # enough for local development (scripts/run-api.sh) and the database-backed
-# tests. The dashboard (FR-30) comes with its own task.
+# tests. The dashboard (FR-30) is on host port DASHBOARD_PORT (default 3000) and
+# reaches the API over the compose network.
 #
 # api and worker run the same image (Dockerfile) and read .env, except that
 # DATABASE_URL and REDIS_URL point at the db and redis services. The API is on
@@ -79,6 +80,24 @@ services:
       test: ["CMD", "arq", "app.worker.WorkerSettings", "--check"]
       interval: 10s
       timeout: 10s
+      retries: 30
+      start_period: 10s
+
+  dashboard:
+    build: dashboard
+    image: ai-pr-review-dashboard
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "${DASHBOARD_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
       retries: 30
       start_period: 10s
 

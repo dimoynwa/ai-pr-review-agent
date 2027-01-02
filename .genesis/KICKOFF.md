@@ -6,7 +6,7 @@
 - phase/status: build/active
 - active task: T-29 — [M9] dashboard history (project/state filters), per-review trace, costs page (today vs budget, per agent, per day); dashboard compose service reaching the API over the compose network. MANUAL CHECK: History, Trace and Costs pages => filters work; events in time order with cost; totals match GET /costs | docker compose up -d, open http://localhost:3000 => the dashboard runs from its container and reaches the API
 - blocker: none
-- next action: Run the task pre-flight.
+- next action: Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR.
 - phase instruction: Implement only the active task and prove it against current sources. Check `genesis query . impact PATH` before editing shared code.
 - gates: dashboard-pages:pending, dashboard-compose:pending, independent-review:pending
 - recent failures: none
@@ -19,10 +19,10 @@ Fetch full records with `genesis context . --id ID` only when needed. Do not loa
 Ask the index before reading code: `genesis query . search|scope|callers|callees|impact|path` (`--json` for parsing). Run `genesis query . impact PATH` before editing shared code. Answers are advisory static analysis; `ambiguous` means candidates were not ruled out, so confirm in source.
 Run `genesis serve .` for a live map of the repository when structure is unclear; it reindexes on save and is read-only. Run `genesis index .` if the index is stale and nothing is watching.
 When a command, documented flag or instruction does not behave as documented, record it before working around it: `genesis trace . --event papercut --message "tried ...; expected ...; got ...; fix ..."`.
-Context fingerprint: 92f3f6f99197f0b117536daf68002aab178d2b42ba01c334b6257c71d12cf0ff. Use --since only after receiving that full packet; kickoff is not the packet.
+Context fingerprint: 510abac8689bd3a3faa4bc8fc8b587f9d8a6951031d7f844f5743e389b2a4351. Use --since only after receiving that full packet; kickoff is not the packet.
 - KNOWLEDGE-d69288cb: Local host setup for compose-backed gates
-- DECISION-68affb21: Plan edits for the dormant embedding stack
 - DECISION-6330a883: T-25: no Grode build secret; start.sh runs the stack in Docker
+- DECISION-68affb21: Plan edits for the dormant embedding stack
 Applicable invariants, active rules, authorization and proof references are in the packet. Truncated summaries are retrieval pointers, not the full evidence.
 Keep going on authorized work: stop only for a Genesis gate, an unauthorized irreversible or outward action, or a real blocker. Look before asking the human for a fact. A build task ends at an opened pull request unless pushing is restricted.
 Reuse fresh gates with --reuse. Reconcile interrupted attempts before replaying commands. Report state → evidence → blocker → next action; checkpoint before stopping.

@@ -24,6 +24,7 @@ export default async function ReviewPage({ params, searchParams }: {
     <div className="title">
       <h1>Review #{r.id}: {r.project_path} !{r.mr_iid}</h1>
       <div className="toolbar">
+        <a className="btn" href={`/reviews/${id}/trace`}>Trace</a>
         {r.state === "publish_failed" && <form action={publishAgain.bind(null, id)}><button className="btn btn-primary">Publish again</button></form>}
         {RETRYABLE.includes(r.state) && <form action={retry.bind(null, id)}><button className="btn">Retry</button></form>}
         {REFRESHABLE.includes(r.state) && <form action={refresh.bind(null, id)}><button className="btn">Refresh</button></form>}

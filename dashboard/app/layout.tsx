@@ -15,7 +15,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <body suppressHydrationWarning>
         <header>
           <a href="/"><b>AI PR Review</b></a>
-          {loggedIn && <nav><a href="/">Queue</a></nav>}
+          {loggedIn && <nav><a href="/">Queue</a> <a href="/history">History</a> <a href="/costs">Costs</a></nav>}
           {loggedIn && <form action={logout}><button>Logout</button></form>}
         </header>
         <main>{children}</main>

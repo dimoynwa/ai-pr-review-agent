@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2027-01-02T09:03:38.640Z
+- plan approval: pending
 
 ## Tasks
 
@@ -236,9 +236,9 @@
 
 - state/risk: active / medium
 - requirements: FR-30, FR-25, AC-30, AC-31
-- scope: dashboard, docker-compose.yml
+- scope: dashboard, docker-compose.yml, scripts/start.sh
 - gates: dashboard-pages: cd dashboard && npm run build && npx playwright test tests/pages.spec.ts, dashboard-compose: docker compose up -d --build --wait && docker compose exec -T dashboard node -e "fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))", independent-review: pending
-- next: Run the task pre-flight.
+- next: Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR.
 
 ### T-31 — [M4] add the code graph cache and the review context column to the schema (follow-up to T-02): schema.sql gets a new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21) and a nullable reviews.context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context; app.db lists code_graphs among the expected tables. code_chunks, the vector and vectorscale extensions, apply_schema(conn, dimensions) and the embedding-dimension startup check stay unchanged (dormant for the RAG phase, DECISION-e2c20be7). MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector, vectorscale; tables agent_events, code_chunks, code_graphs, findings, hitl_decisions, reviews; hypertable and retention policy; the dimension check passes; the second run passes | on a volume created by the earlier schema, uv run python -m app.db => code_graphs and reviews.context added, existing rows kept | docker compose exec db psql -U postgres -c '\d code_graphs' => the columns, the primary key and the created_at index
 
