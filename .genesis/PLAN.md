@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2027-01-02T08:27:25.565Z
+- plan approval: dimo.drangov at 2027-01-02T09:03:38.640Z
 
 ## Tasks
 
@@ -226,15 +226,15 @@
 
 ### T-28 — [M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev, open http://localhost:3000 => login with a GitLab token; DevTools shows an httpOnly cookie and empty localStorage | queue -> review -> approve 2 of 3 findings => exactly 2 comments appear on the GitLab MR | reject without a reason => the button is disabled | log in as a Developer and approve => a visible 403 error
 
-- state/risk: active / high
+- state/risk: done / high
 - requirements: FR-30, NFR-3, AC-28, AC-29
-- scope: dashboard
-- gates: dashboard-auth: cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts, independent-review: pending
+- scope: dashboard, .gitignore, SPEC.md, app/api.py, app/gitlab.py, scripts/start.sh, tests/test_api_decisions.py, tests/test_api_read.py
+- gates: dashboard-auth: cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts, independent-review: pass
 - next: PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28.
 
 ### T-29 — [M9] dashboard history (project/state filters), per-review trace, costs page (today vs budget, per agent, per day); dashboard compose service reaching the API over the compose network. MANUAL CHECK: History, Trace and Costs pages => filters work; events in time order with cost; totals match GET /costs | docker compose up -d, open http://localhost:3000 => the dashboard runs from its container and reaches the API
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-30, FR-25, AC-30, AC-31
 - scope: dashboard, docker-compose.yml
 - gates: dashboard-pages: cd dashboard && npm run build && npx playwright test tests/pages.spec.ts, dashboard-compose: docker compose up -d --build --wait && docker compose exec -T dashboard node -e "fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))", independent-review: pending
