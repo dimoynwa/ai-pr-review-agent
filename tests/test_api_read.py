@@ -95,7 +95,7 @@ def test_every_read_route_needs_a_valid_token(db_url: str, caplog) -> None:  # n
         paths = [r.path.replace("{review_id}", str(ids["a"])) for r in client._transport.app.routes
                  if isinstance(r, APIRoute) and "GET" in r.methods and r.path not in ("/webhook", "/health")]
         assert sorted(paths) == sorted(["/reviews", f"/reviews/{ids['a']}",
-                                        f"/reviews/{ids['a']}/events", "/costs"])
+                                        f"/reviews/{ids['a']}/events", f"/reviews/{ids['a']}/diff", "/costs"])
         results = []
         for headers in ({}, {"Authorization": "Bearer glpat-wrong"}, {"Authorization": TOKEN}):
             results += [(p, (await client.get(p, headers=headers)).status_code) for p in paths]
