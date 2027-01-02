@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 const API = "http://localhost:8123";
 const decisions = async (page: Page) => (await page.request.get(`${API}/_log`)).json();
 
+test.beforeAll(async ({ request }) => { await request.post("http://localhost:8123/_reset"); });
+
 async function login(page: Page, token: string) {
   await page.goto("/login");
   await page.getByLabel("GitLab access token").fill(token);

@@ -58,3 +58,23 @@ tr:target td { outline: 2px solid #d4a72c; }
 .sev-CRITICAL, .sev-HIGH { color: #b00020; font-weight: 600; }
 .sev-MEDIUM { color: #9a6700; }
 .muted { color: #777; }
+
+nav { display: flex; gap: 1rem; }
+a.btn { display: inline-block; }
+
+/* Trace */
+table.trace { font-size: 13px; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.outcome { word-break: break-word; }
+tr.failed { background: #fff1f0; }
+
+/* Costs */
+.today { max-width: 480px; }
+.big { font-size: 1.6rem; }
+.meter { height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; }
+.meter div { height: 100%; background: #1f7a3a; }
+.meter div.warn { background: #d4a72c; } .meter div.over { background: #b3261e; }
+table.bars td { border: 0; padding: .25rem .6rem; }
+table.bars td:first-child { width: 12rem; }
+table.bars td.num { width: 7rem; }
+.bar { height: 14px; background: #4a7fd4; border-radius: 3px; min-width: 2px; }

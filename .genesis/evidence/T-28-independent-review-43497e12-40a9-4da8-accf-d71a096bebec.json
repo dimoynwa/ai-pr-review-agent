@@ -1,0 +1,13 @@
+{
+  "task": "T-28",
+  "gate": "independent-review",
+  "kind": "review",
+  "attempt": "43497e12-40a9-4da8-accf-d71a096bebec",
+  "human": "dimo.drangov",
+  "reason": "PR #44 reviewed and merged by dimo.drangov on 2027-01-02",
+  "observed_at": "2027-01-02T09:04:10.767Z",
+  "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+  "config_hash": "113509aff6c30e74a6bca47571356cad669ba9d41ce0823fcb31d198156e1ddb",
+  "reviewed_proofs": "e85e7d00da97d9f5fa8b6c3fb75ee4c0caf8f8fb600ec7d01f200ef6f21497a8",
+  "hash": "96355c85aa665154d3d1bad09a263323f01e1447909c0ac7d1d8b018c9a8f193"
+}

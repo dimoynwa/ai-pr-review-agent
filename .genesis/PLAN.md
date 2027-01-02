@@ -4,7 +4,7 @@
 
 - workflow: new-product
 - phase: build
-- plan approval: dimo.drangov at 2027-01-02T08:27:25.565Z
+- plan approval: dimo.drangov at 2027-01-02T09:33:15.015Z
 
 ## Tasks
 
@@ -226,19 +226,19 @@
 
 ### T-28 — [M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev, open http://localhost:3000 => login with a GitLab token; DevTools shows an httpOnly cookie and empty localStorage | queue -> review -> approve 2 of 3 findings => exactly 2 comments appear on the GitLab MR | reject without a reason => the button is disabled | log in as a Developer and approve => a visible 403 error
 
-- state/risk: active / high
+- state/risk: done / high
 - requirements: FR-30, NFR-3, AC-28, AC-29
-- scope: dashboard
-- gates: dashboard-auth: cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts, independent-review: pending
+- scope: dashboard, .gitignore, SPEC.md, app/api.py, app/gitlab.py, scripts/start.sh, tests/test_api_decisions.py, tests/test_api_read.py
+- gates: dashboard-auth: cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts, independent-review: pass
 - next: PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28.
 
 ### T-29 — [M9] dashboard history (project/state filters), per-review trace, costs page (today vs budget, per agent, per day); dashboard compose service reaching the API over the compose network. MANUAL CHECK: History, Trace and Costs pages => filters work; events in time order with cost; totals match GET /costs | docker compose up -d, open http://localhost:3000 => the dashboard runs from its container and reaches the API
 
-- state/risk: queued / medium
+- state/risk: active / medium
 - requirements: FR-30, FR-25, AC-30, AC-31
-- scope: dashboard, docker-compose.yml
+- scope: dashboard, docker-compose.yml, scripts/start.sh
 - gates: dashboard-pages: cd dashboard && npm run build && npx playwright test tests/pages.spec.ts, dashboard-compose: docker compose up -d --build --wait && docker compose exec -T dashboard node -e "fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))", independent-review: pending
-- next: Run the task pre-flight.
+- next: PR open: dashboard-pages and dashboard-compose gates passed. Awaiting human review of the PR, then record independent-review and complete T-29.
 
 ### T-31 — [M4] add the code graph cache and the review context column to the schema (follow-up to T-02): schema.sql gets a new table code_graphs (project_id, sha, codeatlas_version, graph bytea gzip, created_at; primary key (project_id, sha); index on created_at for the 7-day cleanup run by T-21) and a nullable reviews.context jsonb column (ADD COLUMN IF NOT EXISTS) for the stored review context; app.db lists code_graphs among the expected tables. code_chunks, the vector and vectorscale extensions, apply_schema(conn, dimensions) and the embedding-dimension startup check stay unchanged (dormant for the RAG phase, DECISION-e2c20be7). MANUAL CHECK: docker compose up -d db redis && uv run python -m app.db (run twice) => extensions timescaledb, vector, vectorscale; tables agent_events, code_chunks, code_graphs, findings, hitl_decisions, reviews; hypertable and retention policy; the dimension check passes; the second run passes | on a volume created by the earlier schema, uv run python -m app.db => code_graphs and reviews.context added, existing rows kept | docker compose exec db psql -U postgres -c '\d code_graphs' => the columns, the primary key and the created_at index
 

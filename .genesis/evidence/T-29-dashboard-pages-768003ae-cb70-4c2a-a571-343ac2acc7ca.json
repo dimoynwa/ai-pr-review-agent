@@ -1,0 +1,30 @@
+{
+  "task": "T-29",
+  "gate": "dashboard-pages",
+  "kind": "command",
+  "attempt": "768003ae-cb70-4c2a-a571-343ac2acc7ca",
+  "command": "cd dashboard && npm run build && npx playwright test tests/pages.spec.ts",
+  "started_at": "2027-01-02T09:33:20.184Z",
+  "observed_at": "2027-01-02T09:33:32.920Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "\n> build\n> next build\n\n▲ Next.js 16.5.3 (Turbopack)\n✓ Running next.config took 11ms\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 471ms\n  Running TypeScript ...\n  Finished TypeScript in 383ms ...\n  Collecting page data using 9 workers ...\n  Generating static pages using 9 workers (0/6) ...\n  Generating static pages using 9 workers (1/6) \r\n  Generating static pages using 9 workers (2/6) \r\n  Generating static pages using 9 workers (4/6) \r\n✓ Generating static pages using 9 workers (6/6) in 160ms\n  Finalizing page optimization ...\n\nRoute (app)\n┌ ƒ /\n├ ƒ /_not-found\n├ ƒ /costs\n├ ƒ /history\n├ ƒ /login\n├ ƒ /reviews/[id]\n└ ƒ /reviews/[id]/trace\n\n\nƒ  (Dynamic)  server-rendered on demand\n\n\nRunning 3 tests using 1 worker\n\n  ✓  1 tests/pages.spec.ts:13:1 › history lists every review and filters by project and state (624ms)\n  ✓  2 tests/pages.spec.ts:26:1 › the trace shows the events in the API's order with their cost (319ms)\n  ✓  3 tests/pages.spec.ts:39:1 › costs show today against the budget and the per-agent and per-day totals of GET /costs (246ms)\n\n  3 passed (2.8s)\n",
+  "stderr": "⚠ Warning: Next.js ignored package-lock.json in /Users/dimo.drangov/DevelopmentTools because it is outside the current Git repository (/Users/dimo.drangov/DevelopmentTools/AI/ai-pr-review-agent).\n To use this directory, set `turbopack.root` in your Next.js config.\n\n[WebServer] ⚠ Warning: Next.js ignored package-lock.json in /Users/dimo.drangov/DevelopmentTools because it is outside the current Git repository (/Users/dimo.drangov/DevelopmentTools/AI/ai-pr-review-agent).\n[WebServer]  To use this directory, set `outputFileTracingRoot` in your Next.js config.\n[WebServer] \n",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "2be229aed3587b3ce69e03cc024566fc3c859af9",
+    "dirty": true
+  },
+  "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+  "before_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+  "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "7892457b50ba290d4a49e36e2a430dc89d7b1c3caf2aedb1e0824eaccbd418a9"
+}

@@ -1,0 +1,30 @@
+{
+  "task": "T-28",
+  "gate": "dashboard-auth",
+  "kind": "command",
+  "attempt": "f5330ba6-d636-4728-a124-3fd95be8f853",
+  "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
+  "started_at": "2027-01-02T09:02:40.739Z",
+  "observed_at": "2027-01-02T09:03:04.998Z",
+  "exit_code": 0,
+  "signal": null,
+  "stdout": "\nadded 36 packages, and audited 37 packages in 10s\n\n6 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n\n> build\n> next build\n\n▲ Next.js 16.5.3 (Turbopack)\n✓ Running next.config took 10ms\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 236ms\n  Running TypeScript ...\n  Finished TypeScript in 762ms ...\n  Collecting page data using 6 workers ...\n  Generating static pages using 6 workers (0/4) ...\n  Generating static pages using 6 workers (1/4) \r\n  Generating static pages using 6 workers (2/4) \r\n  Generating static pages using 6 workers (3/4) \r\n✓ Generating static pages using 6 workers (4/4) in 71ms\n  Finalizing page optimization ...\n\nRoute (app)\n┌ ƒ /\n├ ƒ /_not-found\n├ ƒ /login\n└ ƒ /reviews/[id]\n\n\nƒ  (Dynamic)  server-rendered on demand\n\n\nRunning 6 tests using 1 worker\n\n  ✓  1 tests/auth-queue.spec.ts:13:1 › token lives only in an httpOnly SameSite=Strict cookie; invalid token; logout (AC-28) (686ms)\n  ✓  2 tests/auth-queue.spec.ts:34:1 › queue -> review -> approve 2 of 3 findings (AC-29) (398ms)\n  ✓  3 tests/auth-queue.spec.ts:46:1 › reject needs a reason (AC-29) (269ms)\n  ✓  4 tests/auth-queue.spec.ts:57:1 › close, refresh, retry and publish again (FR-30) (579ms)\n  ✓  5 tests/auth-queue.spec.ts:84:1 › a Developer sees the queue but approval shows a 403 (AC-29) (248ms)\n  ✓  6 tests/auth-queue.spec.ts:92:1 › queue rows open the review; filters by project and date; the diff marks finding lines (409ms)\n\n  6 passed (5.6s)\n",
+  "stderr": "⚠ Warning: Next.js ignored package-lock.json in /Users/dimo.drangov/DevelopmentTools because it is outside the current Git repository (/Users/dimo.drangov/DevelopmentTools/AI/ai-pr-review-agent).\n To use this directory, set `turbopack.root` in your Next.js config.\n\n[WebServer] ⚠ Warning: Next.js ignored package-lock.json in /Users/dimo.drangov/DevelopmentTools because it is outside the current Git repository (/Users/dimo.drangov/DevelopmentTools/AI/ai-pr-review-agent).\n[WebServer]  To use this directory, set `outputFileTracingRoot` in your Next.js config.\n[WebServer] \n",
+  "failure": null,
+  "receipt": null,
+  "revision": {
+    "commit": "56762bb677c3caa22cc23399ca0d7f0d7e85894f",
+    "dirty": true
+  },
+  "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+  "before_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+  "config_hash": "22153cb616de0430e0181a52f698fcf7a862e500ff034332cffbaa2591c85448",
+  "environment": {
+    "node": "v22.13.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+    "variables": {}
+  },
+  "hash": "16df3e63f8964491136695541f32dc4aca4351c8eb19f2e178e13f9bd755a9e2"
+}

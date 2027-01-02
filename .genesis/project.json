@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-02T08:28:14.772Z"
+    "updated_at": "2027-01-02T09:34:28.079Z"
   },
   "policy": {
     "ponytail": "full",
@@ -25,9 +25,9 @@
   "lifecycle": {
     "phase": "build",
     "status": "active",
-    "active_task": "T-28",
+    "active_task": "T-29",
     "blocker": null,
-    "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28."
+    "next_action": "PR open: dashboard-pages and dashboard-compose gates passed. Awaiting human review of the PR, then record independent-review and complete T-29."
   },
   "commands": {},
   "workflow": {
@@ -127,14 +127,14 @@
       ]
     },
     "plan_check": {
-      "at": "2027-01-02T08:27:08.508Z",
-      "source_hash": "0cd09034ac4aefe11bcc963984012ba74c7533dc0cf1f8ae6eed310d9a6987f7"
+      "at": "2027-01-02T09:09:55.791Z",
+      "source_hash": "c5be27fadeebad59ab7bab22a49a3018b5bb5625a0dfbfad0bdc77b361c2caee"
     },
     "plan_approval": {
       "human": "dimo.drangov",
-      "reason": "T-28 scope += start.sh, .gitignore, diff endpoint, tests; T-39 optional styling added",
-      "at": "2027-01-02T08:27:25.565Z",
-      "source_hash": "0cd09034ac4aefe11bcc963984012ba74c7533dc0cf1f8ae6eed310d9a6987f7"
+      "reason": "Human approved on 2027-01-02 the plan with T-29 scope += scripts/start.sh (DECISION-e87e86d2)",
+      "at": "2027-01-02T09:33:15.015Z",
+      "source_hash": "c5be27fadeebad59ab7bab22a49a3018b5bb5625a0dfbfad0bdc77b361c2caee"
     }
   },
   "artifacts": [
@@ -893,6 +893,18 @@
       "paths": [],
       "tags": [
         "T-28"
+      ]
+    },
+    {
+      "id": "DECISION-e87e86d2",
+      "title": "T-29: compose dashboard service replaces start.sh's next dev",
+      "text": "The dashboard runs as compose service 'dashboard' (dashboard/Dockerfile: node:22-alpine, npm ci, next build, next start -p 3000), API_URL=http://api:8000, host port DASHBOARD_PORT (default 3000), depends on api healthy, healthcheck fetches /login. scripts/start.sh now starts db redis api worker dashboard with compose and stops a leftover 'next dev' (a next-server listening on the dashboard port) from the T-28 start.sh; the npm run dev block and .dashboard.log are gone (supersedes the start.sh part of DECISION-6e287cfa). T-29 scope += scripts/start.sh. Pages: /history (project, state, created-date filters over GET /reviews), /reviews/{id}/trace (GET /reviews/{id}/events in API order, total cost), /costs (today vs DAILY_BUDGET_USD meter, per-agent and per-day bars from GET /costs). Queue and history share app/Reviews.tsx. The fake API gets POST /_reset so each spec file starts from the same data.",
+      "status": "accepted",
+      "source": "T-29 implementation 2027-01-02",
+      "recorded_at": "2027-01-02T09:09:53.270Z",
+      "paths": [],
+      "tags": [
+        "T-29"
       ]
     }
   ],
@@ -5090,11 +5102,18 @@
     {
       "id": "T-28",
       "outcome": "[M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev, open http://localhost:3000 => login with a GitLab token; DevTools shows an httpOnly cookie and empty localStorage | queue -> review -> approve 2 of 3 findings => exactly 2 comments appear on the GitLab MR | reject without a reason => the button is disabled | log in as a Developer and approve => a visible 403 error",
-      "state": "active",
+      "state": "done",
       "risk": "high",
       "owner": null,
       "scope": [
-        "dashboard"
+        "dashboard",
+        ".gitignore",
+        "SPEC.md",
+        "app/api.py",
+        "app/gitlab.py",
+        "scripts/start.sh",
+        "tests/test_api_decisions.py",
+        "tests/test_api_read.py"
       ],
       "dependencies": [
         "T-24"
@@ -5135,11 +5154,11 @@
           "mandatory": true,
           "status": "pass",
           "evidence": {
-            "path": ".genesis/evidence/T-28-dashboard-auth-55b7d37f-ad57-495e-91ed-f4e4ab103a64.json",
-            "hash": "2d2a8c6894a4b42c8c6c5f0500dc3aeead17b88012f8b57fbd05412b63f45c95",
+            "path": ".genesis/evidence/T-28-dashboard-auth-51ff8178-00ba-493e-b569-c94982e5f494.json",
+            "hash": "1e67820ae3ef2b87aad8b9efd38130ec846007eb812ba5e20db51ed682c4e41f",
             "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
-            "config_hash": "22153cb616de0430e0181a52f698fcf7a862e500ff034332cffbaa2591c85448",
-            "observed_at": "2027-01-02T08:28:00.116Z"
+            "config_hash": "113509aff6c30e74a6bca47571356cad669ba9d41ce0823fcb31d198156e1ddb",
+            "observed_at": "2027-01-02T09:04:07.711Z"
           }
         },
         {
@@ -5147,8 +5166,14 @@
           "kind": "review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-28-independent-review-43497e12-40a9-4da8-accf-d71a096bebec.json",
+            "hash": "96355c85aa665154d3d1bad09a263323f01e1447909c0ac7d1d8b018c9a8f193",
+            "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+            "config_hash": "113509aff6c30e74a6bca47571356cad669ba9d41ce0823fcb31d198156e1ddb",
+            "observed_at": "2027-01-02T09:04:10.767Z"
+          }
         }
       ],
       "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28.",
@@ -5157,7 +5182,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.126Z",
-      "updated_at": "2027-01-02T08:28:12.071Z",
+      "updated_at": "2027-01-02T09:04:13.608Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -5277,12 +5302,13 @@
     {
       "id": "T-29",
       "outcome": "[M9] dashboard history (project/state filters), per-review trace, costs page (today vs budget, per agent, per day); dashboard compose service reaching the API over the compose network. MANUAL CHECK: History, Trace and Costs pages => filters work; events in time order with cost; totals match GET /costs | docker compose up -d, open http://localhost:3000 => the dashboard runs from its container and reaches the API",
-      "state": "queued",
+      "state": "active",
       "risk": "medium",
       "owner": null,
       "scope": [
         "dashboard",
-        "docker-compose.yml"
+        "docker-compose.yml",
+        "scripts/start.sh"
       ],
       "dependencies": [
         "T-28",
@@ -5322,16 +5348,28 @@
           "kind": "command",
           "command": "cd dashboard && npm run build && npx playwright test tests/pages.spec.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-29-dashboard-pages-768003ae-cb70-4c2a-a571-343ac2acc7ca.json",
+            "hash": "7892457b50ba290d4a49e36e2a430dc89d7b1c3caf2aedb1e0824eaccbd418a9",
+            "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+            "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+            "observed_at": "2027-01-02T09:33:32.920Z"
+          }
         },
         {
           "id": "dashboard-compose",
           "kind": "command",
           "command": "docker compose up -d --build --wait && docker compose exec -T dashboard node -e \"fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))\"",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-29-dashboard-compose-879870c9-3ee7-4526-9259-41c618d4cadc.json",
+            "hash": "a021020dcc43c324067d1ada0954978fa774f0066f0f4f2be1abdbcab8c2a8b2",
+            "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+            "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+            "observed_at": "2027-01-02T09:34:04.962Z"
+          }
         },
         {
           "id": "independent-review",
@@ -5342,13 +5380,145 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "PR open: dashboard-pages and dashboard-compose gates passed. Awaiting human review of the PR, then record independent-review and complete T-29.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.216Z",
-      "updated_at": "2026-12-12T07:28:17.216Z"
+      "updated_at": "2027-01-02T09:34:25.111Z",
+      "base_manifest": {
+        ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
+        ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
+        ".gitignore": "c653c67a700394e92acaa8f614916326f2455b51c1844f4a37173a9f0857e633",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "Dockerfile": "0666505f978712abb393d08ffa5d32fb20bf9861cbb3534fc7fd3edca3080870",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "846077d5f71df20b823f50d6a90658c63138fbc554a4dc0827edbc2a34b5a473",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/aggregate.py": "39057b54e2b877b984a67cb26abc71932cb987c63ca9ba1b758592398d994793",
+        "app/api.py": "9ff2a2787cde418c091a0fe2f2c71645ff959ec4ddffbc506a22b1104f32b88d",
+        "app/auth.py": "212f6dcbf164cd7bb0183ea3248a75766039d00479451ba7235bf9593c1a42a0",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/checkpoint.py": "af8e0a92a54da496fd26bb84e932e98d00dead767b82d46ea3cbf28562b90ca6",
+        "app/codegraph.py": "a61a7907c4e427a715484f4a18e964b95acd65431b59d7a8639ca1c97e646793",
+        "app/config.py": "6d3ff35b274a9ce9fc50040cb6c92cf838c5c7c615a7113bb13a366a4720114a",
+        "app/context.py": "d6e1df94ad65ab10282f7839a8cc42c4a6715dc7d8dda1b5375cdfe8d582257b",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/evaluate.py": "2f78e52265aa80d969a03f0edfc1254f68db6a529a3866758ffa70b04b529607",
+        "app/events.py": "b6f2a5082d7c38570ebb8c144c59d6e2dbf51a25e15041d9d6a13d6b8106c396",
+        "app/findings.py": "bc7c604b368f4a54da86f24ddfef33ec233e567c489bbe906c04898741babe95",
+        "app/gitlab.py": "436f531ab347ccfaabdd003a89123012faa276883b62746eff961961e515697a",
+        "app/graph.py": "3cf5f8a656a732ff428b013cb3e1e372cb4ceb2dae9ff429c21a4bc3dd9955ca",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "478d44eb04bd4ea2881e8629ea1414c5a076ecd39130c0a3d047b00988465468",
+        "app/prompts/docs.md": "2d74c339fa6baf1d53e2618db281546161226ca358bf42115b63631d06e87df8",
+        "app/prompts/quality.md": "92b89db30d1db5fa40d56cb40a47cb7c6048895275fb2f4e41080ae5bd21a31d",
+        "app/prompts/security.md": "42d668df6b7a38923dd55046b317c0f11ca50e122e4291cf7e64fec6a70c024d",
+        "app/prompts/tests.md": "f8ad61f28cde74560e3aa37e23264e495ba99da9e581db45b850efc40f7a7d2d",
+        "app/publish.py": "51be3e55aa495148fa076faa912d05290ff5ab19f718304b1702fbddcd5aec67",
+        "app/review_context.py": "ea84fae24734e9c98f95264db1bdb4ec16f2e9a60eb876ed8f3110d874cda4e6",
+        "app/reviews.py": "c61fe577dd294459d4633a8f048b447fee0f1d6cb889a95c1d23572ed75a7003",
+        "app/schema.sql": "d2435a8160eaed48425f814dc2860dc1654414cb74c44ca90b57e4a149435f7a",
+        "app/specialists/__init__.py": "08e6132a942560aed2d0d55ee9e1e3ad3a307366928d9fd5022cb042ed67acf5",
+        "app/specialists/docs.py": "35e8177b9ed7109746acd34d49894925d467c1d223f628ca0ba47a31b83aa3a6",
+        "app/specialists/quality.py": "7aaf8f954e85815076dbb31f7af6afe778c88d3ed2a2d2a6d0ebcfac7cb76892",
+        "app/specialists/runner.py": "4d4da6404a426b73b0fbdaec8ec2a72d59fb52150aa50b37375f171a2fff5d0c",
+        "app/specialists/security.py": "0795358a724b3f6b073fe10fd5149aca3194fa2c776597d8ba1088212b072889",
+        "app/specialists/tests.py": "1982d30268570c5f58cbebf27f1004cf803aa65f7f49be90e4f23b1941e76a0e",
+        "app/state.py": "7ef7f6e594eec1c5597e715bbddb17980e9e3764bae175445cea8324b115c368",
+        "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "app/worker.py": "5eaa04657a4fa7f1089baf214e831c9b81f231b58d33479c637107c14743dc26",
+        "dashboard/AGENTS.md": "ea893f023dddd9200c663e83334f9008e0c8e65c063c59308a1daec50f246ca5",
+        "dashboard/app/Flash.tsx": "03c53f8a96d128ca42d3ea375850810ba4e14406306b64bf3b98d856720c0282",
+        "dashboard/app/actions.ts": "b589741a6b958d67f549d0e4790ceb36ea033668636559632464f08ab251fda9",
+        "dashboard/app/api.ts": "74da06da2954fb8e9d1e6d79aaf91d3eef1a03e96a54b37ce4e8fe930ab46e37",
+        "dashboard/app/globals.css": "d46ef527721e1e5eddadce13ba31f20a56fe74712ecd5df4e0c84439af4438e3",
+        "dashboard/app/layout.tsx": "885f69a78ac6d6363541bd92803cdef55a1ec176631bb27f0cfde6af6da2be3c",
+        "dashboard/app/login/page.tsx": "f71822908a4c120488ab2c524bda40d932668c6441e0854cc393327de5b6719b",
+        "dashboard/app/page.tsx": "ce5821c770a651ef01d9211e21dbece0de459304162f75d01e520dc740d3eb40",
+        "dashboard/app/reviews/[id]/Diff.tsx": "9e9a44c97e6fe520bfd9fa8efedfa9c448fed348368e60d763b49387f2ccbb4a",
+        "dashboard/app/reviews/[id]/RejectForm.tsx": "1946f6a0031ab19d9ba9d97c0742a04d7fcac12f2da81527bbe0c407c3eb58c0",
+        "dashboard/app/reviews/[id]/page.tsx": "1afe145d8bf621f920230f8ed177f683b6eefd9b01c719876b945c652812edbd",
+        "dashboard/package-lock.json": "a1c5807ea1a3dc73e13602fb7de957d48a1625c3b73919a422e21eace68044fb",
+        "dashboard/package.json": "bc159d81779ca7a307075cb3c8317609afceaf44c18c05557c61dd013fae1dba",
+        "dashboard/playwright.config.ts": "0f669bdf7642baafde751568563ba5b86ff5e8f30b8f6f308fd1f97bce1918e6",
+        "dashboard/tests/auth-queue.spec.ts": "fca512910f8bc6dff882389cee232e2548f95cb11997f46ccd406923e87ebb7a",
+        "dashboard/tests/fake-api.mjs": "b95f36aeb55e40a9ac0df9373328b01879091a6203ac480f461e85cb00c5303a",
+        "dashboard/tsconfig.json": "730456ed85b8da044518febd9f95c4b94f5f2b3459d2320de29bf94a9be41bac",
+        "docker-compose.yml": "460cbb416b0cfd001f051f94b005ec4de2deb1553c1f432a8b09d00ff6d88a99",
+        "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
+        "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
+        "docs/spikes/codeatlas-plan-tasks.sh": "d2007ab23a48d90d8aa817c71328fcbb306ac54ea8a17d18fab600b3b047bfe8",
+        "eval/golden/docs-outdated-doc.diff": "0026e12d56c86811c55bca4b80188d678e96fc2d6542bb1b8ca0ca134f37832a",
+        "eval/golden/expected.json": "d26483457663997b0ea1a9fba13973582574eb191128d9a707d1b70cb6c557d4",
+        "eval/golden/quality-off-by-one.diff": "23097364d0f1058ccdd511a6e56e1fb572fea33abe3b4e95b56ea42a8bf0c641",
+        "eval/golden/security-hardcoded-secret.diff": "cafcd91d1b157457848c1792cf507a609435dfea185166642a7566cdb9b20970",
+        "eval/golden/security-sql-injection.diff": "523d61219c40344039e3e1a0708f4468735bf5a35f8bdfefd67a6ea2a277d364",
+        "eval/golden/tests-missing-test.diff": "ad89d8cea855e09936e5033baf94ed5298d31dcaa35245a2651febb2d8d2c4e7",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "43bb7eb15aa9285409d5646e201a2bc1a5a539c3da1ba877016a7b6fa86ca600",
+        "pyproject.toml": "d2d8353fd82e9e81c5f6de6bd0691718072ce58a3ac0f99d73704d84b11e7518",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "scripts/start.sh": "70e341c3f6037d6ddea7fdd97f485bd3d97ed12b4c16429d46ae48e9428ebe69",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "b235f0ff2a55ab3c9ca051d1b3a879fe35cae4a14628a8fb6a6deff340febefd",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/findings_sample.json": "02abbc91287942b82905a878d3294572074c191355ebbdad186f3cea553c4786",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Archive.java": "bad38b2041e1c4f783275216561808c0de2da0289bf15d484c37b0bdf2047a06",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Customer.java": "e0604f6cc5dd844793e90909d4d0c22526e83cccdf87ca535f74d5748944807d",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Order.java": "f5bf2033c8bbab395d04e9f2eeae8210b8e7f67aecf7f1e81ee27bc8ea223998",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderController.java": "1aeb37b2bc60a17a27da7e6c76ba2efdbd94a632795f2be4755c0f2830705078",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderRepository.java": "8780325d5af4740d9387f49fe4b61b1e96e758bb5b70180e33623aca8257a103",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderService.java": "8f920431ef3a72ddb1b0857e01a2da151e26de67f3e65d187dd8a3264967d14a",
+        "tests/fixtures/java_repo/base/src/main/resources/application.yml": "d16566f953d0c78c12f1bb8dffc4540d811bbfb480b83b17e33ad853e6c762c7",
+        "tests/fixtures/java_repo/base/src/test/java/com/acme/orders/OrderServiceTest.java": "f2b2242721bb3e13109e6e40266973b175de163e4c9fd7a058f7617be8865c62",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Archive.java": "b215905eae0476be7e658b12aa54fb2d2beafc21a11e558b5efdc11eeac72233",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Customer.java": "162caaefdc92bcad416802fb5a2c35d842d3edf0c61b00f415198a1c7c51c4b9",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Order.java": "f5bf2033c8bbab395d04e9f2eeae8210b8e7f67aecf7f1e81ee27bc8ea223998",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderController.java": "1aeb37b2bc60a17a27da7e6c76ba2efdbd94a632795f2be4755c0f2830705078",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderRepository.java": "1b44f1a5c566ed06a2ab6f55c86134bdcdaf074adf5dded936d80f7ec88a488f",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderService.java": "6026aa6c2ba26d8c62525c0c93ade62346e0537efeec6032fad0d247d034dd67",
+        "tests/fixtures/java_repo/head/src/main/resources/application.yml": "b5fada0f7590251db50ec2dbd4577e1af79adb88bb8e0eb54fa9f8c76fd4f948",
+        "tests/fixtures/java_repo/head/src/test/java/com/acme/orders/OrderServiceTest.java": "f2b2242721bb3e13109e6e40266973b175de163e4c9fd7a058f7617be8865c62",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/sample.diff": "7986c2556d706a972fc1204074ca3d70d2d18b866e40fba7dc44920ded35728b",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_aggregate.py": "7e6944464d044857ee07063984242b100bce6495b5b88458d7bf4696d904093b",
+        "tests/test_api_decisions.py": "038dd81379211e2235ae8f5f43fb7c789d5e4f0e3d34716a5774f92d9ec8aff9",
+        "tests/test_api_read.py": "12666e6b9090584fa2870c5f97b7a52d3526614d47f32247472ca8833a9f24e2",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_checkpoint.py": "2fd10d23888650946630383f490a0e8b2301610910aef672c91354f5727c1644",
+        "tests/test_codegraph.py": "d40e3f629891cfe13437c21fae6c743caca99538e0ef44cce0c90946d8e58466",
+        "tests/test_compose.py": "1aa3b2629a01b23e815c3554a85b2a6b38d0208e35264286ff5fe6edf5b76a03",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_context.py": "2c89aed013a98bc7f6ac0ee1f41f79ebe21e8183656482e8f78ab872c3791a41",
+        "tests/test_e2e.py": "3380cc4543bf434f7cfa7bd589b0cd56ebe6e75222bd60b71affffe465f7e12d",
+        "tests/test_evaluate.py": "4b3028f1434a5a7f8701988339a7a45c0ab58b8df165bdb181a560ba305d1c33",
+        "tests/test_events.py": "b42199598fd1b73601ae821ca0a94369071490776da8fad94978429cf190d967",
+        "tests/test_gitlab.py": "326b913f4822072f98ba094bf3a297c1ee6d6821a7a3359efc577848be52fc53",
+        "tests/test_graph.py": "247463078d3d29d8a121e5e9335ebedb7516cb318e4c29835fe0f4c31f8fd6cb",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "971ed75beb21a4fe50885559b4ada269989d8b46d64a2c53dd0cee2c0b29b27b",
+        "tests/test_publish.py": "84acfb1c3665920cd53b873ea5309a09cc60f558357d92c9f652523355ea2cf4",
+        "tests/test_review_context.py": "a2dd97db174b77fd45bee864a241094f73dc803c8ef1b0460fcbd4c5a88b53aa",
+        "tests/test_review_gates.py": "81176496d08c969c0b74a20aa7daba3c26875f6666f70e2e2aeb2f6a8160c45b",
+        "tests/test_schema.py": "ad9a847d58a97e00f8d8f62dedc2d08c43e6d6f2c6bd0e43251301a54c311741",
+        "tests/test_specialist_docs.py": "ec1d0eaaa44c0c49fa250fa89bcf244f753f50a217c9d0bbccb215681643afd9",
+        "tests/test_specialist_quality.py": "2bd2ffc7f7177c61a322386cd3b253852417d1d3f7fa2ac904bf7c8a40eeda80",
+        "tests/test_specialist_runner.py": "2d3b25a844494570247013c9c9eb870ad4bccbbe58b8d20e5c1363c63bdc0019",
+        "tests/test_specialist_security.py": "33575113c872c635b3592a24298432af6bb7de83e9ec12210980b666013da7c1",
+        "tests/test_specialist_tests.py": "0fae1c730181d2c9ad26f2d93889427d3649d2ede92e560c4e618256cdbf2899",
+        "tests/test_state.py": "5aa79139a57a27962aa23a98c5b40136b83de2cf26c9c70d10df88d1d2e422d6",
+        "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "tests/test_worker.py": "9796999f3017cc890ddbc0375eaebe54b236303f4035c1d3bf80ecce59524e9f",
+        "uv.lock": "8daa46aa8bed20c4c4b0a26b1be644ffdfa5c956159d08de49411a3a7fb1ef3c"
+      }
     },
     {
       "id": "T-31",
@@ -7338,6 +7508,42 @@
       "human": null,
       "reason": null,
       "revision": null
+    },
+    {
+      "id": "9643c80d-bbe9-4718-8312-b18c35c8e638",
+      "at": "2027-01-02T09:03:07.633Z",
+      "action": "approve",
+      "task": "T-28",
+      "human": "dimo.drangov",
+      "reason": "PR #44 reviewed and merged by dimo.drangov on 2027-01-02",
+      "revision": null
+    },
+    {
+      "id": "8da70183-2dbb-4c3f-8da2-ff574043899d",
+      "at": "2027-01-02T09:03:43.498Z",
+      "action": "resume",
+      "task": "T-28",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "43497e12-40a9-4da8-accf-d71a096bebec",
+      "at": "2027-01-02T09:04:10.767Z",
+      "action": "approve",
+      "task": "T-28",
+      "human": "dimo.drangov",
+      "reason": "PR #44 reviewed and merged by dimo.drangov on 2027-01-02",
+      "revision": null
+    },
+    {
+      "id": "8e628d7a-af37-426c-947d-feb0cc216b6e",
+      "at": "2027-01-02T09:33:17.648Z",
+      "action": "resume",
+      "task": "T-29",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -9068,6 +9274,102 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-02T08:28:00.116Z"
+    },
+    {
+      "id": "f5330ba6-d636-4728-a124-3fd95be8f853",
+      "task": "T-28",
+      "kind": "gate",
+      "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 30948,
+      "child_pid": 31935,
+      "started_at": "2027-01-02T09:02:40.739Z",
+      "status": "passed",
+      "before_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+      "config_hash": "22153cb616de0430e0181a52f698fcf7a862e500ff034332cffbaa2591c85448",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T09:03:04.998Z"
+    },
+    {
+      "id": "51ff8178-00ba-493e-b569-c94982e5f494",
+      "task": "T-28",
+      "kind": "gate",
+      "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 39377,
+      "child_pid": 40388,
+      "started_at": "2027-01-02T09:03:46.197Z",
+      "status": "passed",
+      "before_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+      "config_hash": "113509aff6c30e74a6bca47571356cad669ba9d41ce0823fcb31d198156e1ddb",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T09:04:07.711Z"
+    },
+    {
+      "id": "768003ae-cb70-4c2a-a571-343ac2acc7ca",
+      "task": "T-29",
+      "kind": "gate",
+      "command": "cd dashboard && npm run build && npx playwright test tests/pages.spec.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 72746,
+      "child_pid": 73673,
+      "started_at": "2027-01-02T09:33:20.184Z",
+      "status": "passed",
+      "before_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+      "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T09:33:32.920Z"
+    },
+    {
+      "id": "879870c9-3ee7-4526-9259-41c618d4cadc",
+      "task": "T-29",
+      "kind": "gate",
+      "command": "docker compose up -d --build --wait && docker compose exec -T dashboard node -e \"fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))\"",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 72746,
+      "child_pid": 77419,
+      "started_at": "2027-01-02T09:33:36.310Z",
+      "status": "passed",
+      "before_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+      "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T09:34:04.962Z"
     }
   ],
   "authorizations": [],
@@ -9075,14 +9377,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-02T08:28:14.688Z",
+    "at": "2027-01-02T09:34:27.990Z",
     "revision": {
-      "commit": "79e095ad96681c0e94df530131a6d0008286fced",
+      "commit": "2be229aed3587b3ce69e03cc024566fc3c859af9",
       "dirty": true,
-      "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d"
+      "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3"
     },
-    "active_task": "T-28",
-    "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28."
+    "active_task": "T-29",
+    "next_action": "PR open: dashboard-pages and dashboard-compose gates passed. Awaiting human review of the PR, then record independent-review and complete T-29."
   },
   "legacy": null
 }
