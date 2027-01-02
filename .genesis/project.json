@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-02T09:10:16.448Z"
+    "updated_at": "2027-01-02T09:34:28.079Z"
   },
   "policy": {
     "ponytail": "full",
@@ -27,7 +27,7 @@
     "status": "active",
     "active_task": "T-29",
     "blocker": null,
-    "next_action": "Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR."
+    "next_action": "PR open: dashboard-pages and dashboard-compose gates passed. Awaiting human review of the PR, then record independent-review and complete T-29."
   },
   "commands": {},
   "workflow": {
@@ -130,7 +130,12 @@
       "at": "2027-01-02T09:09:55.791Z",
       "source_hash": "c5be27fadeebad59ab7bab22a49a3018b5bb5625a0dfbfad0bdc77b361c2caee"
     },
-    "plan_approval": null
+    "plan_approval": {
+      "human": "dimo.drangov",
+      "reason": "Human approved on 2027-01-02 the plan with T-29 scope += scripts/start.sh (DECISION-e87e86d2)",
+      "at": "2027-01-02T09:33:15.015Z",
+      "source_hash": "c5be27fadeebad59ab7bab22a49a3018b5bb5625a0dfbfad0bdc77b361c2caee"
+    }
   },
   "artifacts": [
     {
@@ -5343,16 +5348,28 @@
           "kind": "command",
           "command": "cd dashboard && npm run build && npx playwright test tests/pages.spec.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-29-dashboard-pages-768003ae-cb70-4c2a-a571-343ac2acc7ca.json",
+            "hash": "7892457b50ba290d4a49e36e2a430dc89d7b1c3caf2aedb1e0824eaccbd418a9",
+            "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+            "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+            "observed_at": "2027-01-02T09:33:32.920Z"
+          }
         },
         {
           "id": "dashboard-compose",
           "kind": "command",
           "command": "docker compose up -d --build --wait && docker compose exec -T dashboard node -e \"fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))\"",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-29-dashboard-compose-879870c9-3ee7-4526-9259-41c618d4cadc.json",
+            "hash": "a021020dcc43c324067d1ada0954978fa774f0066f0f4f2be1abdbcab8c2a8b2",
+            "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+            "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+            "observed_at": "2027-01-02T09:34:04.962Z"
+          }
         },
         {
           "id": "independent-review",
@@ -5363,13 +5380,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR.",
+      "next_action": "PR open: dashboard-pages and dashboard-compose gates passed. Awaiting human review of the PR, then record independent-review and complete T-29.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.216Z",
-      "updated_at": "2027-01-02T09:10:14.167Z",
+      "updated_at": "2027-01-02T09:34:25.111Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -7518,6 +7535,15 @@
       "human": "dimo.drangov",
       "reason": "PR #44 reviewed and merged by dimo.drangov on 2027-01-02",
       "revision": null
+    },
+    {
+      "id": "8e628d7a-af37-426c-947d-feb0cc216b6e",
+      "at": "2027-01-02T09:33:17.648Z",
+      "action": "resume",
+      "task": "T-29",
+      "human": null,
+      "reason": null,
+      "revision": null
     }
   ],
   "attempts": [
@@ -9296,6 +9322,54 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-02T09:04:07.711Z"
+    },
+    {
+      "id": "768003ae-cb70-4c2a-a571-343ac2acc7ca",
+      "task": "T-29",
+      "kind": "gate",
+      "command": "cd dashboard && npm run build && npx playwright test tests/pages.spec.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 72746,
+      "child_pid": 73673,
+      "started_at": "2027-01-02T09:33:20.184Z",
+      "status": "passed",
+      "before_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+      "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T09:33:32.920Z"
+    },
+    {
+      "id": "879870c9-3ee7-4526-9259-41c618d4cadc",
+      "task": "T-29",
+      "kind": "gate",
+      "command": "docker compose up -d --build --wait && docker compose exec -T dashboard node -e \"fetch(process.env.API_URL+'/health').then(r=>process.exit(r.ok?0:1))\"",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 72746,
+      "child_pid": 77419,
+      "started_at": "2027-01-02T09:33:36.310Z",
+      "status": "passed",
+      "before_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3",
+      "config_hash": "70fda7280854644db34b44d2056902bc985d15d77967d6a7a1cd8fc7cf48bb94",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T09:34:04.962Z"
     }
   ],
   "authorizations": [],
@@ -9303,14 +9377,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-02T09:10:16.369Z",
+    "at": "2027-01-02T09:34:27.990Z",
     "revision": {
-      "commit": "1f665d5f643c95d26068e67b4c19bebdaf8280a1",
+      "commit": "2be229aed3587b3ce69e03cc024566fc3c859af9",
       "dirty": true,
       "source_hash": "b1b22f5794788566d95aa72fc6689398e1d0610592d1423984dc63b26356b3a3"
     },
     "active_task": "T-29",
-    "next_action": "Human re-approves the plan (T-29 scope += scripts/start.sh, DECISION-e87e86d2); then genesis gate . T-29, push, PR."
+    "next_action": "PR open: dashboard-pages and dashboard-compose gates passed. Awaiting human review of the PR, then record independent-review and complete T-29."
   },
   "legacy": null
 }
