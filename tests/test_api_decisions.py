@@ -40,6 +40,11 @@ def gitlab(request: httpx.Request) -> httpx.Response:
     if parts[5:7] == ["members", "all"] and parts[4] in ("1", "7"):
         level = next(lvl for uid, lvl in by_name.values() if str(uid) == parts[7])
         return httpx.Response(200, json={"access_level": level})
+    if parts[5:7] == ["repository", "compare"]:
+        assert dict(request.url.params) == {"from": "base-1", "to": "sha-pending", "straight": "true"}
+        return httpx.Response(200, json={"diffs": [{"old_path": "A.java", "new_path": "A.java", "diff": "@@ -1 +1 @@\n-a\n+b\n",
+                                                    "new_file": False, "deleted_file": False, "renamed_file": False,
+                                                    "a_mode": "100644"}]})
     if parts[5:6] == ["merge_requests"] and len(parts) == 7:
         mr = {"iid": int(parts[6]), "state": "merged" if parts[6] == "2" else "opened"}
         return httpx.Response(200, json=mr | ({"sha": "sha-new"} if parts[6] == "3" else {}))
@@ -324,3 +329,20 @@ def test_retried_budget_exceeded_review_reaches_pending_approval(db_url: str, se
     rerun = asyncio.run(_review(db_url, settings, AgentModel(ANSWERS)))
     assert (rerun["review"]["id"], rerun["review"]["state"]) == (review_id, "pending_approval")
     assert rerun["ran"][-1] == "hitl_gate"
+
+
+def test_diff_returns_the_reviewed_diff_per_file(db_url: str) -> None:  # noqa: F811
+    """FR-30: the dashboard shows the diff at the review's diff_refs; Reporter is enough."""
+
+    async def body(client: httpx.AsyncClient, ids: dict[str, Any], pool: asyncpg.Pool) -> Any:
+        await pool.execute("UPDATE reviews SET diff_refs = $2 WHERE id = $1", ids["pending"],
+                           '{"base_sha": "base-1", "start_sha": "base-1", "head_sha": "sha-pending"}')
+        ok = await client.get(f"/reviews/{ids['pending']}/diff", headers=BOB)
+        no_refs = await client.get(f"/reviews/{ids['merged']}/diff", headers=BOB)
+        anonymous = await client.get(f"/reviews/{ids['pending']}/diff")
+        return ok.json(), no_refs.status_code, anonymous.status_code
+
+    diff, no_refs, anonymous = run(db_url, body)
+    assert diff == [{"old_path": "A.java", "new_path": "A.java", "diff": "@@ -1 +1 @@\n-a\n+b\n",
+                     "new_file": False, "deleted_file": False, "renamed_file": False}]
+    assert (no_refs, anonymous) == (409, 401)

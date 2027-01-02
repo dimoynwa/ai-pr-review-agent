@@ -176,6 +176,13 @@ class GitLab:
         """Per-file diffs (``old_path``, ``new_path``, ``diff``, ``new_file`` ...)."""
         return await self._get_all(f"{self._mr_path(project, iid)}/diffs", project, review_id)
 
+    async def compare(self, project: str | int, base_sha: str, head_sha: str) -> list[dict[str, Any]]:
+        """Per-file diffs between two commits, as ``diffs`` returns them; with the
+        MR's ``diff_refs`` this is the MR diff at that head (GitLab may truncate it)."""
+        data = await self._get(f"/projects/{_project(project)}/repository/compare", project,
+                               params={"from": base_sha, "to": head_sha, "straight": "true"})
+        return data["diffs"]
+
     async def notes(
         self, project: str | int, iid: int, review_id: int | None = None
     ) -> list[dict[str, Any]]:

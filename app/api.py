@@ -21,6 +21,7 @@ Read API (every route needs ``Authorization: Bearer <GitLab token>``, app.auth):
     curl -H "Authorization: Bearer $MY_TOKEN" 'localhost:8000/reviews?state=pending_approval'
     curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/1          # findings, cost
     curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/1/events   # in time order
+    curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/reviews/1/diff     # reviewed diff, per file
     curl -H "Authorization: Bearer $MY_TOKEN" localhost:8000/costs
     curl -i localhost:8000/reviews                                   # 401
 
@@ -271,6 +272,21 @@ def create_app(settings: Settings | None = None, queue: Queue | None = None,
         """The review's spans, LLM calls, GitLab calls and decisions in time order (FR-21)."""
         await readable_review(request, user, review_id)
         return [dict(e) for e in await events_for_review(request.app.state.pool, review_id)]
+
+    @app.get("/reviews/{review_id}/diff")
+    async def get_diff(request: Request, user: Auth, review_id: int) -> list[dict[str, Any]]:
+        """The diff the review was made on (its ``diff_refs``), per file, from GitLab;
+        for the dashboard's review page (FR-30)."""
+        row = await readable_review(request, user, review_id)
+        refs = json.loads(row["diff_refs"]) if isinstance(row["diff_refs"], str) else row["diff_refs"]
+        if not refs or not refs.get("base_sha"):
+            raise HTTPException(409, "review has no diff_refs")
+        try:
+            diffs = await request.app.state.gitlab.compare(row["project_id"], refs["base_sha"], refs["head_sha"])
+        except GitLabError as exc:
+            raise HTTPException(503, "GitLab unavailable") from exc
+        keys = ("old_path", "new_path", "diff", "new_file", "deleted_file", "renamed_file")
+        return [{k: d.get(k) for k in keys} for d in diffs]
 
     async def maintained_review(request: Request, user: User, review_id: int) -> asyncpg.Record:
         row = await request.app.state.pool.fetchrow(

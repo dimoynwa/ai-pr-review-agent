@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-01T20:50:55.174Z"
+    "updated_at": "2027-01-02T08:28:14.772Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,19 +23,19 @@
     }
   },
   "lifecycle": {
-    "phase": "verify",
-    "status": "ready",
-    "active_task": null,
+    "phase": "build",
+    "status": "active",
+    "active_task": "T-28",
     "blocker": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-28."
+    "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28."
   },
   "commands": {},
   "workflow": {
     "type": "new-product",
     "started_at": "2026-12-11T20:56:15.108Z",
     "spec_check": {
-      "at": "2027-01-01T18:38:59.665Z",
-      "source_hash": "2c0cd9be2f971b7fab9c6e0973f964048d0acfc698c6e33501cd30cf9dc36612",
+      "at": "2027-01-02T07:45:50.451Z",
+      "source_hash": "4120f6d559a4a99e1de2e7aeed2402edfa366012fd87febc1346c6677aac6982",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -127,14 +127,14 @@
       ]
     },
     "plan_check": {
-      "at": "2027-01-01T20:22:05.570Z",
-      "source_hash": "7c3610b6295a386038c37b64eaf2a1604f54390ff488e15f082fdad327f4bc3a"
+      "at": "2027-01-02T08:27:08.508Z",
+      "source_hash": "0cd09034ac4aefe11bcc963984012ba74c7533dc0cf1f8ae6eed310d9a6987f7"
     },
     "plan_approval": {
       "human": "dimo.drangov",
-      "reason": "Human approved on 2027-01-01 the plan with T-26 scope += tests/fake_openai.py (DECISION-288866b4)",
-      "at": "2027-01-01T20:22:16.814Z",
-      "source_hash": "7c3610b6295a386038c37b64eaf2a1604f54390ff488e15f082fdad327f4bc3a"
+      "reason": "T-28 scope += start.sh, .gitignore, diff endpoint, tests; T-39 optional styling added",
+      "at": "2027-01-02T08:27:25.565Z",
+      "source_hash": "0cd09034ac4aefe11bcc963984012ba74c7533dc0cf1f8ae6eed310d9a6987f7"
     }
   },
   "artifacts": [
@@ -232,12 +232,12 @@
         "NFR-8",
         "NFR-9"
       ],
-      "source_hash": "2c0cd9be2f971b7fab9c6e0973f964048d0acfc698c6e33501cd30cf9dc36612",
+      "source_hash": "4120f6d559a4a99e1de2e7aeed2402edfa366012fd87febc1346c6677aac6982",
       "approval": {
         "human": "dimo.drangov",
-        "reason": "Human approved in chat 2027-01-01: FR-38/AC-40 PUBLISH_ENABLED, FR-34 MAX_CONTEXT_TOKENS default 32000, FR-11 LLM_TIMEOUT_SECONDS default 300",
-        "at": "2027-01-01T18:39:01.753Z",
-        "source_hash": "2c0cd9be2f971b7fab9c6e0973f964048d0acfc698c6e33501cd30cf9dc36612"
+        "reason": "FR-30/AC-29: dashboard Close, Refresh, Retry, diff",
+        "at": "2027-01-02T08:27:03.670Z",
+        "source_hash": "4120f6d559a4a99e1de2e7aeed2402edfa366012fd87febc1346c6677aac6982"
       }
     }
   ],
@@ -858,6 +858,42 @@
       "recorded_at": "2027-01-01T20:33:36.687Z",
       "paths": [],
       "tags": []
+    },
+    {
+      "id": "DECISION-8c755fe6",
+      "title": "T-28: dashboard adds Close, Refresh and Retry actions",
+      "text": "Human request 2027-01-02: the dashboard exposes the existing decision endpoints as actions, not only approve/reject/publish again. Close = POST /reviews/{id}/close (Maintainer+, optional reason, pending_approval/publish_failed/failed/budget_exceeded -> closed, posts nothing); used when the approver publishes the review by hand. Refresh = POST /reviews/{id}/refresh (Reporter+), shows the superseded reason or that the review is current. Retry = POST /reviews/{id}/retry (Maintainer+, failed/budget_exceeded -> queued). Buttons show only in states the API accepts. SPEC FR-30 and AC-29 amended; auth-queue.spec.ts covers all three. No API change.",
+      "status": "accepted",
+      "source": "human request 2027-01-02",
+      "recorded_at": "2027-01-02T07:45:47.978Z",
+      "paths": [],
+      "tags": [
+        "T-28"
+      ]
+    },
+    {
+      "id": "DECISION-6e287cfa",
+      "title": "T-28: start.sh also runs the dashboard (outside Docker until T-29)",
+      "text": "Human request 2027-01-02: scripts/start.sh, after the compose stack is up, runs 'npm run dev' in dashboard/ on DASHBOARD_PORT (default 3000) with API_URL=http://127.0.0.1:API_PORT, logging to .dashboard.log (gitignored). A previous next-server on the port is replaced; any other program there is an error. T-28 scope += scripts/start.sh, .gitignore. T-29's compose dashboard service replaces this.",
+      "status": "accepted",
+      "source": "human request 2027-01-02",
+      "recorded_at": "2027-01-02T07:57:16.021Z",
+      "paths": [],
+      "tags": [
+        "T-28"
+      ]
+    },
+    {
+      "id": "DECISION-ee8f54ab",
+      "title": "T-28: review page shows the reviewed diff via GET /reviews/{id}/diff; queue filters",
+      "text": "Human request 2027-01-02. API: GET /reviews/{id}/diff (Reporter+, readable_review) returns per-file {old_path,new_path,diff,new_file,deleted_file,renamed_file} from GitLab repository/compare?from=diff_refs.base_sha&to=diff_refs.head_sha&straight=true (GitLab.compare), i.e. the diff the review was made on, not the MR's current head; 409 without diff_refs, 503 on GitLab error. Dashboard: diff per file with finding ranges marked on new-side lines; queue rows are fully clickable (stretched link); queue filters by project and created date (server TZ day) over the one GET /reviews list; action buttons restyled into Approve/Reject/Close cards and a Refresh/Retry/Publish again toolbar. T-28 scope += app/api.py, app/gitlab.py, tests/test_api_decisions.py.",
+      "status": "accepted",
+      "source": "human request 2027-01-02",
+      "recorded_at": "2027-01-02T08:10:14.820Z",
+      "paths": [],
+      "tags": [
+        "T-28"
+      ]
     }
   ],
   "knowledge": [
@@ -1028,9 +1064,9 @@
           "status": "pass",
           "evidence": {
             "human": "dimo.drangov",
-            "reason": "Human approved in chat 2027-01-01: FR-38/AC-40 PUBLISH_ENABLED, FR-34 MAX_CONTEXT_TOKENS default 32000, FR-11 LLM_TIMEOUT_SECONDS default 300",
-            "source_hash": "cd919d2c698af7ffa4bcd08380c429f090765a63c2a6076b339077dad99b073f",
-            "observed_at": "2027-01-01T18:39:01.753Z"
+            "reason": "FR-30/AC-29: dashboard Close, Refresh, Retry, diff",
+            "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+            "observed_at": "2027-01-02T08:27:03.670Z"
           },
           "kind": "review"
         }
@@ -1041,7 +1077,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2027-01-01T18:39:01.753Z"
+      "updated_at": "2027-01-02T08:27:03.670Z"
     },
     {
       "id": "T-01",
@@ -5054,7 +5090,7 @@
     {
       "id": "T-28",
       "outcome": "[M9] Next.js TypeScript dashboard: token login checked against API and kept only in httpOnly SameSite=Strict cookie, logout, approval queue with review detail, approve all/subset, reject with required reason, publish again for publish_failed; server-side API calls only. MANUAL CHECK: cd dashboard && npm run dev, open http://localhost:3000 => login with a GitLab token; DevTools shows an httpOnly cookie and empty localStorage | queue -> review -> approve 2 of 3 findings => exactly 2 comments appear on the GitLab MR | reject without a reason => the button is disabled | log in as a Developer and approve => a visible 403 error",
-      "state": "queued",
+      "state": "active",
       "risk": "high",
       "owner": null,
       "scope": [
@@ -5097,8 +5133,14 @@
           "kind": "command",
           "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-28-dashboard-auth-55b7d37f-ad57-495e-91ed-f4e4ab103a64.json",
+            "hash": "2d2a8c6894a4b42c8c6c5f0500dc3aeead17b88012f8b57fbd05412b63f45c95",
+            "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+            "config_hash": "22153cb616de0430e0181a52f698fcf7a862e500ff034332cffbaa2591c85448",
+            "observed_at": "2027-01-02T08:28:00.116Z"
+          }
         },
         {
           "id": "independent-review",
@@ -5109,13 +5151,128 @@
           "evidence": null
         }
       ],
-      "next_action": "Run the task pre-flight.",
+      "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.126Z",
-      "updated_at": "2026-12-12T07:28:17.126Z"
+      "updated_at": "2027-01-02T08:28:12.071Z",
+      "base_manifest": {
+        ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
+        ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
+        ".gitignore": "87112c7cdb1cab7caff41cf08f570f4f6ceb05bb08f8007a0edc30999c98b23d",
+        ".python-version": "bf9998d486a94c0f8195375705dc41ef90616a207d5dd9e17a105b6d7b545bf3",
+        "AGENTS.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "CLAUDE.md": "c65c757c623f1f309f60b8451a7f635cff67de2ab5d80ee5db0de0d9175d62e9",
+        "Dockerfile": "0666505f978712abb393d08ffa5d32fb20bf9861cbb3534fc7fd3edca3080870",
+        "LICENSE": "e667c1a31123e0aae4bad2b555c267dc468290a4bcc54468a37ed3b269b93915",
+        "MILESTONES.md": "7322ca8b848220620928c5e91556ccbba35fe26bcef0b27e9c24854b879798bb",
+        "README.md": "78fb5f112b9e331e6d45cc7ba20c364344137c40dce44296fbdbe7854ba5bea2",
+        "SPEC.md": "3693aa651cecdb6fe1a4366bbdc01a8470b7cbf51e4ead85a16971c2e93b1e8d",
+        "ai-pr-review-system-design.html": "0934adb9834df81e36f14bf9fedace2e6a6ad146f66dd151047b3c8def68d99a",
+        "app/__init__.py": "ab6447b9aaef92b5bcfeb97218a0189670c2cb8ed7682e1bb9cd0632c6595ade",
+        "app/aggregate.py": "39057b54e2b877b984a67cb26abc71932cb987c63ca9ba1b758592398d994793",
+        "app/api.py": "d5c2100e905e9cb650f9c76581704f5aa5f62dde4373394339dcfa684c87bef6",
+        "app/auth.py": "212f6dcbf164cd7bb0183ea3248a75766039d00479451ba7235bf9593c1a42a0",
+        "app/budget.py": "8788aeb8b80fd54906011048c3d31daec0602b1b125886a18d523a9e489ab0f3",
+        "app/checkpoint.py": "af8e0a92a54da496fd26bb84e932e98d00dead767b82d46ea3cbf28562b90ca6",
+        "app/codegraph.py": "a61a7907c4e427a715484f4a18e964b95acd65431b59d7a8639ca1c97e646793",
+        "app/config.py": "6d3ff35b274a9ce9fc50040cb6c92cf838c5c7c615a7113bb13a366a4720114a",
+        "app/context.py": "d6e1df94ad65ab10282f7839a8cc42c4a6715dc7d8dda1b5375cdfe8d582257b",
+        "app/db.py": "6595718ad8a0e1271e6eaf19842acfee54616469ac44ea1e1f3c2bc07c89ade4",
+        "app/evaluate.py": "2f78e52265aa80d969a03f0edfc1254f68db6a529a3866758ffa70b04b529607",
+        "app/events.py": "b6f2a5082d7c38570ebb8c144c59d6e2dbf51a25e15041d9d6a13d6b8106c396",
+        "app/findings.py": "bc7c604b368f4a54da86f24ddfef33ec233e567c489bbe906c04898741babe95",
+        "app/gitlab.py": "e70cb17eb879f971fc5536aac2b0d6705c3900b34942354f8a54ef5012401bda",
+        "app/graph.py": "3cf5f8a656a732ff428b013cb3e1e372cb4ceb2dae9ff429c21a4bc3dd9955ca",
+        "app/masking.py": "d2904044a385a4706c3f794aab80a0d2ec73e6a13d1f6b690f4753d42d222053",
+        "app/models.py": "478d44eb04bd4ea2881e8629ea1414c5a076ecd39130c0a3d047b00988465468",
+        "app/prompts/docs.md": "2d74c339fa6baf1d53e2618db281546161226ca358bf42115b63631d06e87df8",
+        "app/prompts/quality.md": "92b89db30d1db5fa40d56cb40a47cb7c6048895275fb2f4e41080ae5bd21a31d",
+        "app/prompts/security.md": "42d668df6b7a38923dd55046b317c0f11ca50e122e4291cf7e64fec6a70c024d",
+        "app/prompts/tests.md": "f8ad61f28cde74560e3aa37e23264e495ba99da9e581db45b850efc40f7a7d2d",
+        "app/publish.py": "51be3e55aa495148fa076faa912d05290ff5ab19f718304b1702fbddcd5aec67",
+        "app/review_context.py": "ea84fae24734e9c98f95264db1bdb4ec16f2e9a60eb876ed8f3110d874cda4e6",
+        "app/reviews.py": "c61fe577dd294459d4633a8f048b447fee0f1d6cb889a95c1d23572ed75a7003",
+        "app/schema.sql": "d2435a8160eaed48425f814dc2860dc1654414cb74c44ca90b57e4a149435f7a",
+        "app/specialists/__init__.py": "08e6132a942560aed2d0d55ee9e1e3ad3a307366928d9fd5022cb042ed67acf5",
+        "app/specialists/docs.py": "35e8177b9ed7109746acd34d49894925d467c1d223f628ca0ba47a31b83aa3a6",
+        "app/specialists/quality.py": "7aaf8f954e85815076dbb31f7af6afe778c88d3ed2a2d2a6d0ebcfac7cb76892",
+        "app/specialists/runner.py": "4d4da6404a426b73b0fbdaec8ec2a72d59fb52150aa50b37375f171a2fff5d0c",
+        "app/specialists/security.py": "0795358a724b3f6b073fe10fd5149aca3194fa2c776597d8ba1088212b072889",
+        "app/specialists/tests.py": "1982d30268570c5f58cbebf27f1004cf803aa65f7f49be90e4f23b1941e76a0e",
+        "app/state.py": "7ef7f6e594eec1c5597e715bbddb17980e9e3764bae175445cea8324b115c368",
+        "app/webhook.py": "b82e3686dbf58a2fa8892ddddf1ef9d492375ec6c96d2214cf8953e608e04495",
+        "app/worker.py": "5eaa04657a4fa7f1089baf214e831c9b81f231b58d33479c637107c14743dc26",
+        "docker-compose.yml": "460cbb416b0cfd001f051f94b005ec4de2deb1553c1f432a8b09d00ff6d88a99",
+        "docs/gitlab-setup.md": "891c53fbb14b4786d8a745d661fcb6204625856a691a44734966aac9f906a6e2",
+        "docs/spikes/codeatlas-graph-context.md": "941a730af2bb041ea486d094dbd14954425e5a6f6225e08cc6a7056c0909de59",
+        "docs/spikes/codeatlas-plan-tasks.sh": "d2007ab23a48d90d8aa817c71328fcbb306ac54ea8a17d18fab600b3b047bfe8",
+        "eval/golden/docs-outdated-doc.diff": "0026e12d56c86811c55bca4b80188d678e96fc2d6542bb1b8ca0ca134f37832a",
+        "eval/golden/expected.json": "d26483457663997b0ea1a9fba13973582574eb191128d9a707d1b70cb6c557d4",
+        "eval/golden/quality-off-by-one.diff": "23097364d0f1058ccdd511a6e56e1fb572fea33abe3b4e95b56ea42a8bf0c641",
+        "eval/golden/security-hardcoded-secret.diff": "cafcd91d1b157457848c1792cf507a609435dfea185166642a7566cdb9b20970",
+        "eval/golden/security-sql-injection.diff": "523d61219c40344039e3e1a0708f4468735bf5a35f8bdfefd67a6ea2a277d364",
+        "eval/golden/tests-missing-test.diff": "ad89d8cea855e09936e5033baf94ed5298d31dcaa35245a2651febb2d8d2c4e7",
+        "main.py": "d67c3fd6bec4a0de54308269d3353a15a928cffa2fb671b14cd3fda975a4694c",
+        "postman/ai-pr-review-agent.postman_collection.json": "43bb7eb15aa9285409d5646e201a2bc1a5a539c3da1ba877016a7b6fa86ca600",
+        "pyproject.toml": "d2d8353fd82e9e81c5f6de6bd0691718072ce58a3ac0f99d73704d84b11e7518",
+        "scripts/run-api.sh": "62fa157fd82fe0e48a36698b5427a116ce0b6d535a92f6fe003740e86fb077d5",
+        "scripts/start.sh": "814f367c10c268b97908835f0af6230325d1afbc126007ba0e6d68779e98a895",
+        "tests/conftest.py": "2413a6143d9be3d33089c9eca21bbc33256f13dc25757f639e09e47b27d61089",
+        "tests/fake_openai.py": "b235f0ff2a55ab3c9ca051d1b3a879fe35cae4a14628a8fb6a6deff340febefd",
+        "tests/fakes.py": "fe37602e585ff542c61cf7baf0332589df031a720661024c3f65944d65464ecc",
+        "tests/fixtures/findings_sample.json": "02abbc91287942b82905a878d3294572074c191355ebbdad186f3cea553c4786",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Archive.java": "bad38b2041e1c4f783275216561808c0de2da0289bf15d484c37b0bdf2047a06",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Customer.java": "e0604f6cc5dd844793e90909d4d0c22526e83cccdf87ca535f74d5748944807d",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/Order.java": "f5bf2033c8bbab395d04e9f2eeae8210b8e7f67aecf7f1e81ee27bc8ea223998",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderController.java": "1aeb37b2bc60a17a27da7e6c76ba2efdbd94a632795f2be4755c0f2830705078",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderRepository.java": "8780325d5af4740d9387f49fe4b61b1e96e758bb5b70180e33623aca8257a103",
+        "tests/fixtures/java_repo/base/src/main/java/com/acme/orders/OrderService.java": "8f920431ef3a72ddb1b0857e01a2da151e26de67f3e65d187dd8a3264967d14a",
+        "tests/fixtures/java_repo/base/src/main/resources/application.yml": "d16566f953d0c78c12f1bb8dffc4540d811bbfb480b83b17e33ad853e6c762c7",
+        "tests/fixtures/java_repo/base/src/test/java/com/acme/orders/OrderServiceTest.java": "f2b2242721bb3e13109e6e40266973b175de163e4c9fd7a058f7617be8865c62",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Archive.java": "b215905eae0476be7e658b12aa54fb2d2beafc21a11e558b5efdc11eeac72233",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Customer.java": "162caaefdc92bcad416802fb5a2c35d842d3edf0c61b00f415198a1c7c51c4b9",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/Order.java": "f5bf2033c8bbab395d04e9f2eeae8210b8e7f67aecf7f1e81ee27bc8ea223998",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderController.java": "1aeb37b2bc60a17a27da7e6c76ba2efdbd94a632795f2be4755c0f2830705078",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderRepository.java": "1b44f1a5c566ed06a2ab6f55c86134bdcdaf074adf5dded936d80f7ec88a488f",
+        "tests/fixtures/java_repo/head/src/main/java/com/acme/orders/OrderService.java": "6026aa6c2ba26d8c62525c0c93ade62346e0537efeec6032fad0d247d034dd67",
+        "tests/fixtures/java_repo/head/src/main/resources/application.yml": "b5fada0f7590251db50ec2dbd4577e1af79adb88bb8e0eb54fa9f8c76fd4f948",
+        "tests/fixtures/java_repo/head/src/test/java/com/acme/orders/OrderServiceTest.java": "f2b2242721bb3e13109e6e40266973b175de163e4c9fd7a058f7617be8865c62",
+        "tests/fixtures/mr_open.json": "91a20eb969f5c7de05be56f07639915354c02a4dfbdfcc2295c6fca8964286f0",
+        "tests/fixtures/sample.diff": "7986c2556d706a972fc1204074ca3d70d2d18b866e40fba7dc44920ded35728b",
+        "tests/fixtures/secrets.diff": "4cb6af1976f515dbdc34f053042e4b791638abd25bb400e7abbbbf5c077b39f2",
+        "tests/test_aggregate.py": "7e6944464d044857ee07063984242b100bce6495b5b88458d7bf4696d904093b",
+        "tests/test_api_decisions.py": "152d84f39dd2c75c39b8bbf91bca62b1fb474e6cb6e0fbea021a6eae19f80db6",
+        "tests/test_api_read.py": "e0e67d34a1a768a96ca3310d7ac630682354fa16cb02cfd6cb78435cea8ccff8",
+        "tests/test_budget.py": "a133392ab7756d024722f1f7d4b749d51dec4350a173906be0a5aeaaec64550c",
+        "tests/test_checkpoint.py": "2fd10d23888650946630383f490a0e8b2301610910aef672c91354f5727c1644",
+        "tests/test_codegraph.py": "d40e3f629891cfe13437c21fae6c743caca99538e0ef44cce0c90946d8e58466",
+        "tests/test_compose.py": "1aa3b2629a01b23e815c3554a85b2a6b38d0208e35264286ff5fe6edf5b76a03",
+        "tests/test_config.py": "4bcf6b2dc1d9905a23e610e5ba711cf39c9c32cd7a46fa7d42a83b06e7e8c774",
+        "tests/test_context.py": "2c89aed013a98bc7f6ac0ee1f41f79ebe21e8183656482e8f78ab872c3791a41",
+        "tests/test_e2e.py": "3380cc4543bf434f7cfa7bd589b0cd56ebe6e75222bd60b71affffe465f7e12d",
+        "tests/test_evaluate.py": "4b3028f1434a5a7f8701988339a7a45c0ab58b8df165bdb181a560ba305d1c33",
+        "tests/test_events.py": "b42199598fd1b73601ae821ca0a94369071490776da8fad94978429cf190d967",
+        "tests/test_gitlab.py": "326b913f4822072f98ba094bf3a297c1ee6d6821a7a3359efc577848be52fc53",
+        "tests/test_graph.py": "247463078d3d29d8a121e5e9335ebedb7516cb318e4c29835fe0f4c31f8fd6cb",
+        "tests/test_masking.py": "cf57c53204dd1709e9dde98ac301d6aecdfdcf65f5bff77811a3316ec44332dc",
+        "tests/test_models.py": "971ed75beb21a4fe50885559b4ada269989d8b46d64a2c53dd0cee2c0b29b27b",
+        "tests/test_publish.py": "84acfb1c3665920cd53b873ea5309a09cc60f558357d92c9f652523355ea2cf4",
+        "tests/test_review_context.py": "a2dd97db174b77fd45bee864a241094f73dc803c8ef1b0460fcbd4c5a88b53aa",
+        "tests/test_review_gates.py": "81176496d08c969c0b74a20aa7daba3c26875f6666f70e2e2aeb2f6a8160c45b",
+        "tests/test_schema.py": "ad9a847d58a97e00f8d8f62dedc2d08c43e6d6f2c6bd0e43251301a54c311741",
+        "tests/test_specialist_docs.py": "ec1d0eaaa44c0c49fa250fa89bcf244f753f50a217c9d0bbccb215681643afd9",
+        "tests/test_specialist_quality.py": "2bd2ffc7f7177c61a322386cd3b253852417d1d3f7fa2ac904bf7c8a40eeda80",
+        "tests/test_specialist_runner.py": "2d3b25a844494570247013c9c9eb870ad4bccbbe58b8d20e5c1363c63bdc0019",
+        "tests/test_specialist_security.py": "33575113c872c635b3592a24298432af6bb7de83e9ec12210980b666013da7c1",
+        "tests/test_specialist_tests.py": "0fae1c730181d2c9ad26f2d93889427d3649d2ede92e560c4e618256cdbf2899",
+        "tests/test_state.py": "5aa79139a57a27962aa23a98c5b40136b83de2cf26c9c70d10df88d1d2e422d6",
+        "tests/test_webhook.py": "685e0eea33ae2661bc7df85a68ff4129e9b7630a48e6f70aa60e5e6f81338a2d",
+        "tests/test_worker.py": "9796999f3017cc890ddbc0375eaebe54b236303f4035c1d3bf80ecce59524e9f",
+        "uv.lock": "8daa46aa8bed20c4c4b0a26b1be644ffdfa5c956159d08de49411a3a7fb1ef3c"
+      }
     },
     {
       "id": "T-29",
@@ -6295,6 +6452,42 @@
         "tests/test_worker.py": "4250f266ddc1b88e3a2329e7bd5ac476699766ba865f522eb7ea09f92901e148",
         "uv.lock": "8daa46aa8bed20c4c4b0a26b1be644ffdfa5c956159d08de49411a3a7fb1ef3c"
       }
+    },
+    {
+      "id": "T-39",
+      "outcome": "[M9] OPTIONAL, not urgent (only if the product is to be sold): dashboard visual polish: a consistent look across login, queue, review, history, trace and costs pages (colour palette and typography, header/nav with the active page, state and severity badges, tables, filter bar, cards and buttons, diff view, empty and error states, readable on narrow screens) in plain CSS in dashboard/app/globals.css, no UI library and no behaviour change. MANUAL CHECK: ./scripts/start.sh, open http://localhost:3000 => every page uses the same styling; at 390px width the queue and review pages stay usable; all actions still work",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "dashboard"
+      ],
+      "dependencies": [
+        "T-29"
+      ],
+      "requirements": [
+        "FR-30"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "dashboard-style",
+          "kind": "command",
+          "command": "cd dashboard && npm run build && npx playwright test",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Optional; only if time remains after the other tasks (human 2027-01-02). Start after T-29 is merged.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2027-01-02T08:27:06.170Z",
+      "updated_at": "2027-01-02T08:27:06.170Z"
     }
   ],
   "learning_proposals": [],
@@ -7126,6 +7319,24 @@
       "task": "T-27",
       "human": "dimo.drangov",
       "reason": "Human reviewed and merged PR #42 (app.evaluate, expected.json, offline scoring tests; AC-15 real run 5/5 with local Qwen3.6) and asked on 2027-01-01 to close T-27; eval gate passed on merged main",
+      "revision": null
+    },
+    {
+      "id": "2953dafb-9ce3-4e47-ab0a-19476d40941b",
+      "at": "2027-01-02T07:45:35.068Z",
+      "action": "resume",
+      "task": "T-28",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "9c67faa6-dba7-4ff9-9c59-7bd2d4b635fb",
+      "at": "2027-01-02T08:27:39.284Z",
+      "action": "resume",
+      "task": "T-28",
+      "human": null,
+      "reason": null,
       "revision": null
     }
   ],
@@ -8833,6 +9044,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T20:50:38.319Z"
+    },
+    {
+      "id": "55b7d37f-ad57-495e-91ed-f4e4ab103a64",
+      "task": "T-28",
+      "kind": "gate",
+      "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 87048,
+      "child_pid": 87957,
+      "started_at": "2027-01-02T08:27:41.447Z",
+      "status": "passed",
+      "before_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+      "config_hash": "22153cb616de0430e0181a52f698fcf7a862e500ff034332cffbaa2591c85448",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T08:28:00.116Z"
     }
   ],
   "authorizations": [],
@@ -8840,14 +9075,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-01T20:50:55.060Z",
+    "at": "2027-01-02T08:28:14.688Z",
     "revision": {
-      "commit": "9ebe6018b24d60758c258b60280f42a6c1e09d6e",
+      "commit": "79e095ad96681c0e94df530131a6d0008286fced",
       "dirty": true,
-      "source_hash": "6e6623036abe6e77f51110801b4fac84a38d7261e57d892c4ee71311c38edbf4"
+      "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d"
     },
-    "active_task": null,
-    "next_action": "Choose the next task with genesis control resume <repo> ID. Queued: T-28."
+    "active_task": "T-28",
+    "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28."
   },
   "legacy": null
 }
