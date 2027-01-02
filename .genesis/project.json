@@ -9,7 +9,7 @@
     "non_goals": [],
     "trust_boundary": "local repository",
     "created_at": "2026-12-11T20:56:15.103Z",
-    "updated_at": "2027-01-02T08:23:39.638Z"
+    "updated_at": "2027-01-02T08:28:14.772Z"
   },
   "policy": {
     "ponytail": "full",
@@ -23,11 +23,11 @@
     }
   },
   "lifecycle": {
-    "phase": "specification",
+    "phase": "build",
     "status": "active",
-    "active_task": "SPEC-1",
+    "active_task": "T-28",
     "blocker": null,
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28."
   },
   "commands": {},
   "workflow": {
@@ -127,17 +127,22 @@
       ]
     },
     "plan_check": {
-      "at": "2027-01-01T20:22:05.570Z",
-      "source_hash": "7c3610b6295a386038c37b64eaf2a1604f54390ff488e15f082fdad327f4bc3a"
+      "at": "2027-01-02T08:27:08.508Z",
+      "source_hash": "0cd09034ac4aefe11bcc963984012ba74c7533dc0cf1f8ae6eed310d9a6987f7"
     },
-    "plan_approval": null
+    "plan_approval": {
+      "human": "dimo.drangov",
+      "reason": "T-28 scope += start.sh, .gitignore, diff endpoint, tests; T-39 optional styling added",
+      "at": "2027-01-02T08:27:25.565Z",
+      "source_hash": "0cd09034ac4aefe11bcc963984012ba74c7533dc0cf1f8ae6eed310d9a6987f7"
+    }
   },
   "artifacts": [
     {
       "id": "SPEC-1",
       "type": "specification",
       "path": "SPEC.md",
-      "status": "checked",
+      "status": "approved",
       "requirements": [
         "AC-1",
         "AC-10",
@@ -228,7 +233,12 @@
         "NFR-9"
       ],
       "source_hash": "4120f6d559a4a99e1de2e7aeed2402edfa366012fd87febc1346c6677aac6982",
-      "approval": null
+      "approval": {
+        "human": "dimo.drangov",
+        "reason": "FR-30/AC-29: dashboard Close, Refresh, Retry, diff",
+        "at": "2027-01-02T08:27:03.670Z",
+        "source_hash": "4120f6d559a4a99e1de2e7aeed2402edfa366012fd87febc1346c6677aac6982"
+      }
     }
   ],
   "assumptions": [
@@ -1038,7 +1048,7 @@
     {
       "id": "SPEC-1",
       "outcome": "Produce an approved, implementation-ready product specification",
-      "state": "active",
+      "state": "done",
       "risk": "medium",
       "owner": null,
       "scope": [
@@ -1051,8 +1061,13 @@
           "id": "independent-review",
           "command": "",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null,
+          "status": "pass",
+          "evidence": {
+            "human": "dimo.drangov",
+            "reason": "FR-30/AC-29: dashboard Close, Refresh, Retry, diff",
+            "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+            "observed_at": "2027-01-02T08:27:03.670Z"
+          },
           "kind": "review"
         }
       ],
@@ -1062,7 +1077,7 @@
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-11T20:56:15.108Z",
-      "updated_at": "2027-01-02T07:45:50.452Z"
+      "updated_at": "2027-01-02T08:27:03.670Z"
     },
     {
       "id": "T-01",
@@ -5118,8 +5133,14 @@
           "kind": "command",
           "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
           "mandatory": true,
-          "status": "pending",
-          "evidence": null
+          "status": "pass",
+          "evidence": {
+            "path": ".genesis/evidence/T-28-dashboard-auth-55b7d37f-ad57-495e-91ed-f4e4ab103a64.json",
+            "hash": "2d2a8c6894a4b42c8c6c5f0500dc3aeead17b88012f8b57fbd05412b63f45c95",
+            "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+            "config_hash": "22153cb616de0430e0181a52f698fcf7a862e500ff034332cffbaa2591c85448",
+            "observed_at": "2027-01-02T08:28:00.116Z"
+          }
         },
         {
           "id": "independent-review",
@@ -5130,13 +5151,13 @@
           "evidence": null
         }
       ],
-      "next_action": "Human re-approves spec (FR-30/AC-29 amended) and plan (scope += scripts/start.sh, .gitignore, app/api.py, app/gitlab.py, tests); then genesis gate . T-28, human review of the PR, complete T-28.",
+      "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28.",
       "blocker": null,
       "notes": [],
       "failures": [],
       "limitations": [],
       "created_at": "2026-12-12T07:28:17.126Z",
-      "updated_at": "2027-01-02T08:23:36.901Z",
+      "updated_at": "2027-01-02T08:28:12.071Z",
       "base_manifest": {
         ".dockerignore": "54e40479a46586391fd60f328e1195f66bc319bff44ec015a55660c5aa772302",
         ".env.example": "9e9bfc5016ee22f0c572a0dca58db5c0b9fc92256810f3aad7c52ce57e70b8a4",
@@ -6431,6 +6452,42 @@
         "tests/test_worker.py": "4250f266ddc1b88e3a2329e7bd5ac476699766ba865f522eb7ea09f92901e148",
         "uv.lock": "8daa46aa8bed20c4c4b0a26b1be644ffdfa5c956159d08de49411a3a7fb1ef3c"
       }
+    },
+    {
+      "id": "T-39",
+      "outcome": "[M9] OPTIONAL, not urgent (only if the product is to be sold): dashboard visual polish: a consistent look across login, queue, review, history, trace and costs pages (colour palette and typography, header/nav with the active page, state and severity badges, tables, filter bar, cards and buttons, diff view, empty and error states, readable on narrow screens) in plain CSS in dashboard/app/globals.css, no UI library and no behaviour change. MANUAL CHECK: ./scripts/start.sh, open http://localhost:3000 => every page uses the same styling; at 390px width the queue and review pages stay usable; all actions still work",
+      "state": "queued",
+      "risk": "low",
+      "owner": null,
+      "scope": [
+        "dashboard"
+      ],
+      "dependencies": [
+        "T-29"
+      ],
+      "requirements": [
+        "FR-30"
+      ],
+      "inputs": [],
+      "environment": [],
+      "scenarios": [],
+      "gates": [
+        {
+          "id": "dashboard-style",
+          "kind": "command",
+          "command": "cd dashboard && npm run build && npx playwright test",
+          "mandatory": true,
+          "status": "pending",
+          "evidence": null
+        }
+      ],
+      "next_action": "Optional; only if time remains after the other tasks (human 2027-01-02). Start after T-29 is merged.",
+      "blocker": null,
+      "notes": [],
+      "failures": [],
+      "limitations": [],
+      "created_at": "2027-01-02T08:27:06.170Z",
+      "updated_at": "2027-01-02T08:27:06.170Z"
     }
   ],
   "learning_proposals": [],
@@ -7267,6 +7324,15 @@
     {
       "id": "2953dafb-9ce3-4e47-ab0a-19476d40941b",
       "at": "2027-01-02T07:45:35.068Z",
+      "action": "resume",
+      "task": "T-28",
+      "human": null,
+      "reason": null,
+      "revision": null
+    },
+    {
+      "id": "9c67faa6-dba7-4ff9-9c59-7bd2d4b635fb",
+      "at": "2027-01-02T08:27:39.284Z",
       "action": "resume",
       "task": "T-28",
       "human": null,
@@ -8978,6 +9044,30 @@
       "cost": null,
       "stop_reason": null,
       "ended_at": "2027-01-01T20:50:38.319Z"
+    },
+    {
+      "id": "55b7d37f-ad57-495e-91ed-f4e4ab103a64",
+      "task": "T-28",
+      "kind": "gate",
+      "command": "cd dashboard && npm ci && npm run build && npx playwright test tests/auth-queue.spec.ts",
+      "timeout": 120000,
+      "authorization": null,
+      "pid": 87048,
+      "child_pid": 87957,
+      "started_at": "2027-01-02T08:27:41.447Z",
+      "status": "passed",
+      "before_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d",
+      "config_hash": "22153cb616de0430e0181a52f698fcf7a862e500ff034332cffbaa2591c85448",
+      "environment": {
+        "node": "v22.13.0",
+        "platform": "darwin",
+        "arch": "arm64",
+        "verifier": "1adde5ccac938552d9c999ec62ea00f0277b3842bc4a48f005fb9424b6e6a40e",
+        "variables": {}
+      },
+      "cost": null,
+      "stop_reason": null,
+      "ended_at": "2027-01-02T08:28:00.116Z"
     }
   ],
   "authorizations": [],
@@ -8985,14 +9075,14 @@
   "incidents": [],
   "discovery": null,
   "checkpoint": {
-    "at": "2027-01-02T08:23:39.550Z",
+    "at": "2027-01-02T08:28:14.688Z",
     "revision": {
-      "commit": "6637cce6ebe06a0e63d33842d90833335c14d909",
+      "commit": "79e095ad96681c0e94df530131a6d0008286fced",
       "dirty": true,
       "source_hash": "29751c45fde291e052cc3d2388f9109b2d3e80019eb901b2a75036ed9518285d"
     },
-    "active_task": "SPEC-1",
-    "next_action": "Ask the human to review SPEC.md, then record explicit specification approval."
+    "active_task": "T-28",
+    "next_action": "PR #44 open: dashboard-auth gate passed (6 Playwright tests), suite 293. Awaiting human manual check against real GitLab and PR review, then record independent-review and complete T-28."
   },
   "legacy": null
 }
